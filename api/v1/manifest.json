@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-11-28T01:14:46.726502+00:00",
+ "generated_at": "2026-11-29T01:14:49.118975+00:00",
  "provenance": {
-  "git_sha": "965e814",
-  "data_as_of": "2026-11-28T01:01:26.792732+00:00"
+  "git_sha": "cd31de0",
+  "data_as_of": "2026-11-29T01:01:39.158955+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-11-28T01:13:05.672762+00:00"
+      "generated_at": "2026-11-29T01:13:06.057382+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-11-28T01:13:05.667920+00:00"
+      "generated_at": "2026-11-29T01:13:06.053927+00:00"
      }
     },
     {
@@ -1665,7 +1665,7 @@
      },
      {
       "label": "quiet permission-holders (180d+)",
-      "value": 102,
+      "value": 103,
       "note": "People holding a granted role who have had no tracked activity for 180 days or more \u2014 an access-hygiene list, not a judgement about the people on it.",
       "methodology": [
        "Take everyone holding a triage, committer, or maintainer role in any repository.",
