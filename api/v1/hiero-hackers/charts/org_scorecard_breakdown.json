@@ -97,14 +97,14 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-11-29T01:14:03.426930+00:00"
+  "end": "2026-11-30T01:14:19.953417+00:00"
  },
  "rows": [
   {
    "repo": "hiero-enterprise-js",
-   "score": 8.0,
+   "score": 7.8,
    "Maintained": 10.0,
-   "Code-Review": 2.0,
+   "Code-Review": 1.0,
    "CII-Best-Practices": 0.0,
    "Dangerous-Workflow": 10.0,
    "Binary-Artifacts": 10.0,
@@ -116,7 +116,7 @@
    "Security-Policy": 10.0,
    "Branch-Protection": 4.0,
    "Packaging": null,
-   "SAST": 10.0
+   "SAST": 9.0
   },
   {
    "repo": "analytics",
@@ -245,6 +245,6 @@
    "SAST": 10.0
   }
  ],
- "generated_at": "2026-11-29T01:14:03.426930+00:00",
+ "generated_at": "2026-11-30T01:14:19.953417+00:00",
  "stale": false
 }

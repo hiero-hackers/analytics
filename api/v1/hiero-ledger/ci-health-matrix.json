@@ -804,8 +804,8 @@
      "key": "actions_sha_pinned",
      "label": "Actions SHA Pinned",
      "status": "fail",
-     "evidence": "Found 8 GitHub Actions reference(s) that are not pinned to a full commit SHA: ./, ./, ./, ./, ./, ./, ./, ./",
-     "location": ".github/workflows/validation.yml:42; .github/workflows/validation.yml:71; .github/workflows/validation.yml:101; .github/workflows/validation.yml:142; .github/workflows/validation.yml:219; .github/workflows/validation.yml:266; .github/workflows/validation.yml:358; .github/workflows/validation.yml:387"
+     "evidence": "Found 9 GitHub Actions reference(s) that are not pinned to a full commit SHA: ./, ./, ./, ./, ./, ./, ./, ./, ./",
+     "location": ".github/workflows/validation.yml:42; .github/workflows/validation.yml:71; .github/workflows/validation.yml:101; .github/workflows/validation.yml:132; .github/workflows/validation.yml:173; .github/workflows/validation.yml:250; .github/workflows/validation.yml:297; .github/workflows/validation.yml:389; .github/workflows/validation.yml:418"
     },
     {
      "key": "explicit_permissions",
@@ -1586,6 +1586,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-11-29T01:12:47.334402+00:00",
+ "generated_at": "2026-11-30T01:13:20.000601+00:00",
  "stale": false
 }
