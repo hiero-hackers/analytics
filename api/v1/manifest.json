@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-11-30T01:15:11.769148+00:00",
+ "generated_at": "2026-12-01T01:28:01.876315+00:00",
  "provenance": {
   "git_sha": "cd31de0",
-  "data_as_of": "2026-11-30T01:02:12.000339+00:00"
+  "data_as_of": "2026-12-01T01:15:20.881824+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -397,7 +397,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1539,
+     "row_count": 1538,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -511,7 +511,7 @@
      "id": "hip-evidence",
      "macro": "HIPs",
      "title": "Evidence (per PR)",
-     "row_count": 895,
+     "row_count": 893,
      "path": "hiero-ledger/hip-evidence.json"
     },
     {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-11-30T01:13:37.075564+00:00"
+      "generated_at": "2026-12-01T01:26:29.440201+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-11-30T01:13:37.071342+00:00"
+      "generated_at": "2026-12-01T01:26:29.437148+00:00"
      }
     },
     {
@@ -1548,7 +1548,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1539,
+      "value": 1538,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1723,7 +1723,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1539
+     "count": 1538
     }
    }
   },
@@ -1735,7 +1735,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 51,
+     "row_count": 50,
      "path": "hiero-hackers/profiles.json"
     },
     {
@@ -2213,6 +2213,13 @@
           "kind": "events",
           "path": "hiero-hackers/charts/release_timeline_30d.json"
          }
+        },
+        {
+         "label": "Week",
+         "interactive": {
+          "kind": "events",
+          "path": "hiero-hackers/charts/release_timeline_7d.json"
+         }
         }
        ],
        "note": "One dot per release, diamonds for prereleases. Repos with zero releases in the selected span aren't shown on the chart (see the table for those).",
@@ -2241,7 +2248,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 51,
+      "value": 50,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -2251,7 +2258,7 @@
      },
      {
       "label": "active last month %",
-      "value": "29%",
+      "value": "30%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -2260,7 +2267,7 @@
      },
      {
       "label": "multi-repo %",
-      "value": "35%",
+      "value": "36%",
       "note": "The share of contributors active in two or more repositories \u2014 how much the contributor base spans the organisation rather than sitting in one project.",
       "methodology": [
        "For each contributor, count the distinct repositories they were active in (all-time).",
@@ -2269,7 +2276,7 @@
      },
      {
       "label": "file issues %",
-      "value": "51%",
+      "value": "52%",
       "note": "The share of contributors who have opened at least one issue.",
       "methodology": [
        "Count contributors whose all-time issues-opened total is above zero.",
@@ -2287,7 +2294,7 @@
      },
      {
       "label": "give reviews %",
-      "value": "55%",
+      "value": "56%",
       "note": "The share of contributors who have reviewed at least one pull request \u2014 the review load's breadth, not its volume.",
       "methodology": [
        "Count contributors whose all-time reviews-given total is above zero.",
@@ -2296,7 +2303,7 @@
      },
      {
       "label": "completed a GFI %",
-      "value": "35%",
+      "value": "36%",
       "note": "The share of contributors who have merged a PR closing an onboarding (good-first-issue) ticket \u2014 the clearest signal that onboarding paths actually convert.",
       "methodology": [
        "Find merged PRs that closed an issue labelled as onboarding-friendly.",
@@ -2327,7 +2334,7 @@
      },
      {
       "label": ">3x their own typical gap",
-      "value": 2,
+      "value": 1,
       "note": "Repos currently more than 3x past their own typical release gap \u2014 furthest behind *relative to their own pace*, not by raw days. A repo with a naturally long cadence isn't counted just for having one; only repos with an established cadence (2+ releases) are eligible.",
       "methodology": [
        "For each repo with 2+ releases, compute the median gap between consecutive releases.",
@@ -2340,11 +2347,11 @@
    "entities": {
     "repositories": {
      "path": "hiero-hackers/entities/repositories.json",
-     "count": 21
+     "count": 20
     },
     "contributors": {
      "path": "hiero-hackers/entities/contributors.json",
-     "count": 51
+     "count": 50
     }
    }
   },
@@ -2357,7 +2364,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 16,
+     "row_count": 17,
      "path": "LFDT-CLPR/profiles.json"
     },
     {
@@ -2392,7 +2399,7 @@
      "id": "gonedark",
      "macro": "Governance",
      "title": "Permission-holders with no recent activity",
-     "row_count": 20,
+     "row_count": 19,
      "path": "LFDT-CLPR/gonedark.json"
     },
     {
@@ -3212,7 +3219,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 16,
+      "value": 17,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -3222,7 +3229,7 @@
      },
      {
       "label": "active last month %",
-      "value": "75%",
+      "value": "76%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -3231,7 +3238,7 @@
      },
      {
       "label": "multi-repo %",
-      "value": "44%",
+      "value": "41%",
       "note": "The share of contributors active in two or more repositories \u2014 how much the contributor base spans the organisation rather than sitting in one project.",
       "methodology": [
        "For each contributor, count the distinct repositories they were active in (all-time).",
@@ -3240,7 +3247,7 @@
      },
      {
       "label": "file issues %",
-      "value": "50%",
+      "value": "47%",
       "note": "The share of contributors who have opened at least one issue.",
       "methodology": [
        "Count contributors whose all-time issues-opened total is above zero.",
@@ -3249,7 +3256,7 @@
      },
      {
       "label": "open PRs %",
-      "value": "69%",
+      "value": "65%",
       "note": "The share of contributors who have authored at least one pull request. Used as the proxy for \u201cwrites code\u201d: commits themselves are not ingested, only PRs.",
       "methodology": [
        "Count contributors whose all-time PRs-opened total is above zero.",
@@ -3258,7 +3265,7 @@
      },
      {
       "label": "give reviews %",
-      "value": "62%",
+      "value": "65%",
       "note": "The share of contributors who have reviewed at least one pull request \u2014 the review load's breadth, not its volume.",
       "methodology": [
        "Count contributors whose all-time reviews-given total is above zero.",
@@ -3329,7 +3336,7 @@
      },
      {
       "label": "quiet permission-holders (180d+)",
-      "value": 20,
+      "value": 19,
       "note": "People holding a granted role who have had no tracked activity for 180 days or more \u2014 an access-hygiene list, not a judgement about the people on it.",
       "methodology": [
        "Take everyone holding a triage, committer, or maintainer role in any repository.",
@@ -3367,7 +3374,7 @@
     },
     "contributors": {
      "path": "LFDT-CLPR/entities/contributors.json",
-     "count": 16
+     "count": 17
     }
    }
   }

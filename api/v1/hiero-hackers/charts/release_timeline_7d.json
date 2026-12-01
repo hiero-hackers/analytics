@@ -1,0 +1,52 @@
+{
+ "schema_version": 1,
+ "id": "release_timeline_7d",
+ "kind": "events",
+ "org": "hiero-hackers",
+ "source": "release_timeline.csv",
+ "metric": "releases",
+ "unit": "Published releases",
+ "population": "Each published GitHub release, by repository and publication time (UTC). Drafts are excluded; prereleases are marked. Repositories with no release in the window are not shown.",
+ "dimensions": [
+  "repo",
+  "type"
+ ],
+ "category": {
+  "key": "repo",
+  "label": "Repository"
+ },
+ "label": {
+  "key": "tag_name",
+  "label": "Tag"
+ },
+ "types": [
+  {
+   "key": "release",
+   "label": "Release",
+   "color": "var(--chart-2)"
+  },
+  {
+   "key": "prerelease",
+   "label": "Prerelease",
+   "color": "var(--chart-1)"
+  }
+ ],
+ "categories": [
+  "hiero-enterprise-js"
+ ],
+ "window": {
+  "kind": "trailing",
+  "days": 7,
+  "end": "2026-12-01T01:27:34.939668+00:00"
+ },
+ "rows": [
+  {
+   "repo": "hiero-enterprise-js",
+   "time": "2026-11-30T20:34:56Z",
+   "tag_name": "v0.6.0",
+   "type": "release"
+  }
+ ],
+ "generated_at": "2026-12-01T01:27:34.939668+00:00",
+ "stale": false
+}

@@ -39,32 +39,32 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-11-30T01:15:02.126039+00:00"
+  "end": "2026-12-01T01:27:53.221559+00:00"
  },
  "nodes": [
+  {
+   "id": "clpr-spec",
+   "active": 4,
+   "total": 6,
+   "category": "Other",
+   "x": 1.718,
+   "y": 1.1594
+  },
   {
    "id": "clpr-smart-contracts",
    "active": 3,
    "total": 15,
    "category": "EVM / smart contracts",
-   "x": 0.0618,
-   "y": 0.4744
-  },
-  {
-   "id": "clpr-spec",
-   "active": 3,
-   "total": 6,
-   "category": "Other",
-   "x": 1.718,
-   "y": -0.8959
+   "x": 0.535,
+   "y": -0.3
   },
   {
    "id": "clpr-endpoint",
    "active": 1,
    "total": 10,
    "category": "Other",
-   "x": -1.5877,
-   "y": -0.7826
+   "x": -0.5759,
+   "y": -1.1594
   },
   {
    "id": "clpr-website",
@@ -72,15 +72,15 @@
    "total": 7,
    "category": "Docs / Web",
    "x": -1.718,
-   "y": 0.8959
+   "y": -0.1676
   },
   {
    "id": "clpr-e2e",
    "active": 0,
    "total": 24,
    "category": "Other",
-   "x": -0.2036,
-   "y": -0.6877
+   "x": -0.1903,
+   "y": 0.5416
   }
  ],
  "edges": [
@@ -130,6 +130,6 @@
    "shared": 1
   }
  ],
- "generated_at": "2026-11-30T01:15:02.126039+00:00",
+ "generated_at": "2026-12-01T01:27:53.221559+00:00",
  "stale": false
 }
