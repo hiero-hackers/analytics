@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-01T01:24:01.210385+00:00",
+ "generated_at": "2026-12-02T01:21:04.051774+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -147,6 +147,13 @@
     "triage": 0
    },
    {
+    "repo": "solo-docs",
+    "maintainers": 8,
+    "active_maintainers": 0,
+    "committers": 3,
+    "triage": 0
+   },
+   {
     "repo": "identity-collaboration-hub",
     "maintainers": 8,
     "active_maintainers": 0,
@@ -231,17 +238,17 @@
     "triage": 11
    },
    {
-    "repo": "hiero-sdk-tck",
-    "maintainers": 4,
-    "active_maintainers": 1,
-    "committers": 5,
-    "triage": 8
-   },
-   {
     "repo": "heka-identity-platform",
     "maintainers": 4,
     "active_maintainers": 1,
     "committers": 3,
+    "triage": 0
+   },
+   {
+    "repo": "hiero-gradle-conventions",
+    "maintainers": 4,
+    "active_maintainers": 1,
+    "committers": 0,
     "triage": 0
    },
    {
@@ -273,24 +280,10 @@
     "triage": 0
    },
    {
-    "repo": "solo-docs",
-    "maintainers": 8,
-    "active_maintainers": 1,
-    "committers": 3,
-    "triage": 0
-   },
-   {
     "repo": "hiero-ethereum-execution-spec-tests",
     "maintainers": 12,
     "active_maintainers": 1,
     "committers": 13,
-    "triage": 0
-   },
-   {
-    "repo": "hiero",
-    "maintainers": 16,
-    "active_maintainers": 1,
-    "committers": 0,
     "triage": 0
    }
   ],
@@ -451,13 +444,6 @@
    },
    {
     "repo": ".github",
-    "maintainers": 16,
-    "active_maintainers": 1,
-    "committers": 0,
-    "triage": 0
-   },
-   {
-    "repo": "hiero",
     "maintainers": 16,
     "active_maintainers": 1,
     "committers": 0,

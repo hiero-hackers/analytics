@@ -202,27 +202,13 @@
    "repo": "hiero-ledger/hiero-json-rpc-relay",
    "pr_number": 6036,
    "pr_title": "fix: adapt state overrides and prestate to mirror node v0.167 numeric balance and nonce",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
+   "pr_state": "MERGED",
+   "pr_merged_at": "2026-12-01 13:34:09+00:00",
    "match_sources": "body",
    "qualifier": null,
    "counted": true,
    "snippet": ".0, which changed two formats to follow HIP-1485 (hiero-ledger/hiero-mirror-node#14658,",
    "url": "https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/6036"
-  },
-  {
-   "hip": 1485,
-   "hip_title": "EVM Debug APIs",
-   "repo": "hiero-ledger/hiero-mirror-node",
-   "pr_number": 13654,
-   "pr_title": "Add callTracer and blockOverride support in web3",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
-   "match_sources": "body",
-   "qualifier": null,
-   "counted": true,
-   "snippet": "s for reviewer**: This PR should await HIP-1485 initial confirmation. **Checklist**",
-   "url": "https://github.com/hiero-ledger/hiero-mirror-node/pull/13654"
   },
   {
    "hip": 1485,
@@ -6457,6 +6443,20 @@
   {
    "hip": 1056,
    "hip_title": "Block Streams",
+   "repo": "hiero-ledger/hiero-mirror-node",
+   "pr_number": 14804,
+   "pr_title": "HIP-1056 Persist EvmTraceData error details",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2026-12-01 18:50:55+00:00",
+   "match_sources": "title|branch",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "HIP-1056 Persist EvmTraceData error details",
+   "url": "https://github.com/hiero-ledger/hiero-mirror-node/pull/14804"
+  },
+  {
+   "hip": 1056,
+   "hip_title": "Block Streams",
    "repo": "hiero-ledger/sdk-collaboration-hub",
    "pr_number": 135,
    "pr_title": "docs: Add HIP-1081 Block Node SDK Design Document",
@@ -12574,7 +12574,7 @@
   }
  ],
  "row_count": 893,
- "generated_at": "2026-12-01T01:26:29.432440+00:00",
+ "generated_at": "2026-12-02T01:23:39.550824+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

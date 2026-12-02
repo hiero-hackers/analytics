@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-01T01:28:01.876315+00:00",
+ "generated_at": "2026-12-02T01:25:29.473732+00:00",
  "provenance": {
   "git_sha": "cd31de0",
-  "data_as_of": "2026-12-01T01:15:20.881824+00:00"
+  "data_as_of": "2026-12-02T01:12:44.804246+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -460,7 +460,7 @@
      "id": "tscrepo",
      "macro": "Governance",
      "title": "TSC activity by repo",
-     "row_count": 110,
+     "row_count": 111,
      "path": "hiero-ledger/tscrepo.json"
     },
     {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-01T01:26:29.440201+00:00"
+      "generated_at": "2026-12-02T01:23:39.558159+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-01T01:26:29.437148+00:00"
+      "generated_at": "2026-12-02T01:23:39.554681+00:00"
      }
     },
     {
@@ -2258,7 +2258,7 @@
      },
      {
       "label": "active last month %",
-      "value": "30%",
+      "value": "32%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
