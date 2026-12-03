@@ -1178,11 +1178,11 @@
    "repo": "hiero-ledger/hiero-consensus-node",
    "repo_role": "committer",
    "prs_opened": 73,
-   "reviews_given": 276,
+   "reviews_given": 277,
    "merges_done": 114,
    "issues_opened": 116,
    "labels_applied": 214,
-   "last_active": "2026-08-24 12:52:17+00:00"
+   "last_active": "2026-12-02 11:23:42+00:00"
   },
   {
    "account": "stoqnkpL",
@@ -1274,21 +1274,10 @@
   }
  ],
  "row_count": 111,
- "generated_at": "2026-12-02T01:21:08.929341+00:00",
+ "generated_at": "2026-12-03T01:24:22.935754+00:00",
  "stale": false,
  "periods": {
   "7d": [
-   {
-    "account": "hendrikebbers",
-    "repo": "hiero-ledger/hiero",
-    "repo_role": "maintainer",
-    "prs_opened": 1,
-    "reviews_given": 0,
-    "merges_done": 0,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-25 15:12:01+00:00"
-   },
    {
     "account": "hendrikebbers",
     "repo": "hiero-ledger/hiero-solo-action",
@@ -1310,6 +1299,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-12-01 15:35:16+00:00"
+   },
+   {
+    "account": "stoqnkpL",
+    "repo": "hiero-ledger/hiero-consensus-node",
+    "repo_role": "committer",
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 0,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-12-02 11:23:42+00:00"
    }
   ],
   "30d": [
@@ -1367,17 +1367,6 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-17 22:34:51+00:00"
-   },
-   {
-    "account": "hendrikebbers",
-    "repo": "hiero-ledger/governance",
-    "repo_role": "maintainer",
-    "prs_opened": 0,
-    "reviews_given": 0,
-    "merges_done": 0,
-    "issues_opened": 1,
-    "labels_applied": 0,
-    "last_active": "2026-11-02 14:48:10+00:00"
    },
    {
     "account": "hendrikebbers",
@@ -1455,6 +1444,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-19 12:39:16+00:00"
+   },
+   {
+    "account": "stoqnkpL",
+    "repo": "hiero-ledger/hiero-consensus-node",
+    "repo_role": "committer",
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 0,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-12-02 11:23:42+00:00"
    }
   ],
   "365d": [
@@ -1552,7 +1552,7 @@
     "repo_role": "maintainer",
     "prs_opened": 25,
     "reviews_given": 63,
-    "merges_done": 39,
+    "merges_done": 38,
     "issues_opened": 5,
     "labels_applied": 0,
     "last_active": "2026-11-02 14:48:10+00:00"
@@ -1561,9 +1561,9 @@
     "account": "hendrikebbers",
     "repo": "hiero-ledger/sdk-collaboration-hub",
     "repo_role": "maintainer",
-    "prs_opened": 31,
-    "reviews_given": 61,
-    "merges_done": 21,
+    "prs_opened": 30,
+    "reviews_given": 58,
+    "merges_done": 20,
     "issues_opened": 6,
     "labels_applied": 4,
     "last_active": "2026-09-23 14:56:15+00:00"
@@ -1614,17 +1614,6 @@
    },
    {
     "account": "hendrikebbers",
-    "repo": "hiero-ledger/tsc",
-    "repo_role": "maintainer",
-    "prs_opened": 5,
-    "reviews_given": 3,
-    "merges_done": 7,
-    "issues_opened": 2,
-    "labels_applied": 4,
-    "last_active": "2026-10-20 15:54:59+00:00"
-   },
-   {
-    "account": "hendrikebbers",
     "repo": "hiero-ledger/hiero-solo-action",
     "repo_role": "maintainer",
     "prs_opened": 0,
@@ -1633,6 +1622,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-29 10:36:38+00:00"
+   },
+   {
+    "account": "hendrikebbers",
+    "repo": "hiero-ledger/tsc",
+    "repo_role": "maintainer",
+    "prs_opened": 3,
+    "reviews_given": 3,
+    "merges_done": 5,
+    "issues_opened": 2,
+    "labels_applied": 4,
+    "last_active": "2026-10-20 15:54:59+00:00"
    },
    {
     "account": "hendrikebbers",
@@ -1781,7 +1781,7 @@
     "account": "itsbrandondev",
     "repo": "hiero-ledger/tsc",
     "repo_role": "maintainer",
-    "prs_opened": 5,
+    "prs_opened": 3,
     "reviews_given": 0,
     "merges_done": 1,
     "issues_opened": 0,
@@ -1969,11 +1969,11 @@
     "repo": "hiero-ledger/hiero-consensus-node",
     "repo_role": "committer",
     "prs_opened": 3,
-    "reviews_given": 0,
+    "reviews_given": 1,
     "merges_done": 0,
     "issues_opened": 0,
     "labels_applied": 0,
-    "last_active": "2026-08-24 12:52:17+00:00"
+    "last_active": "2026-12-02 11:23:42+00:00"
    },
    {
     "account": "stoqnkpL",

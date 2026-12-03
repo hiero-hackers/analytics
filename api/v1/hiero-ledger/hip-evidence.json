@@ -970,20 +970,6 @@
    "hip": 1340,
    "hip_title": "EOA Code Delegation",
    "repo": "hiero-ledger/solo",
-   "pr_number": 5323,
-   "pr_title": "chore(deps): bump the npm-deps group across 1 directory with 15 updates",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
-   "match_sources": "body",
-   "qualifier": null,
-   "counted": true,
-   "snippet": "structured access-list / authorization (HIP-1340) views for Ethereum transaction data, p",
-   "url": "https://github.com/hiero-ledger/solo/pull/5323"
-  },
-  {
-   "hip": 1340,
-   "hip_title": "EOA Code Delegation",
-   "repo": "hiero-ledger/solo",
    "pr_number": 5350,
    "pr_title": "chore(deps): bump the npm-deps group across 8 directories with 41 updates",
    "pr_state": "MERGED",
@@ -3093,6 +3079,20 @@
    "counted": true,
    "snippet": "consensus-node/issues/22461\">#22461</a> HIP-1215 Facade call bug fix by <a href=\"https:/",
    "url": "https://github.com/hiero-ledger/hiero-mirror-node/pull/12691"
+  },
+  {
+   "hip": 1215,
+   "hip_title": "Generalized Scheduled Contract Calls",
+   "repo": "hiero-ledger/hiero-mirror-node",
+   "pr_number": 14815,
+   "pr_title": "Fix web3 gas estimation perf regression",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "rage (~6.36M gas) | 7 | 2 | +5.9% | | HIP-1215 recursive `scheduleCall` (required 1,46",
+   "url": "https://github.com/hiero-ledger/hiero-mirror-node/pull/14815"
   },
   {
    "hip": 1200,
@@ -12574,7 +12574,7 @@
   }
  ],
  "row_count": 893,
- "generated_at": "2026-12-02T01:23:39.550824+00:00",
+ "generated_at": "2026-12-03T01:26:33.163481+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

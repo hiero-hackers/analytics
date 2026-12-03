@@ -33,7 +33,7 @@
  "window": {
   "kind": "all",
   "days": null,
-  "end": "2026-12-02T01:23:39.554681+00:00"
+  "end": "2026-12-03T01:26:33.167323+00:00"
  },
  "series": [
   {
@@ -59,25 +59,25 @@
    "repo": "hiero-consensus-node",
    "distinct_hips_merged": 38,
    "matched_prs": 233,
-   "total_prs": 5639
+   "total_prs": 5652
   },
   {
    "repo": "hiero-mirror-node",
    "distinct_hips_merged": 38,
    "matched_prs": 200,
-   "total_prs": 3922
+   "total_prs": 3928
   },
   {
    "repo": "hiero-sdk-js",
    "distinct_hips_merged": 15,
    "matched_prs": 41,
-   "total_prs": 1339
+   "total_prs": 1341
   },
   {
    "repo": "solo",
    "distinct_hips_merged": 14,
    "matched_prs": 14,
-   "total_prs": 2657
+   "total_prs": 2604
   },
   {
    "repo": "hiero-json-rpc-relay",
@@ -131,7 +131,7 @@
    "repo": "hiero-block-node",
    "distinct_hips_merged": 5,
    "matched_prs": 12,
-   "total_prs": 1796
+   "total_prs": 1799
   },
   {
    "repo": "hiero-sdk-python",
@@ -143,13 +143,13 @@
    "repo": "hiero-sdk-tck",
    "distinct_hips_merged": 5,
    "matched_prs": 3,
-   "total_prs": 366
+   "total_prs": 368
   },
   {
    "repo": "hiero-website",
    "distinct_hips_merged": 4,
    "matched_prs": 4,
-   "total_prs": 447
+   "total_prs": 448
   },
   {
    "repo": "hiero-contracts",
@@ -191,7 +191,7 @@
    "repo": "hiero-docs",
    "distinct_hips_merged": 1,
    "matched_prs": 1,
-   "total_prs": 71
+   "total_prs": 72
   },
   {
    "repo": "hiero-gradle-conventions",
@@ -209,7 +209,7 @@
    "repo": "hiero-enterprise-java",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
-   "total_prs": 251
+   "total_prs": 257
   },
   {
    "repo": "solo-docs",
@@ -221,7 +221,7 @@
    "repo": "solo-containers",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
-   "total_prs": 178
+   "total_prs": 181
   },
   {
    "repo": "heka-identity-platform",
@@ -308,6 +308,6 @@
    "total_prs": 4
   }
  ],
- "generated_at": "2026-12-02T01:23:39.554681+00:00",
+ "generated_at": "2026-12-03T01:26:33.167323+00:00",
  "stale": false
 }

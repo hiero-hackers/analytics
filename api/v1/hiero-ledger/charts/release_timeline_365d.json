@@ -54,41 +54,17 @@
   "hiero-contracts",
   "hiero-did-sdk-python",
   "hiero-mirror-node-explorer",
-  "hiero-sdk-rust",
   "hiero-did-sdk-js",
   "hiero-enterprise-java",
+  "hiero-sdk-rust",
   "solo-docs"
  ],
  "window": {
   "kind": "trailing",
   "days": 365,
-  "end": "2026-12-02T01:22:26.381457+00:00"
+  "end": "2026-12-03T01:25:26.067282+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-sdk-rust",
-   "time": "2025-12-02T12:49:46Z",
-   "tag_name": "v0.42.1",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-mirror-node",
-   "time": "2025-12-02T17:35:34Z",
-   "tag_name": "v0.144.0-rc1",
-   "type": "prerelease"
-  },
-  {
-   "repo": "hiero-block-node",
-   "time": "2025-12-02T20:51:52Z",
-   "tag_name": "v0.24.0-rc1",
-   "type": "prerelease"
-  },
-  {
-   "repo": "hiero-mirror-node",
-   "time": "2025-12-02T21:44:58Z",
-   "tag_name": "v0.144.0-rc2",
-   "type": "prerelease"
-  },
   {
    "repo": "hiero-block-node",
    "time": "2025-12-03T14:17:05Z",
@@ -3594,6 +3570,6 @@
    "type": "prerelease"
   }
  ],
- "generated_at": "2026-12-02T01:22:26.381457+00:00",
+ "generated_at": "2026-12-03T01:25:26.067282+00:00",
  "stale": false
 }
