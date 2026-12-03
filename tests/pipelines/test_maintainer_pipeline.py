@@ -141,3 +141,34 @@ def test_main_handles_empty_activity(
     assert (data_dir / "maintainer_activity_events.csv").exists()
     assert (data_dir / "maintainer_pipeline_yearly.csv").exists()
     assert (data_dir / "maintainer_pipeline_by_repo.csv").exists()
+
+
+def test_main_applies_the_current_governance_config_to_past_years(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mock_github_client,
+    governance_config,
+):
+    """A person's role comes from the config on the run, so their old activity moves with it."""
+    import pandas as pd
+
+    old_activity = [_test_activity("hiero-ledger/repo-one", "authored_pull_request", "alice", days_ago=2000)]
+    demoted = {
+        "teams": [{"name": "repo-one-triage", "maintainers": [], "members": ["alice"]}],
+        "repositories": [{"name": "repo-one", "teams": {"repo-one-triage": "triage"}}],
+    }
+
+    totals = []
+    for config in (governance_config, demoted):
+        _patch_pipeline(monkeypatch, tmp_path, mock_github_client, config, old_activity)
+        runner.main()
+        yearly = pd.read_csv(tmp_path / "data" / "maintainer_pipeline_yearly.csv")
+        assert len(yearly) == 1  # same past year both times
+        row = yearly.iloc[0]
+        totals.append(int(row.drop("year").sum()))
+        if config is governance_config:
+            assert row["maintainer"] == 1
+        else:
+            assert row["triage"] == 1 and row["maintainer"] == 0
+
+    assert totals == [1, 1]

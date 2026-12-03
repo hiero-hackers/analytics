@@ -86,9 +86,9 @@ def _counts_by_bucket(labelled: pd.DataFrame, bucket_col: str) -> pd.DataFrame:
 
     ``labelled`` must carry a ``_bucket`` column holding each row's
     chronologically-sortable period label. Each person is counted once per bucket,
-    under the highest role they held in any repo that period, so the stacked bands
-    are mutually exclusive and a bucket's total is the number of distinct active
-    people.
+    under the highest role they hold in any repo (per the current governance
+    config, not as of that period), so the stacked bands are mutually exclusive
+    and a bucket's total is the number of distinct active people.
     """
     highest = (
         labelled.assign(_rank=labelled["stage"].map(_STAGE_RANK))
@@ -166,9 +166,12 @@ def build_maintainer_yearly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
     repo, so the stacked bands stay mutually exclusive and a year's total is the
     number of distinct active people.
 
-    Past-year bars are stable across refreshes: a completed year's events cannot
-    change, and nothing here depends on the run date. Only the current year moves,
-    and only because the year is still in progress.
+    Roles are not historical. Every event is classified by the governance config
+    as it stands on the run, so someone promoted in 2025 is counted at that role
+    for earlier years too. Past-year bars are independent of the run date and a
+    year's total (distinct active people) never changes once the year is over,
+    but how that total splits across roles can shift whenever the governance
+    config changes.
     """
     if stage_df.empty:
         return pd.DataFrame(columns=["year", *STAGE_COLUMNS])
