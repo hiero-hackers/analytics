@@ -948,7 +948,7 @@
      "label": "Explicit Permissions",
      "status": "pass",
      "evidence": "All 6 workflow(s) have explicit GitHub Actions permissions coverage.",
-     "location": ".github/workflows/action-conformance.yml:28; .github/workflows/ci.yml:14; .github/workflows/codeql.yml:24; .github/workflows/codeql.yml:36; .github/workflows/conformance.yml:22; .github/workflows/conformance.yml:34; .github/workflows/conformance.yml:106; .github/workflows/release.yml:10; .github/workflows/release.yml:26; .github/workflows/release.yml:67; .github/workflows/scorecard.yml:10; .github/workflows/scorecard.yml:18"
+     "location": ".github/workflows/action-conformance.yml:28; .github/workflows/ci.yml:14; .github/workflows/codeql.yml:24; .github/workflows/codeql.yml:36; .github/workflows/conformance.yml:22; .github/workflows/conformance.yml:34; .github/workflows/conformance.yml:106; .github/workflows/release.yml:10; .github/workflows/release.yml:26; .github/workflows/release.yml:88; .github/workflows/scorecard.yml:10; .github/workflows/scorecard.yml:18"
     },
     {
      "key": "repository_security_configuration",
@@ -974,6 +974,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-12-03T01:28:04.760453+00:00",
+ "generated_at": "2026-12-04T01:36:21.774133+00:00",
  "stale": false
 }

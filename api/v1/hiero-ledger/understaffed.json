@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-03T01:24:18.099789+00:00",
+ "generated_at": "2026-12-04T01:32:58.904966+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -109,13 +109,6 @@
     "maintainers": 3,
     "active_maintainers": 0,
     "committers": 0,
-    "triage": 0
-   },
-   {
-    "repo": "hiero-improvement-proposals",
-    "maintainers": 4,
-    "active_maintainers": 0,
-    "committers": 77,
     "triage": 0
    },
    {
@@ -182,13 +175,6 @@
     "triage": 0
    },
    {
-    "repo": "hiero-did-sdk-python",
-    "maintainers": 9,
-    "active_maintainers": 0,
-    "committers": 2,
-    "triage": 0
-   },
-   {
     "repo": "hiero-contracts",
     "maintainers": 12,
     "active_maintainers": 0,
@@ -231,11 +217,11 @@
     "triage": 0
    },
    {
-    "repo": "solo",
+    "repo": "hiero-improvement-proposals",
     "maintainers": 4,
     "active_maintainers": 1,
-    "committers": 9,
-    "triage": 1
+    "committers": 77,
+    "triage": 0
    },
    {
     "repo": "hiero-sdk-java",
@@ -273,10 +259,24 @@
     "triage": 0
    },
    {
+    "repo": "hiero-did-sdk-python",
+    "maintainers": 9,
+    "active_maintainers": 1,
+    "committers": 2,
+    "triage": 0
+   },
+   {
     "repo": "hiero-ethereum-execution-spec-tests",
     "maintainers": 12,
     "active_maintainers": 1,
     "committers": 13,
+    "triage": 0
+   },
+   {
+    "repo": "hiero",
+    "maintainers": 16,
+    "active_maintainers": 1,
+    "committers": 0,
     "triage": 0
    }
   ],
@@ -366,13 +366,6 @@
     "triage": 0
    },
    {
-    "repo": "hiero-did-sdk-python",
-    "maintainers": 9,
-    "active_maintainers": 0,
-    "committers": 2,
-    "triage": 0
-   },
-   {
     "repo": "tsc",
     "maintainers": 16,
     "active_maintainers": 0,
@@ -424,6 +417,13 @@
    {
     "repo": "hiero-cli",
     "maintainers": 6,
+    "active_maintainers": 1,
+    "committers": 2,
+    "triage": 0
+   },
+   {
+    "repo": "hiero-did-sdk-python",
+    "maintainers": 9,
     "active_maintainers": 1,
     "committers": 2,
     "triage": 0

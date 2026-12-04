@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-03T01:28:22.136187+00:00",
+ "generated_at": "2026-12-04T01:36:38.112510+00:00",
  "provenance": {
-  "git_sha": "cd31de0",
-  "data_as_of": "2026-12-03T01:15:17.445532+00:00"
+  "git_sha": "6a610a3",
+  "data_as_of": "2026-12-04T01:24:24.242531+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -397,7 +397,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1536,
+     "row_count": 1537,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-03T01:26:33.170839+00:00"
+      "generated_at": "2026-12-04T01:35:05.119088+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-03T01:26:33.167323+00:00"
+      "generated_at": "2026-12-04T01:35:05.115219+00:00"
      }
     },
     {
@@ -1548,7 +1548,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1536,
+      "value": 1537,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1696,7 +1696,7 @@
      },
      {
       "label": "released last 90d %",
-      "value": "73%",
+      "value": "69%",
       "note": "Of repos that have ever released (not the full repo universe), the share that shipped a release in the last 90 days.",
       "methodology": [
        "Take repos with at least one release ever.",
@@ -1723,7 +1723,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1536
+     "count": 1537
     }
    }
   },
@@ -2258,7 +2258,7 @@
      },
      {
       "label": "active last month %",
-      "value": "30%",
+      "value": "28%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",

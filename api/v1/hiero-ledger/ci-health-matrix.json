@@ -1457,8 +1457,8 @@
      "key": "explicit_permissions",
      "label": "Explicit Permissions",
      "status": "pass",
-     "evidence": "All 2 workflow(s) have explicit GitHub Actions permissions coverage.",
-     "location": ".github/workflows/flow-deploy-release-artifact.yaml:34; .github/workflows/flow-pr-formatting.yaml:17"
+     "evidence": "All 4 workflow(s) have explicit GitHub Actions permissions coverage.",
+     "location": ".github/workflows/flow-deploy-release-artifact.yaml:34; .github/workflows/flow-pr-docker-build.yaml:36; .github/workflows/flow-pr-formatting.yaml:17; .github/workflows/flow-pr-lint.yaml:39"
     },
     {
      "key": "repository_security_configuration",
@@ -1471,8 +1471,8 @@
      "key": "dependabot_ecosystems",
      "label": "Dependabot Ecosystems",
      "status": "pass",
-     "evidence": "docker: Declared in Dependabot, but no manifests found at the repository root.\ngithub-actions: Declared in Dependabot; manifests: .github/workflows/flow-deploy-release-artifact.yaml, .github/workflows/flow-pr-formatting.yaml.",
-     "location": ".github/dependabot.yml; .github/workflows/flow-deploy-release-artifact.yaml; .github/workflows/flow-pr-formatting.yaml"
+     "evidence": "docker: Declared in Dependabot, but no manifests found at the repository root.\ngithub-actions: Declared in Dependabot; manifests: .github/workflows/flow-deploy-release-artifact.yaml, .github/workflows/flow-pr-docker-build.yaml, .github/workflows/flow-pr-formatting.yaml, .github/workflows/flow-pr-lint.yaml.",
+     "location": ".github/dependabot.yml; .github/workflows/flow-deploy-release-artifact.yaml; .github/workflows/flow-pr-docker-build.yaml; .github/workflows/flow-pr-formatting.yaml; .github/workflows/flow-pr-lint.yaml"
     }
    ]
   },
@@ -1586,6 +1586,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-12-03T01:25:57.803440+00:00",
+ "generated_at": "2026-12-04T01:34:36.411418+00:00",
  "stale": false
 }
