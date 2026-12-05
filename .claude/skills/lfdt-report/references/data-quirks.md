@@ -42,8 +42,10 @@ being told. Check each one every run; the dates say when they were last seen.
   their variant titles (SKILL.md step 5, rule 5).
 - **Roles held and roles active are not the same population.** The
   Governance tiles count people at their current highest role; the yearly
-  active-by-role series attaches the role the actor held at the time. "80
-  of 104 maintainers active in 2026" is therefore approximate; say so.
+  active-by-role series attaches each actor's current role to their past
+  activity (roles are not historical, so earlier years can shift if the
+  governance config changes). "80 of 104 maintainers active in 2026" is
+  therefore approximate; say so.
 - **TSC review counts are not published, but TSC activity is.** The
   `tscrepo` section (Governance) shows which repos TSC members work in and
   their role there. Cite it as the closest signal; it is activity, not dated

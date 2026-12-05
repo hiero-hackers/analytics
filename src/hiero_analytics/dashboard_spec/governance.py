@@ -697,7 +697,7 @@ CHART_NOTES = {
 CHART_METHODOLOGY = {
     "maintainer_pipeline_yearly": [
         (
-            "Take every tracked activity event (PRs opened, reviews, merges, issues, labels) and attach "
+            "Take every tracked activity event (issues and PRs opened, PRs reviewed, PRs merged) and attach "
             "the governance role its actor holds in the current governance config: maintainer, committer, "
             "triage, or general user. Roles are not looked up as of the event date."
         ),

@@ -168,10 +168,9 @@ def build_maintainer_yearly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
 
     Roles are not historical. Every event is classified by the governance config
     as it stands on the run, so someone promoted in 2025 is counted at that role
-    for earlier years too. Past-year bars are independent of the run date and a
-    year's total (distinct active people) never changes once the year is over,
-    but how that total splits across roles can shift whenever the governance
-    config changes.
+    for earlier years too. Past-year bars are independent of the run date. A
+    year's total (distinct active people) stays the same when only the
+    governance config changes, but how that total splits across roles can shift.
     """
     if stage_df.empty:
         return pd.DataFrame(columns=["year", *STAGE_COLUMNS])
