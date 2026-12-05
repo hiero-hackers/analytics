@@ -647,20 +647,6 @@
   {
    "hip": 1340,
    "hip_title": "EOA Code Delegation",
-   "repo": "hiero-ledger/hiero-json-rpc-relay",
-   "pr_number": 5607,
-   "pr_title": "build(deps): bump the minor-and-patch-npm-daily group across 1 directory with 20 updates",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
-   "match_sources": "body",
-   "qualifier": null,
-   "counted": true,
-   "snippet": "structured access-list / authorization (HIP-1340) views for Ethereum transaction data, p",
-   "url": "https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/5607"
-  },
-  {
-   "hip": 1340,
-   "hip_title": "EOA Code Delegation",
    "repo": "hiero-ledger/hiero-mirror-node",
    "pr_number": 12557,
    "pr_title": "HIP-1340 Pectra EOA Code Delegation Design",
@@ -1133,20 +1119,6 @@
    "counted": true,
    "snippet": "chore: update HIP-1313 high-volume operation set",
    "url": "https://github.com/hiero-ledger/hiero-consensus-node/pull/28491"
-  },
-  {
-   "hip": 1313,
-   "hip_title": "High-Volume Entity Creation",
-   "repo": "hiero-ledger/hiero-json-rpc-relay",
-   "pr_number": 5607,
-   "pr_title": "build(deps): bump the minor-and-patch-npm-daily group across 1 directory with 20 updates",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
-   "match_sources": "body",
-   "qualifier": null,
-   "counted": true,
-   "snippet": "amples set with the Java SDK and adding HIP-1313 TCK support, alongside several bug fixe",
-   "url": "https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/5607"
   },
   {
    "hip": 1313,
@@ -3289,20 +3261,6 @@
    "counted": true,
    "snippet": "1.0-beta.1</h1> <h3>Added</h3> <ul> <li>HIP-1195 support. <a href=\"https://redirect.gith",
    "url": "https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/5301"
-  },
-  {
-   "hip": 1195,
-   "hip_title": "Hiero hooks and an application to allowances",
-   "repo": "hiero-ledger/hiero-json-rpc-relay",
-   "pr_number": 5594,
-   "pr_title": "build(deps): bump bn.js and @hashgraph/sdk in /k6",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
-   "match_sources": "body",
-   "qualifier": null,
-   "counted": true,
-   "snippet": "1.0-beta.1</h1> <h3>Added</h3> <ul> <li>HIP-1195 support. <a href=\"https://redirect.gith",
-   "url": "https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/5594"
   },
   {
    "hip": 1195,
@@ -12408,20 +12366,6 @@
    "hip": 367,
    "hip_title": "Unlimited Token Associations Per Account",
    "repo": "hiero-ledger/hiero-json-rpc-relay",
-   "pr_number": 5828,
-   "pr_title": "build(deps): bump the minor-and-patch-npm-daily group across 1 directory with 8 updates",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
-   "match_sources": "body",
-   "qualifier": null,
-   "counted": true,
-   "snippet": "elationships</code> is deprecated as of HIP-367 and truncated at 1000 relationships. Re",
-   "url": "https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/5828"
-  },
-  {
-   "hip": 367,
-   "hip_title": "Unlimited Token Associations Per Account",
-   "repo": "hiero-ledger/hiero-json-rpc-relay",
    "pr_number": 5837,
    "pr_title": "build(deps): bump the minor-and-patch-npm-daily group across 1 directory with 10 updates",
    "pr_state": "MERGED",
@@ -12573,8 +12517,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 893,
- "generated_at": "2026-12-04T01:35:05.111115+00:00",
+ "row_count": 889,
+ "generated_at": "2026-12-05T01:12:15.388066+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

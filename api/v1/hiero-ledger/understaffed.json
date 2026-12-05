@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-04T01:32:58.904966+00:00",
+ "generated_at": "2026-12-05T01:10:02.856522+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -96,6 +96,13 @@
     "active_maintainers": 0,
     "committers": 1,
     "triage": 15
+   },
+   {
+    "repo": "hiero-docs",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 0,
+    "triage": 0
    },
    {
     "repo": "hiero-sdk-cpp",
@@ -205,13 +212,6 @@
    {
     "repo": "hiero-hederium",
     "maintainers": 2,
-    "active_maintainers": 1,
-    "committers": 0,
-    "triage": 0
-   },
-   {
-    "repo": "hiero-docs",
-    "maintainers": 3,
     "active_maintainers": 1,
     "committers": 0,
     "triage": 0
@@ -427,6 +427,13 @@
     "active_maintainers": 1,
     "committers": 2,
     "triage": 0
+   },
+   {
+    "repo": "hiero-contracts",
+    "maintainers": 12,
+    "active_maintainers": 1,
+    "committers": 30,
+    "triage": 1
    },
    {
     "repo": ".github",

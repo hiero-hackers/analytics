@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-04T01:27:36.729049+00:00"
+  "end": "2026-12-05T01:04:18.801263+00:00"
  },
  "series": [
   {
@@ -56,21 +56,21 @@
  "rows": [
   {
    "repo": "hiero-consensus-node",
-   "general_user": 10,
+   "general_user": 8,
    "triage": 1,
-   "committer": 29,
-   "maintainer": 10
+   "committer": 27,
+   "maintainer": 11
   },
   {
    "repo": "hiero-sdk-js",
-   "general_user": 21,
+   "general_user": 24,
    "triage": 2,
    "committer": 0,
    "maintainer": 2
   },
   {
    "repo": "solo",
-   "general_user": 11,
+   "general_user": 10,
    "triage": 0,
    "committer": 5,
    "maintainer": 2
@@ -125,13 +125,6 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-sdk-tck",
-   "general_user": 6,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 2
-  },
-  {
    "repo": "hiero-improvement-proposals",
    "general_user": 1,
    "triage": 0,
@@ -144,6 +137,13 @@
    "triage": 0,
    "committer": 2,
    "maintainer": 3
+  },
+  {
+   "repo": "hiero-sdk-tck",
+   "general_user": 5,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 2
   },
   {
    "repo": "solo-docs",
@@ -160,13 +160,6 @@
    "maintainer": 3
   },
   {
-   "repo": "heka-identity-platform",
-   "general_user": 3,
-   "triage": 0,
-   "committer": 1,
-   "maintainer": 1
-  },
-  {
    "repo": "hiero-enterprise-java",
    "general_user": 2,
    "triage": 0,
@@ -174,17 +167,17 @@
    "maintainer": 2
   },
   {
+   "repo": "heka-identity-platform",
+   "general_user": 3,
+   "triage": 0,
+   "committer": 1,
+   "maintainer": 1
+  },
+  {
    "repo": "solo-containers",
    "general_user": 1,
    "triage": 0,
    "committer": 1,
-   "maintainer": 3
-  },
-  {
-   "repo": "solo-charts",
-   "general_user": 1,
-   "triage": 0,
-   "committer": 0,
    "maintainer": 3
   },
   {
@@ -202,6 +195,20 @@
    "maintainer": 2
   },
   {
+   "repo": "solo-charts",
+   "general_user": 1,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 3
+  },
+  {
+   "repo": "hiero-ethereum-execution-spec-tests",
+   "general_user": 1,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 2
+  },
+  {
    "repo": "sdk-collaboration-hub",
    "general_user": 3,
    "triage": 0,
@@ -209,21 +216,7 @@
    "maintainer": 0
   },
   {
-   "repo": "hiero-cli",
-   "general_user": 2,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 1
-  },
-  {
-   "repo": "hiero-consensus-specifications",
-   "general_user": 2,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 1
-  },
-  {
-   "repo": "hiero-ethereum-execution-spec-tests",
+   "repo": "hiero-hederium",
    "general_user": 1,
    "triage": 0,
    "committer": 0,
@@ -237,8 +230,8 @@
    "maintainer": 2
   },
   {
-   "repo": "hiero-hederium",
-   "general_user": 1,
+   "repo": "hiero-gradle-conventions",
+   "general_user": 0,
    "triage": 0,
    "committer": 0,
    "maintainer": 2
@@ -251,13 +244,6 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-gradle-conventions",
-   "general_user": 0,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 2
-  },
-  {
    "repo": "hiero-did-sdk-python",
    "general_user": 0,
    "triage": 0,
@@ -265,7 +251,14 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-contracts",
+   "repo": "hiero-agentic-support",
+   "general_user": 0,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 1
+  },
+  {
+   "repo": "hiero-consensus-specifications",
    "general_user": 0,
    "triage": 0,
    "committer": 0,
@@ -279,7 +272,7 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-agentic-support",
+   "repo": "hiero-cli",
    "general_user": 0,
    "triage": 0,
    "committer": 0,
@@ -287,6 +280,6 @@
   }
  ],
  "note": "Each bar is a repository, counting people active there over the selected span, grouped by the governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
- "generated_at": "2026-12-04T01:27:36.729049+00:00",
+ "generated_at": "2026-12-05T01:04:18.801263+00:00",
  "stale": false
 }

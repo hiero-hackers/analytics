@@ -254,8 +254,8 @@
    "repo": "hiero-sdk-tck",
    "top_carrier": "rwalworth",
    "top_role": "maintainer",
-   "top_pct": 35,
-   "top2_pct": 59
+   "top_pct": 34,
+   "top2_pct": 58
   },
   {
    "repo": "solo-docs",
@@ -315,44 +315,37 @@
   }
  ],
  "row_count": 40,
- "generated_at": "2026-12-04T01:32:58.923753+00:00",
+ "generated_at": "2026-12-05T01:10:02.886021+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
-    "repo": "hiero-website",
-    "top_carrier": "danielmarv",
-    "top_role": "maintainer",
-    "top_pct": 100,
-    "top2_pct": 100
-   },
-   {
     "repo": "hiero-sdk-js",
     "top_carrier": "fantomasa",
     "top_role": "maintainer",
-    "top_pct": 96,
+    "top_pct": 100,
     "top2_pct": 100
    },
    {
     "repo": "hiero-mirror-node-explorer",
     "top_carrier": "svienot",
     "top_role": "maintainer",
-    "top_pct": 84,
+    "top_pct": 85,
     "top2_pct": 100
    },
    {
     "repo": "solo",
     "top_carrier": "jan-milenkov",
     "top_role": "maintainer",
-    "top_pct": 83,
-    "top2_pct": 92
+    "top_pct": 78,
+    "top2_pct": 93
    },
    {
-    "repo": "solo-containers",
-    "top_carrier": "jan-milenkov",
+    "repo": "hiero-json-rpc-relay",
+    "top_carrier": "natanasow",
     "top_role": "maintainer",
-    "top_pct": 73,
-    "top2_pct": 87
+    "top_pct": 43,
+    "top2_pct": 80
    },
    {
     "repo": "hiero-sdk-python",
@@ -362,32 +355,25 @@
     "top2_pct": 75
    },
    {
-    "repo": "hiero-json-rpc-relay",
-    "top_carrier": "natanasow",
+    "repo": "hiero-block-node",
+    "top_carrier": "alfredog87",
     "top_role": "maintainer",
-    "top_pct": 42,
-    "top2_pct": 81
+    "top_pct": 38,
+    "top2_pct": 65
    },
    {
     "repo": "hiero-mirror-node",
     "top_carrier": "steven-sheehy",
     "top_role": "maintainer",
-    "top_pct": 37,
-    "top2_pct": 58
-   },
-   {
-    "repo": "hiero-block-node",
-    "top_carrier": "alfredog87",
-    "top_role": "maintainer",
-    "top_pct": 35,
-    "top2_pct": 62
+    "top_pct": 29,
+    "top2_pct": 45
    },
    {
     "repo": "hiero-consensus-node",
-    "top_carrier": "jivkokelchev",
+    "top_carrier": "petreze",
     "top_role": "committer",
-    "top_pct": 15,
-    "top2_pct": 30
+    "top_pct": 18,
+    "top2_pct": 32
    }
   ],
   "30d": [
@@ -416,7 +402,7 @@
     "repo": "hiero-sdk-js",
     "top_carrier": "fantomasa",
     "top_role": "maintainer",
-    "top_pct": 91,
+    "top_pct": 92,
     "top2_pct": 100
    },
    {
@@ -444,7 +430,7 @@
     "repo": "hiero-enterprise-java",
     "top_carrier": "manishdait",
     "top_role": "maintainer",
-    "top_pct": 79,
+    "top_pct": 77,
     "top2_pct": 95
    },
    {
@@ -458,36 +444,36 @@
     "repo": "hiero-sdk-tck",
     "top_carrier": "fantomasa",
     "top_role": "maintainer",
-    "top_pct": 60,
+    "top_pct": 65,
     "top2_pct": 100
-   },
-   {
-    "repo": "solo",
-    "top_carrier": "jan-milenkov",
-    "top_role": "maintainer",
-    "top_pct": 60,
-    "top2_pct": 74
    },
    {
     "repo": "hiero-cryptography",
     "top_carrier": "anthony-swirldslabs",
     "top_role": "maintainer",
+    "top_pct": 60,
+    "top2_pct": 86
+   },
+   {
+    "repo": "solo",
+    "top_carrier": "jan-milenkov",
+    "top_role": "maintainer",
     "top_pct": 59,
-    "top2_pct": 84
+    "top2_pct": 74
    },
    {
     "repo": "hiero-improvement-proposals",
     "top_carrier": "mgarbs",
     "top_role": "maintainer",
-    "top_pct": 55,
-    "top2_pct": 89
+    "top_pct": 51,
+    "top2_pct": 88
    },
    {
     "repo": "hiero-sdk-python",
     "top_carrier": "manishdait",
     "top_role": "maintainer",
     "top_pct": 47,
-    "top2_pct": 67
+    "top2_pct": 66
    },
    {
     "repo": "hiero-json-rpc-relay",
@@ -507,15 +493,15 @@
     "repo": "hiero-mirror-node",
     "top_carrier": "steven-sheehy",
     "top_role": "maintainer",
-    "top_pct": 31,
-    "top2_pct": 48
+    "top_pct": 30,
+    "top2_pct": 46
    },
    {
     "repo": "hiero-consensus-node",
     "top_carrier": "viniciusjssouza",
     "top_role": "committer",
     "top_pct": 12,
-    "top2_pct": 19
+    "top2_pct": 20
    }
   ],
   "365d": [
@@ -635,8 +621,8 @@
     "repo": "solo-containers",
     "top_carrier": "jeromy-cannon",
     "top_role": "maintainer",
-    "top_pct": 59,
-    "top2_pct": 77
+    "top_pct": 57,
+    "top2_pct": 76
    },
    {
     "repo": "hiero-did-sdk-js",
@@ -646,18 +632,18 @@
     "top2_pct": 81
    },
    {
+    "repo": "hiero-sdk-tck",
+    "top_carrier": "fantomasa",
+    "top_role": "maintainer",
+    "top_pct": 56,
+    "top2_pct": 76
+   },
+   {
     "repo": "hiero-cryptography",
     "top_carrier": "anthony-swirldslabs",
     "top_role": "maintainer",
     "top_pct": 55,
     "top2_pct": 90
-   },
-   {
-    "repo": "hiero-sdk-tck",
-    "top_carrier": "fantomasa",
-    "top_role": "maintainer",
-    "top_pct": 55,
-    "top2_pct": 75
    },
    {
     "repo": "hiero-enterprise-java",
@@ -702,18 +688,18 @@
     "top2_pct": 71
    },
    {
-    "repo": "hiero-sdk-python",
-    "top_carrier": "exploreriii",
-    "top_role": "maintainer",
-    "top_pct": 42,
-    "top2_pct": 68
-   },
-   {
     "repo": "tsc",
     "top_carrier": "milanwr",
     "top_role": "maintainer",
     "top_pct": 42,
     "top2_pct": 75
+   },
+   {
+    "repo": "hiero-sdk-python",
+    "top_carrier": "exploreriii",
+    "top_role": "maintainer",
+    "top_pct": 42,
+    "top2_pct": 68
    },
    {
     "repo": "hiero-contracts",
@@ -741,14 +727,14 @@
     "top_carrier": "steven-sheehy",
     "top_role": "maintainer",
     "top_pct": 39,
-    "top2_pct": 59
+    "top2_pct": 58
    },
    {
     "repo": "solo",
     "top_carrier": "jan-milenkov",
     "top_role": "maintainer",
     "top_pct": 34,
-    "top2_pct": 64
+    "top2_pct": 63
    },
    {
     "repo": "solo-docs",
