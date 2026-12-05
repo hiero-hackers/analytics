@@ -169,6 +169,32 @@ def test_force_full_fetches_every_repo_in_full():
 # ---------------------------------------------------------
 
 
+def test_item_updated_mid_fetch_is_captured_by_the_next_run():
+    """A slow fetch must not leave the repo watermarks ahead of an item that changed while it ran."""
+    org = _Org({"org/a": [_row("org/a", 1, -1)], "org/b": [_row("org/b", 1, -1)]})
+    start = _DAY0
+
+    real_full = org.full
+
+    def slow_full(names):
+        out = real_full(names)
+        # While the fetch ran, b#1 was edited after it had been read, and a#2
+        # arrived stamped half an hour after the start.
+        org.rows["org/b"][0] = _Row("org/b", 1, start + timedelta(minutes=10))
+        org.rows["org/a"].append(_Row("org/a", 2, start + timedelta(minutes=30)))
+        return [*out, org.rows["org/a"][-1]]
+
+    org.full = slow_full
+    _run(org, now=start)
+    assert all(state.watermark <= start for state in _states().values())
+
+    org.full = real_full
+    records = _run(org, now=start + timedelta(hours=1))
+
+    assert _Row("org/b", 1, start + timedelta(minutes=10)) in records
+    assert ("org/a", 2) in _numbers(records)
+
+
 def test_a_failing_repo_holds_only_its_own_watermark():
     """One failing repository no longer holds the whole dataset back."""
     org = _Org({"org/a": [_row("org/a", 1, -2)], "org/b": [_row("org/b", 1, -1)]})

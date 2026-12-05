@@ -58,8 +58,9 @@ DATASET_VERSION = 2
 # schema 1. Each resource declares its own (``OrgIncrementalResource.schema_version``).
 DEFAULT_SCHEMA_VERSION = 1
 
-# Re-fetch a small window before the stored watermark so edits that landed
-# mid-fetch (or under minor clock skew) are not missed. Re-merges are idempotent.
+# Re-fetch a small window before the stored watermark to absorb minor clock skew.
+# Edits that land mid-fetch are covered by capping the watermark at the fetch
+# start (see ``_capped_watermark``), not by this window. Re-merges are idempotent.
 DEFAULT_OVERLAP = timedelta(minutes=10)
 
 # How long ago a persisted dataset may have been *fetched* (its ``fetched_at``
@@ -386,6 +387,24 @@ def _max_updated_at(  # noqa: UP047
     return max(stamps) if stamps else None
 
 
+def _capped_watermark(  # noqa: UP047
+    records: Iterable[T],
+    updated_at_of: Callable[[T], datetime | None],
+    started: datetime,
+) -> datetime:
+    """The watermark a successful fetch may claim: the newest ``updated_at``, never past ``started``.
+
+    A fetch can run for many minutes, and a record updated after its page was
+    read but before the fetch ended carries an ``updated_at`` later than
+    ``started``. Resuming from the newest record would step over everything that
+    changed in between, so the watermark is capped at the moment the fetch
+    started; the overlap then only has to absorb clock skew. A dataset with no
+    timestamps at all falls back to ``started``.
+    """
+    newest = _max_updated_at(records, updated_at_of)
+    return started if newest is None else min(newest, started)
+
+
 def save_dataset(  # noqa: UP047
     path: Path,
     records: list[T],
@@ -626,8 +645,9 @@ def fetch_incremental(  # noqa: UP047
 
     The first run (no stored dataset) does a full fetch. Subsequent runs fetch
     only records updated since ``watermark - overlap`` and merge them in. The new
-    watermark is the latest ``updated_at`` across the merged set, falling back to
-    the current time when no record carries one.
+    watermark is the latest ``updated_at`` across the merged set, capped at the
+    moment this fetch started so an item updated mid-fetch is picked up next run,
+    and falling back to that moment when no record carries one.
 
     Self-heal controls: ``force_full`` re-does a full fetch ignoring any stored
     dataset; ``full_refresh_after`` forces a full fetch once the last *complete
@@ -681,7 +701,7 @@ def fetch_incremental(  # noqa: UP047
             held_watermark = fetched_through
         records = merge_records(existing, incoming, key_of)
 
-    watermark = held_watermark or _max_updated_at(records, updated_at_of) or current
+    watermark = held_watermark or _capped_watermark(records, updated_at_of, current)
     # A partial fetch holds the freshness stamp as well as the watermark: some
     # repositories were not covered, so "refreshed now" would overstate what
     # the dashboard's data-as-of bound can promise. The prior stamp (or, for a
@@ -1116,7 +1136,7 @@ def fetch_incremental_by_repo(  # noqa: UP047
     if retired:
         records = [record for record in records if repo_of(record) not in retired]
 
-    content = _max_updated_at(records, updated_at_of) or current
+    content = _capped_watermark(records, updated_at_of, current)
     new_states: dict[str, RepoState] = {}
     first_full: list[str] = []
     for name in listed:

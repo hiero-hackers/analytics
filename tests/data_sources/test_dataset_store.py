@@ -182,6 +182,67 @@ def test_second_run_fetches_since_watermark_and_merges(tmp_path):
     assert through == datetime(2024, 1, 9, tzinfo=UTC)  # new max
 
 
+def test_item_updated_mid_fetch_is_captured_by_the_next_run(tmp_path):
+    """A slow fetch must not move the watermark past an item that changed while it ran."""
+    path = tmp_path / "issues.json"
+    start = datetime(2024, 3, 1, 12, 0, tzinfo=UTC)
+    source = {
+        "a": _Record("a", 1, start - timedelta(hours=1)),
+        "b": _Record("b", 1, start - timedelta(hours=1)),
+    }
+
+    def slow_full_fetch():
+        # "b" is read first; then the fetch drags on, "a" changes and is read
+        # with a stamp 30 minutes after the start, and "b" changes after it was read.
+        served = [source["b"]]
+        source["a"] = _Record("a", 2, start + timedelta(minutes=30))
+        served.append(source["a"])
+        source["b"] = _Record("b", 2, start + timedelta(minutes=10))
+        return served
+
+    def run(**fetchers):
+        return fetch_incremental(
+            path=path,
+            model_class=_Record,
+            key_of=_key,
+            updated_at_of=_updated,
+            overlap=timedelta(minutes=10),
+            **fetchers,
+        )
+
+    def unexpected():
+        raise AssertionError("full_fetch called on the second run")
+
+    def since_fetch(since):
+        return [rec for rec in source.values() if rec.updated_at >= since]
+
+    run(full_fetch=slow_full_fetch, since_fetch=since_fetch, now=start)
+    _, through = load_dataset(path, _Record)
+    assert through <= start  # capped at the fetch start, not the newest record
+
+    result = run(full_fetch=unexpected, since_fetch=since_fetch, now=start + timedelta(hours=1))
+    assert {r.key: r.value for r in result} == {"a": 2, "b": 2}
+
+
+def test_watermark_never_runs_ahead_of_the_fetch_start(tmp_path):
+    """A record stamped after the fetch began (or clock skew) cannot pull the watermark past it."""
+    path = tmp_path / "issues.json"
+    start = datetime(2024, 3, 1, 12, 0, tzinfo=UTC)
+
+    fetch_incremental(
+        path=path,
+        model_class=_Record,
+        key_of=_key,
+        updated_at_of=_updated,
+        full_fetch=lambda: [_Record("a", 1, start + timedelta(hours=2))],
+        since_fetch=lambda _since: [],
+        now=start,
+    )
+
+    _, through = load_dataset(path, _Record)
+    assert through == start
+
+
 def test_watermark_falls_back_to_now_when_no_updated_at(tmp_path):
     """When no record carries updated_at, the watermark falls back to the injected now."""
     path = tmp_path / "issues.json"
