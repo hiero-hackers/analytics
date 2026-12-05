@@ -195,6 +195,24 @@ def test_item_updated_mid_fetch_is_captured_by_the_next_run():
     assert ("org/a", 2) in _numbers(records)
 
 
+def test_partial_fetch_caps_the_healthy_repo_and_holds_the_failing_one():
+    """One repo fails while another returns a record later than the fetch start."""
+    org = _Org({"org/a": [_row("org/a", 1, -2)], "org/b": [_row("org/b", 1, -1)]})
+    _run(org, now=_DAY0)
+    held = _states()["org/b"].watermark
+    start = _DAY0 + timedelta(days=1)
+    org.rows["org/a"].append(_Row("org/a", 2, start + timedelta(minutes=30)))  # later than the fetch start
+    org.fail = {"org/b"}
+
+    records = _run(org, now=start)
+
+    states = _states()
+    assert ("org/a", 2) in _numbers(records)  # the healthy repo's record is kept
+    assert states["org/a"].watermark == start  # capped at the fetch start, not at the later record
+    assert states["org/b"].watermark == held  # the failing repo's watermark is untouched
+    assert states["org/b"].holds == 1 and states["org/a"].holds == 0
+
+
 def test_a_failing_repo_holds_only_its_own_watermark():
     """One failing repository no longer holds the whole dataset back."""
     org = _Org({"org/a": [_row("org/a", 1, -2)], "org/b": [_row("org/b", 1, -1)]})

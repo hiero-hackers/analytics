@@ -387,6 +387,11 @@ def _max_updated_at(  # noqa: UP047
     return max(stamps) if stamps else None
 
 
+def _as_utc(stamp: datetime) -> datetime:
+    """``stamp`` as an aware UTC datetime; a naive one is read as UTC, as stored stamps are."""
+    return stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
+
+
 def _capped_watermark(  # noqa: UP047
     records: Iterable[T],
     updated_at_of: Callable[[T], datetime | None],
@@ -399,10 +404,12 @@ def _capped_watermark(  # noqa: UP047
     ``started``. Resuming from the newest record would step over everything that
     changed in between, so the watermark is capped at the moment the fetch
     started; the overlap then only has to absorb clock skew. A dataset with no
-    timestamps at all falls back to ``started``.
+    timestamps at all falls back to ``started``. Both sides are compared as aware
+    UTC (a naive stamp is read as UTC), so a mixed pair cannot raise ``TypeError``.
     """
-    newest = _max_updated_at(records, updated_at_of)
-    return started if newest is None else min(newest, started)
+    started = _as_utc(started)
+    stamps = [_as_utc(ts) for record in records if (ts := updated_at_of(record)) is not None]
+    return min(max(stamps), started) if stamps else started
 
 
 def save_dataset(  # noqa: UP047

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -241,6 +241,69 @@ def test_watermark_never_runs_ahead_of_the_fetch_start(tmp_path):
 
     _, through = load_dataset(path, _Record)
     assert through == start
+
+
+def test_watermark_cap_tolerates_naive_and_offset_timestamps(tmp_path):
+    """Naive and non-UTC stamps are normalised to UTC, so the cap never raises TypeError."""
+    path = tmp_path / "issues.json"
+    start = datetime(2024, 3, 1, 12, 0, tzinfo=UTC)
+    plus_three = timezone(timedelta(hours=3))
+    records = [
+        _Record("naive", 1, datetime(2024, 3, 1, 11, 0)),  # naive: read as 11:00 UTC
+        _Record("offset", 1, datetime(2024, 3, 1, 13, 0, tzinfo=plus_three)),  # 10:00 UTC
+    ]
+
+    fetch_incremental(
+        path=path,
+        model_class=_Record,
+        key_of=_key,
+        updated_at_of=_updated,
+        full_fetch=lambda: records,
+        since_fetch=lambda _since: [],
+        now=start,
+    )
+
+    _, through = load_dataset(path, _Record)
+    assert through == datetime(2024, 3, 1, 11, 0, tzinfo=UTC)
+
+    # A naive ``now`` is read as UTC too.
+    path2 = tmp_path / "issues2.json"
+    fetch_incremental(
+        path=path2,
+        model_class=_Record,
+        key_of=_key,
+        updated_at_of=_updated,
+        full_fetch=lambda: [_Record("late", 1, datetime(2024, 3, 1, 15, 0, tzinfo=UTC))],
+        since_fetch=lambda _since: [],
+        now=datetime(2024, 3, 1, 12, 0),
+    )
+    _, through = load_dataset(path2, _Record)
+    assert through == start
+
+
+def test_partial_delta_holds_the_watermark_even_when_a_record_is_later_than_the_fetch_start(tmp_path):
+    """A partial delta keeps the held watermark; a record stamped after the start does not move it."""
+    path = tmp_path / "issues.json"
+    held = datetime(2024, 3, 1, 9, 0, tzinfo=UTC)
+    save_dataset(path, [_Record("a", 1, held)], held)
+    start = datetime(2024, 3, 1, 12, 0, tzinfo=UTC)
+
+    def since_fetch(_since):
+        raise PartialOrgFetchError([_Record("b", 1, start + timedelta(minutes=30))], failed_repos=["o/broken"])
+
+    result = fetch_incremental(
+        path=path,
+        model_class=_Record,
+        key_of=_key,
+        updated_at_of=_updated,
+        full_fetch=lambda: [],
+        since_fetch=since_fetch,
+        now=start,
+    )
+
+    assert {r.key for r in result} == {"a", "b"}  # the healthy repo's record is kept
+    _, through = load_dataset(path, _Record)
+    assert through == held  # held, not advanced to the later record or the fetch start
 
 
 def test_watermark_falls_back_to_now_when_no_updated_at(tmp_path):
