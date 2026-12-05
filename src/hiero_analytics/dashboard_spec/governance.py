@@ -864,7 +864,8 @@ CHART_NOTES = {
     "any point in that year. Each person is counted once, under the highest governance role they hold "
     "in any repo (general → triage → committer → maintainer), so a bar's total is the distinct people "
     "active. The narrower tabs beside it apply the same rule to shorter spans — this one is the whole "
-    "history. Past bars never move; the current year is partial by definition.",
+    "history. Roles come from today's governance config, so a past bar's total is fixed but its split "
+    "across roles can change if the config does; the current year is partial by definition.",
     "maintainer_pipeline_daily": "The narrowest view: the last seven days, one bar per day, same counting rule as the wider "
     "tabs. Useful for spotting whether a quiet week is quiet everywhere or just in one role; too "
     "short to read a trend from, which is what the 1 month and 1 year views are for. Today's bar "
@@ -941,8 +942,9 @@ CHART_NOTES = {
 CHART_METHODOLOGY = {
     "maintainer_pipeline_yearly": [
         (
-            "Take every tracked activity event (PRs opened, reviews, merges, issues, labels) and attach "
-            "the governance role its actor held: maintainer, committer, triage, or general user."
+            "Take every tracked activity event (issues and PRs opened, PRs reviewed, PRs merged) and attach "
+            "the governance role its actor holds in the current governance config: maintainer, committer, "
+            "triage, or general user. Roles are not looked up as of the event date."
         ),
         (
             "Bucket events by period (year, month, or week — the variant tabs) and count *distinct* "

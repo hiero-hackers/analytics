@@ -428,3 +428,27 @@ def test_every_time_view_agrees_on_one_day_of_activity():
     }
 
     assert set(counts.values()) == {2}, counts
+
+
+def test_role_change_between_runs_reclassifies_past_years_but_not_totals():
+    """Roles come from the current config, so a promotion rewrites earlier years' role split."""
+    records = [
+        _record("authored_pull_request", "alice", "org/repo-a", 2019),
+        _record("authored_pull_request", "alice", "org/repo-a", 2024),
+        _record("authored_pull_request", "bob", "org/repo-a", 2024),
+    ]
+    before = {"repo-a": {"alice": "committer"}}
+    after = {"repo-a": {"alice": "maintainer"}}  # alice promoted in 2025
+
+    old = build_maintainer_yearly_pipeline(activity_to_role_dataframe(records, before)).set_index("year")
+    new = build_maintainer_yearly_pipeline(activity_to_role_dataframe(records, after)).set_index("year")
+
+    # 2019 predates the promotion, yet alice now shows up as a maintainer there.
+    assert old.loc[2019, "committer"] == 1
+    assert new.loc[2019, "maintainer"] == 1
+    assert new.loc[2019, "committer"] == 0
+    assert new.loc[2024, "maintainer"] == 1
+    assert new.loc[2024, "general_user"] == 1
+
+    # The number of distinct active people per year is unchanged.
+    assert new.sum(axis=1).equals(old.sum(axis=1))

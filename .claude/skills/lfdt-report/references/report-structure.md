@@ -99,7 +99,7 @@ are the default order.
 
 ### GH Organization Overview                                        (Hiero 2026)
 Roles held versus roles active (approximately: tiles count current roles,
-the yearly series the role held at the time); the understaffed and
+the yearly series applies current roles to past activity); the understaffed and
 quiet-holder findings in one paragraph; the onboarding queue described
 without a count, because the two published views disagree. One short
 table. Figure 1: active contributors by role per year. Figure 2: repository

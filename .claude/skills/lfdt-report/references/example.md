@@ -63,8 +63,8 @@ distinction and the derivation live in the appendices.
 - Role holders versus active: the Governance tiles count 104 maintainers,
   130 committers and 7 triage, each person once at their highest role; the
   active-by-role series (maintainer_pipeline_yearly) counts distinct people
-  active per year on the same rule, so 80 of 104 maintainers active in 2026
-  is a derivation across the two. Buckets are never summed across periods.
+  active per year on the same rule using current roles (not roles held at the
+  time), so 80 of 104 maintainers active in 2026 is a derivation across the two. Buckets are never summed across periods.
 - gonedark 365d table: 81 rows; the all-time table has 14. The 365d table
   is the one cited (annual period).
 ```
