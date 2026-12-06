@@ -52,7 +52,7 @@
   {
    "repo": "hiero-hackers/hiero-enterprise-js",
    "latest_release": "2026-11-30 20:34:56+00:00",
-   "days_since_last_release": 4.0,
+   "days_since_last_release": 5.0,
    "median_gap_days": 23.5,
    "staleness_ratio": 0.2,
    "staleness_bucket": "on_pace"
@@ -148,9 +148,9 @@
   {
    "repo": "hiero-hackers/vscode-hedera-transaction-viewer",
    "latest_release": "2026-08-12 23:07:14+00:00",
-   "days_since_last_release": 114.0,
+   "days_since_last_release": 115.0,
    "median_gap_days": 21.0,
-   "staleness_ratio": 5.4,
+   "staleness_ratio": 5.5,
    "staleness_bucket": "overdue"
   },
   {
@@ -188,7 +188,7 @@
   {
    "repo": "hiero-hackers/hiero-streams-rs",
    "latest_release": "2026-08-02 07:52:31+00:00",
-   "days_since_last_release": 124.0,
+   "days_since_last_release": 125.0,
    "median_gap_days": 0.0,
    "staleness_ratio": null,
    "staleness_bucket": "insufficient_history"
@@ -212,7 +212,7 @@
   {
    "repo": "hiero-hackers/hiero-notifications",
    "latest_release": "2026-07-18 22:52:04+00:00",
-   "days_since_last_release": 139.0,
+   "days_since_last_release": 140.0,
    "median_gap_days": null,
    "staleness_ratio": null,
    "staleness_bucket": "insufficient_history"
@@ -220,7 +220,7 @@
   {
    "repo": "hiero-hackers/hiero-receipts",
    "latest_release": "2026-07-21 15:54:45+00:00",
-   "days_since_last_release": 136.0,
+   "days_since_last_release": 137.0,
    "median_gap_days": 0.0,
    "staleness_ratio": null,
    "staleness_bucket": "insufficient_history"
@@ -236,7 +236,7 @@
   {
    "repo": "hiero-hackers/hiero-payment-requests",
    "latest_release": "2026-07-21 13:07:07+00:00",
-   "days_since_last_release": 136.0,
+   "days_since_last_release": 137.0,
    "median_gap_days": 0.0,
    "staleness_ratio": null,
    "staleness_bucket": "insufficient_history"
@@ -244,7 +244,7 @@
   {
    "repo": "hiero-hackers/hiero-x402",
    "latest_release": "2026-07-31 15:02:38+00:00",
-   "days_since_last_release": 126.0,
+   "days_since_last_release": 127.0,
    "median_gap_days": null,
    "staleness_ratio": null,
    "staleness_bucket": "insufficient_history"
@@ -252,14 +252,14 @@
   {
    "repo": "hiero-hackers/hiero-tck-action",
    "latest_release": "2026-10-12 17:13:27+00:00",
-   "days_since_last_release": 53.0,
+   "days_since_last_release": 54.0,
    "median_gap_days": null,
    "staleness_ratio": null,
    "staleness_bucket": "insufficient_history"
   }
  ],
  "row_count": 27,
- "generated_at": "2026-12-05T01:13:23.363038+00:00",
+ "generated_at": "2026-12-06T01:11:44.256150+00:00",
  "stale": false,
  "group": "Release cadence & staleness",
  "macro": "Releases"

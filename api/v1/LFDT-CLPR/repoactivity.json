@@ -151,7 +151,7 @@
   }
  ],
  "row_count": 7,
- "generated_at": "2026-12-05T01:13:45.440882+00:00",
+ "generated_at": "2026-12-06T01:12:01.110598+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -260,9 +260,9 @@
     "triage": 0,
     "active_recent": 3,
     "maintainer_actions_recent": 6,
-    "committer_actions_recent": 18,
+    "committer_actions_recent": 17,
     "triage_actions_recent": 0,
-    "actions_recent": 24,
+    "actions_recent": 23,
     "last_active": "2026-12-03 13:06:10+00:00"
    },
    {
@@ -278,30 +278,6 @@
     "last_active": "2026-11-23 15:09:19+00:00"
    },
    {
-    "repo": "governance",
-    "maintainers": 3,
-    "committers": 0,
-    "triage": 0,
-    "active_recent": 2,
-    "maintainer_actions_recent": 3,
-    "committer_actions_recent": 0,
-    "triage_actions_recent": 0,
-    "actions_recent": 3,
-    "last_active": "2026-11-16 16:44:59+00:00"
-   },
-   {
-    "repo": "clpr-endpoint",
-    "maintainers": 3,
-    "committers": 10,
-    "triage": 0,
-    "active_recent": 2,
-    "maintainer_actions_recent": 1,
-    "committer_actions_recent": 1,
-    "triage_actions_recent": 0,
-    "actions_recent": 2,
-    "last_active": "2026-11-06 18:47:04+00:00"
-   },
-   {
     "repo": "clpr-smart-contracts",
     "maintainers": 3,
     "committers": 15,
@@ -312,6 +288,30 @@
     "triage_actions_recent": 0,
     "actions_recent": 2,
     "last_active": "2026-11-06 19:27:10+00:00"
+   },
+   {
+    "repo": "clpr-endpoint",
+    "maintainers": 3,
+    "committers": 10,
+    "triage": 0,
+    "active_recent": 2,
+    "maintainer_actions_recent": 1,
+    "committer_actions_recent": 0,
+    "triage_actions_recent": 0,
+    "actions_recent": 1,
+    "last_active": "2026-11-06 18:47:04+00:00"
+   },
+   {
+    "repo": "governance",
+    "maintainers": 3,
+    "committers": 0,
+    "triage": 0,
+    "active_recent": 2,
+    "maintainer_actions_recent": 1,
+    "committer_actions_recent": 0,
+    "triage_actions_recent": 0,
+    "actions_recent": 1,
+    "last_active": "2026-11-16 16:44:59+00:00"
    },
    {
     "repo": "clpr-e2e",
