@@ -10095,6 +10095,20 @@
    "url": "https://github.com/hiero-ledger/hiero-mirror-node/pull/11242"
   },
   {
+   "hip": 719,
+   "hip_title": "Associate and Dissociate Tokens via Facade Contract",
+   "repo": "hiero-ledger/hiero-mirror-node-explorer",
+   "pr_number": 1271,
+   "pr_title": "001268 when call target is a token, it should be decoded using dedicated ABIs",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-08-19 08:48:17+00:00",
+   "match_sources": "body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "following ABIs are used: - ERC-20 and HIP-719 when token is fungible - ERC-721 and H",
+   "url": "https://github.com/hiero-ledger/hiero-mirror-node-explorer/pull/1271"
+  },
+  {
    "hip": 679,
    "hip_title": "Bucket restructuring for changing stream data folder structure",
    "repo": "hiero-ledger/hiero-mirror-node",
@@ -12307,8 +12321,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 874,
- "generated_at": "2026-12-06T01:10:32.324002+00:00",
+ "row_count": 875,
+ "generated_at": "2026-12-07T01:12:17.213721+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

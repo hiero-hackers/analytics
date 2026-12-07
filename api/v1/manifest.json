@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-06T01:12:08.526569+00:00",
+ "generated_at": "2026-12-07T01:13:40.685814+00:00",
  "provenance": {
   "git_sha": "dfd23e9",
-  "data_as_of": "2026-12-06T01:01:17.143093+00:00"
+  "data_as_of": "2026-12-07T01:02:59.597270+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -397,7 +397,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1541,
+     "row_count": 1542,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -511,7 +511,7 @@
      "id": "hip-evidence",
      "macro": "HIPs",
      "title": "Evidence (per PR)",
-     "row_count": 874,
+     "row_count": 875,
      "path": "hiero-ledger/hip-evidence.json"
     },
     {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-06T01:10:32.331346+00:00"
+      "generated_at": "2026-12-07T01:12:17.223746+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-06T01:10:32.327857+00:00"
+      "generated_at": "2026-12-07T01:12:17.218917+00:00"
      }
     },
     {
@@ -1548,7 +1548,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1541,
+      "value": 1542,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1558,7 +1558,7 @@
      },
      {
       "label": "active last month %",
-      "value": "10%",
+      "value": "9%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -1723,7 +1723,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1541
+     "count": 1542
     }
    }
   },
@@ -3229,7 +3229,7 @@
      },
      {
       "label": "active last month %",
-      "value": "71%",
+      "value": "65%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
