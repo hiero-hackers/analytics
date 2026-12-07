@@ -1,4 +1,4 @@
-FROM gcr.io/oss-fuzz-base/base-builder-python:v1@sha256:496810e9b6b45ac80906a2af3dba161307fb28ad068d4026fd00a827882a4a32
+FROM gcr.io/oss-fuzz-base/base-builder-python:v1@sha256:14e5e4959046013b03dd824d214812310842f5850604970781c59c7bdcb4082a
 
 
 COPY . $SRC/analytics
