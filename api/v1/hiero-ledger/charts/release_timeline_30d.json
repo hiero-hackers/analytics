@@ -47,7 +47,7 @@
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-07T01:11:26.338165+00:00"
+  "end": "2026-12-08T01:10:25.960885+00:00"
  },
  "rows": [
   {
@@ -349,8 +349,20 @@
    "time": "2026-12-04T09:43:29Z",
    "tag_name": "v0.100.0",
    "type": "release"
+  },
+  {
+   "repo": "hiero-block-node",
+   "time": "2026-12-07T16:56:28Z",
+   "tag_name": "v0.48.0",
+   "type": "release"
+  },
+  {
+   "repo": "hiero-mirror-node",
+   "time": "2026-12-07T19:15:33Z",
+   "tag_name": "v0.168.0",
+   "type": "release"
   }
  ],
- "generated_at": "2026-12-07T01:11:26.338165+00:00",
+ "generated_at": "2026-12-08T01:10:25.960885+00:00",
  "stale": false
 }

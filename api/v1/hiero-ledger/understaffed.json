@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-07T01:10:08.581732+00:00",
+ "generated_at": "2026-12-08T01:09:02.299550+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -112,6 +112,13 @@
     "triage": 15
    },
    {
+    "repo": "hiero-solo-action",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 0,
+    "triage": 0
+   },
+   {
     "repo": "tsc-eligibility-check",
     "maintainers": 3,
     "active_maintainers": 0,
@@ -133,13 +140,6 @@
     "triage": 12
    },
    {
-    "repo": "hiero-gradle-conventions",
-    "maintainers": 4,
-    "active_maintainers": 0,
-    "committers": 0,
-    "triage": 0
-   },
-   {
     "repo": "homebrew-tools",
     "maintainers": 5,
     "active_maintainers": 0,
@@ -149,6 +149,13 @@
    {
     "repo": "hiero-consensus-specifications",
     "maintainers": 5,
+    "active_maintainers": 0,
+    "committers": 2,
+    "triage": 0
+   },
+   {
+    "repo": "hiero-cli",
+    "maintainers": 6,
     "active_maintainers": 0,
     "committers": 2,
     "triage": 0
@@ -210,13 +217,6 @@
     "triage": 0
    },
    {
-    "repo": "governance",
-    "maintainers": 25,
-    "active_maintainers": 0,
-    "committers": 52,
-    "triage": 0
-   },
-   {
     "repo": "hiero-hederium",
     "maintainers": 2,
     "active_maintainers": 1,
@@ -264,13 +264,6 @@
     "active_maintainers": 1,
     "committers": 2,
     "triage": 10
-   },
-   {
-    "repo": "hiero-cli",
-    "maintainers": 6,
-    "active_maintainers": 1,
-    "committers": 2,
-    "triage": 0
    },
    {
     "repo": "hiero-sdk-js",
@@ -401,10 +394,24 @@
     "triage": 0
    },
    {
+    "repo": "hiero-hederium",
+    "maintainers": 2,
+    "active_maintainers": 1,
+    "committers": 0,
+    "triage": 0
+   },
+   {
     "repo": "hiero-docs",
     "maintainers": 3,
     "active_maintainers": 1,
     "committers": 0,
+    "triage": 0
+   },
+   {
+    "repo": "hiero-improvement-proposals",
+    "maintainers": 4,
+    "active_maintainers": 1,
+    "committers": 77,
     "triage": 0
    },
    {
@@ -447,6 +454,13 @@
     "maintainers": 9,
     "active_maintainers": 1,
     "committers": 2,
+    "triage": 0
+   },
+   {
+    "repo": "hiero-ethereum-execution-spec-tests",
+    "maintainers": 12,
+    "active_maintainers": 1,
+    "committers": 13,
     "triage": 0
    },
    {
