@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pandas as pd
 import pytest
 
 import hiero_analytics.pipelines.maintainer_pipeline as runner
@@ -150,25 +151,23 @@ def test_main_applies_the_current_governance_config_to_past_years(
     governance_config,
 ):
     """A person's role comes from the config on the run, so their old activity moves with it."""
-    import pandas as pd
-
     old_activity = [_test_activity("hiero-ledger/repo-one", "authored_pull_request", "alice", days_ago=2000)]
     demoted = {
         "teams": [{"name": "repo-one-triage", "maintainers": [], "members": ["alice"]}],
         "repositories": [{"name": "repo-one", "teams": {"repo-one-triage": "triage"}}],
     }
 
-    totals = []
-    for config in (governance_config, demoted):
-        _patch_pipeline(monkeypatch, tmp_path, mock_github_client, config, old_activity)
-        runner.main()
-        yearly = pd.read_csv(tmp_path / "data" / "maintainer_pipeline_yearly.csv")
-        assert len(yearly) == 1  # same past year both times
-        row = yearly.iloc[0]
-        totals.append(int(row.drop("year").sum()))
-        if config is governance_config:
-            assert row["maintainer"] == 1
-        else:
-            assert row["triage"] == 1 and row["maintainer"] == 0
+    yearly_csv = tmp_path / "data" / "maintainer_pipeline_yearly.csv"
 
-    assert totals == [1, 1]
+    _patch_pipeline(monkeypatch, tmp_path, mock_github_client, governance_config, old_activity)
+    runner.main()
+    before = pd.read_csv(yearly_csv).iloc[0]
+
+    _patch_pipeline(monkeypatch, tmp_path, mock_github_client, demoted, old_activity)
+    runner.main()
+    after = pd.read_csv(yearly_csv).iloc[0]
+
+    assert before["year"] == after["year"]
+    assert before["maintainer"] == 1
+    assert after["triage"] == 1 and after["maintainer"] == 0
+    assert before.drop("year").sum() == after.drop("year").sum() == 1

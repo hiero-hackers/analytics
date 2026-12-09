@@ -452,3 +452,14 @@ def test_role_change_between_runs_reclassifies_past_years_but_not_totals():
 
     # The number of distinct active people per year is unchanged.
     assert new.sum(axis=1).equals(old.sum(axis=1))
+
+
+def test_role_is_resolved_per_repo_among_repos_the_person_was_active_in():
+    """A maintainer of repo-b who was only active in repo-a is bucketed as a general user."""
+    records = [_record("authored_pull_request", "alice", "org/repo-a", 2024)]
+    lookup = {"repo-a": {}, "repo-b": {"alice": "maintainer"}}
+
+    yearly = build_maintainer_yearly_pipeline(activity_to_role_dataframe(records, lookup)).set_index("year")
+
+    assert yearly.loc[2024, "general_user"] == 1
+    assert yearly.loc[2024, "maintainer"] == 0

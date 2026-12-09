@@ -86,9 +86,10 @@ def _counts_by_bucket(labelled: pd.DataFrame, bucket_col: str) -> pd.DataFrame:
 
     ``labelled`` must carry a ``_bucket`` column holding each row's
     chronologically-sortable period label. Each person is counted once per bucket,
-    under the highest role they hold in any repo (per the current governance
-    config, not as of that period), so the stacked bands are mutually exclusive
-    and a bucket's total is the number of distinct active people.
+    under the highest role they hold (per the current governance config) in the
+    repos they were active in during that period, so the stacked bands are
+    mutually exclusive and a bucket's total is the number of distinct active
+    people.
     """
     highest = (
         labelled.assign(_rank=labelled["stage"].map(_STAGE_RANK))
@@ -112,8 +113,8 @@ def _counts_by_bucket(labelled: pd.DataFrame, bucket_col: str) -> pd.DataFrame:
 def build_maintainer_monthly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
     """Build monthly counts of distinct active people by their highest governance role.
 
-    Each person is counted once per calendar month, under the highest role they held
-    in any repo that month. Counts are strictly per-month (not a trailing window):
+    Each person is counted once per calendar month, under the highest role they hold
+    (per the current governance config) in the repos they were active in that month. Counts are strictly per-month (not a trailing window):
     someone active one month but not the next appears only in the month they were
     active, and the current, in-progress month reflects activity month-to-date.
     """
@@ -129,7 +130,7 @@ def build_maintainer_weekly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
     """Build weekly counts of distinct active people by their highest governance role.
 
     Each person is counted once per ISO week (Mon–Sun), under the highest role they
-    held in any repo that week. Counts are strictly per-week (not a trailing window),
+    hold (per the current governance config) in the repos they were active in that week. Counts are strictly per-week (not a trailing window),
     and the current, in-progress week reflects activity week-to-date.
     """
     if stage_df.empty:
@@ -162,8 +163,8 @@ def build_maintainer_yearly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
     whole-bucket rule the daily, weekly, and monthly builders use, so every tab
     answers one question at a different resolution.
 
-    Each person is counted once per year, under the highest role they held in any
-    repo, so the stacked bands stay mutually exclusive and a year's total is the
+    Each person is counted once per year, under the highest role they hold
+    (per the current governance config) in the repos they were active in that year, so the stacked bands stay mutually exclusive and a year's total is the
     number of distinct active people.
 
     Roles are not historical. Every event is classified by the governance config
