@@ -41,9 +41,12 @@ being told. Check each one every run; the dates say when they were last seen.
   this explanation, in the Data notes. Report both with
   their variant titles (SKILL.md step 5, rule 5).
 - **Roles held and roles active are not the same population.** The
-  Governance tiles count people at their current highest role; the yearly
-  active-by-role series attaches the role the actor held at the time. "80
-  of 104 maintainers active in 2026" is therefore approximate; say so.
+  Governance tiles count each person at their highest role anywhere in the
+  org; the active-by-role series counts them at their highest role among the
+  repos they were active in that year. A maintainer who was only active
+  outside the repos they maintain is counted below maintainer, so "80 of 104"
+  is a floor; say so. Both use the current config, so earlier years' role
+  splits can also shift when the config changes.
 - **TSC review counts are not published, but TSC activity is.** The
   `tscrepo` section (Governance) shows which repos TSC members work in and
   their role there. Cite it as the closest signal; it is activity, not dated
