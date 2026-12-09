@@ -9509,6 +9509,34 @@
   {
    "hip": 844,
    "hip_title": "Handling and externalisation improvements for account nonce updates",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1727,
+   "pr_title": "feat(HIP-844): Handling and externalisation improvements for account nonce updates",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-02-27 16:08:03+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "feat(HIP-844): Handling and externalisation improvem",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1727"
+  },
+  {
+   "hip": 844,
+   "hip_title": "Handling and externalisation improvements for account nonce updates",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1752,
+   "pr_title": "test: disable HIP-844 integration test",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-03-14 13:41:04+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "test: disable HIP-844 integration test",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1752"
+  },
+  {
+   "hip": 844,
+   "hip_title": "Handling and externalisation improvements for account nonce updates",
    "repo": "hiero-ledger/hiero-sdk-swift",
    "pr_number": 329,
    "pr_title": "feat(HIP-844): add signer nonce",
@@ -9759,6 +9787,20 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/908"
   },
   {
+   "hip": 765,
+   "hip_title": "NFT Collection Token Metadata Field",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1753,
+   "pr_title": "feat(HIP): HIP-646 and HIP-765",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-04-23 13:14:20+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "feat(HIP): HIP-646 and HIP-765",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1753"
+  },
+  {
    "hip": 756,
    "hip_title": "Contract Scheduled Token Create",
    "repo": "hiero-ledger/hiero-consensus-node",
@@ -9985,6 +10027,34 @@
   {
    "hip": 745,
    "hip_title": "Optionally send transaction data without required transaction fields",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1739,
+   "pr_title": "feat(HIP-745): Optionally send transaction data without required transaction fields",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-03-14 15:08:06+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "feat(HIP-745): Optionally send transaction data with",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1739"
+  },
+  {
+   "hip": 745,
+   "hip_title": "Optionally send transaction data without required transaction fields",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1807,
+   "pr_title": "docs: improve HIP-745 docs",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-05-20 08:37:48+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "docs: improve HIP-745 docs",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1807"
+  },
+  {
+   "hip": 745,
+   "hip_title": "Optionally send transaction data without required transaction fields",
    "repo": "hiero-ledger/hiero-sdk-rust",
    "pr_number": 966,
    "pr_title": "feat: hip-745",
@@ -10023,6 +10093,20 @@
    "counted": true,
    "snippet": "ng advanced flows (multi-party signing, HIP-745) compile-time guardrails against accide",
    "url": "https://github.com/hiero-ledger/sdk-collaboration-hub/pull/153"
+  },
+  {
+   "hip": 729,
+   "hip_title": "Contract Accounts Nonce Externalization",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1816,
+   "pr_title": "fix: default value for a network in HIP-729 example",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-06-03 11:41:48+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "fix: default value for a network in HIP-729 example",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1816"
   },
   {
    "hip": 729,
@@ -10151,6 +10235,20 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/892"
   },
   {
+   "hip": 657,
+   "hip_title": "Mutable metadata fields for dynamic NFTs",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1748,
+   "pr_title": "feat(HIP-657): Mutable metadata fields for dynamic NFTs",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-04-23 09:53:47+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "feat(HIP-657): Mutable metadata fields for dynamic N",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1748"
+  },
+  {
    "hip": 646,
    "hip_title": "Fungible Token Metadata Field",
    "repo": "hiero-ledger/hiero-consensus-node",
@@ -10191,6 +10289,20 @@
    "counted": false,
    "snippet": "feat(HIP): HIP-646 and HIP-765",
    "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/908"
+  },
+  {
+   "hip": 646,
+   "hip_title": "Fungible Token Metadata Field",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1753,
+   "pr_title": "feat(HIP): HIP-646 and HIP-765",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-04-23 13:14:20+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "feat(HIP): HIP-646 and HIP-765",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1753"
   },
   {
    "hip": 632,
@@ -11735,6 +11847,34 @@
   {
    "hip": 540,
    "hip_title": "Change Or Remove Existing Keys From A Token",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1803,
+   "pr_title": "feat (HIP-540): Change Or Remove Existing Keys From A Token",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-06-12 11:46:22+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "feat (HIP-540): Change Or Remove Existing Keys From A",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1803"
+  },
+  {
+   "hip": 540,
+   "hip_title": "Change Or Remove Existing Keys From A Token",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1862,
+   "pr_title": "test: fix HIP-540 integration test",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-06-14 07:20:27+00:00",
+   "match_sources": "title|branch|body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "test: fix HIP-540 integration test",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1862"
+  },
+  {
+   "hip": 540,
+   "hip_title": "Change Or Remove Existing Keys From A Token",
    "repo": "hiero-ledger/hiero-sdk-rust",
    "pr_number": 798,
    "pr_title": "feat(HIP-540): Change or Remove existing keys from tokens",
@@ -12239,6 +12379,34 @@
   {
    "hip": 367,
    "hip_title": "Unlimited Token Associations Per Account",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1698,
+   "pr_title": "feat: solution to query the mirror node for the account balance, account info, and contract info data",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-05-23 13:43:52+00:00",
+   "match_sources": "body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "w queries to the mirror node related to HIP-367. - Refactored old queries to the m",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1698"
+  },
+  {
+   "hip": 367,
+   "hip_title": "Unlimited Token Associations Per Account",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 1840,
+   "pr_title": "revert: query the consensus nodes for the account balance, account info, and contract info data",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2024-06-11 10:32:59+00:00",
+   "match_sources": "body",
+   "qualifier": "pre-Hiero era",
+   "counted": false,
+   "snippet": "ces` (because of the decision regarding HIP-367). 2. #1838 3. #1839 **Related is",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/1840"
+  },
+  {
+   "hip": 367,
+   "hip_title": "Unlimited Token Associations Per Account",
    "repo": "hiero-ledger/hiero-sdk-js",
    "pr_number": 4393,
    "pr_title": "chore(release): v2.89.0",
@@ -12321,8 +12489,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 875,
- "generated_at": "2026-12-08T01:11:21.883350+00:00",
+ "row_count": 887,
+ "generated_at": "2026-12-09T01:11:29.280837+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

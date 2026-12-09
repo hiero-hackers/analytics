@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-08T01:13:29.915460+00:00",
+ "generated_at": "2026-12-09T01:13:14.964147+00:00",
  "provenance": {
-  "git_sha": "ffe7bed",
-  "data_as_of": "2026-12-08T01:02:05.308887+00:00"
+  "git_sha": "dd0f0c9",
+  "data_as_of": "2026-12-09T01:01:27.234499+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -397,7 +397,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1542,
+     "row_count": 1544,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -439,7 +439,7 @@
      "id": "repo",
      "macro": "Governance",
      "title": "Roles and recent activity by repo",
-     "row_count": 766,
+     "row_count": 759,
      "path": "hiero-ledger/repo.json"
     },
     {
@@ -467,7 +467,7 @@
      "id": "affiliations",
      "macro": "Governance",
      "title": "Organisation affiliations \u2014 reference",
-     "row_count": 103,
+     "row_count": 102,
      "path": "hiero-ledger/affiliations.json"
     },
     {
@@ -511,7 +511,7 @@
      "id": "hip-evidence",
      "macro": "HIPs",
      "title": "Evidence (per PR)",
-     "row_count": 875,
+     "row_count": 887,
      "path": "hiero-ledger/hip-evidence.json"
     },
     {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-08T01:11:21.890639+00:00"
+      "generated_at": "2026-12-09T01:11:29.290668+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-08T01:11:21.887117+00:00"
+      "generated_at": "2026-12-09T01:11:29.285945+00:00"
      }
     },
     {
@@ -1548,7 +1548,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1542,
+      "value": 1544,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1603,7 +1603,7 @@
      },
      {
       "label": "completed a GFI %",
-      "value": "23%",
+      "value": "22%",
       "note": "The share of contributors who have merged a PR closing an onboarding (good-first-issue) ticket \u2014 the clearest signal that onboarding paths actually convert.",
       "methodology": [
        "Find merged PRs that closed an issue labelled as onboarding-friendly.",
@@ -1615,7 +1615,7 @@
     "Governance": [
      {
       "label": "maintainers",
-      "value": 103,
+      "value": 102,
       "note": "People whose *highest* role anywhere in the organisation is maintainer. Counted at the highest role so the role tiles partition the permission-holders without double-counting.",
       "methodology": [
        "Resolve every person's role per repository from the governance config's team\u2192permission grants (maintain/admin \u2192 maintainer, write \u2192 committer, triage \u2192 triage).",
@@ -1723,7 +1723,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1542
+     "count": 1544
     }
    }
   },

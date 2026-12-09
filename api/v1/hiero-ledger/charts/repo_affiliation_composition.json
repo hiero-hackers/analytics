@@ -39,7 +39,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-08T01:09:07.417910+00:00"
+  "end": "2026-12-09T01:09:41.479010+00:00"
  },
  "series": [
   {
@@ -240,17 +240,6 @@
    "Independent": 0
   },
   {
-   "repo": "solo-docs",
-   "Hashgraph": 6,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "Linux Foundation": 0,
-   "Hedera": 0,
-   "Hashgraph Online": 0,
-   "Other orgs": 1,
-   "Independent": 1
-  },
-  {
    "repo": "hiero-gradle-conventions",
    "Hashgraph": 3,
    "LimeChain": 0,
@@ -293,6 +282,17 @@
    "Hashgraph Online": 0,
    "Other orgs": 0,
    "Independent": 0
+  },
+  {
+   "repo": "solo-docs",
+   "Hashgraph": 5,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "Linux Foundation": 0,
+   "Hedera": 0,
+   "Hashgraph Online": 0,
+   "Other orgs": 1,
+   "Independent": 1
   },
   {
    "repo": "hiero-sdk-cpp",
@@ -348,28 +348,6 @@
    "Hashgraph Online": 0,
    "Other orgs": 0,
    "Independent": 0
-  },
-  {
-   "repo": "solo-charts",
-   "Hashgraph": 3,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "Linux Foundation": 0,
-   "Hedera": 0,
-   "Hashgraph Online": 0,
-   "Other orgs": 1,
-   "Independent": 1
-  },
-  {
-   "repo": "solo-containers",
-   "Hashgraph": 3,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "Linux Foundation": 0,
-   "Hedera": 0,
-   "Hashgraph Online": 0,
-   "Other orgs": 1,
-   "Independent": 1
   },
   {
    "repo": "hiero-contracts",
@@ -468,6 +446,28 @@
    "Hedera": 0,
    "Hashgraph Online": 0,
    "Other orgs": 0,
+   "Independent": 1
+  },
+  {
+   "repo": "solo-charts",
+   "Hashgraph": 2,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "Linux Foundation": 0,
+   "Hedera": 0,
+   "Hashgraph Online": 0,
+   "Other orgs": 1,
+   "Independent": 1
+  },
+  {
+   "repo": "solo-containers",
+   "Hashgraph": 2,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "Linux Foundation": 0,
+   "Hedera": 0,
+   "Hashgraph Online": 0,
+   "Other orgs": 1,
    "Independent": 1
   },
   {
@@ -581,6 +581,6 @@
    "Independent": 4
   }
  ],
- "generated_at": "2026-12-08T01:09:07.417910+00:00",
+ "generated_at": "2026-12-09T01:09:41.479010+00:00",
  "stale": false
 }

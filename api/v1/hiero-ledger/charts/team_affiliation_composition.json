@@ -39,7 +39,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-08T01:09:07.598491+00:00"
+  "end": "2026-12-09T01:09:41.767327+00:00"
  },
  "series": [
   {
@@ -115,18 +115,6 @@
    "Unknown": 0
   },
   {
-   "team": "hiero-performance-engineers",
-   "Hashgraph": 6,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "DevLabs": 0,
-   "BlockyDevs": 0,
-   "Linux Foundation": 0,
-   "Other orgs": 0,
-   "Independent": 0,
-   "Unknown": 0
-  },
-  {
    "team": "roadmap-committers",
    "Hashgraph": 6,
    "LimeChain": 0,
@@ -140,6 +128,18 @@
   },
   {
    "team": "hiero-block-node-internal-contributors",
+   "Hashgraph": 5,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "DevLabs": 0,
+   "BlockyDevs": 0,
+   "Linux Foundation": 0,
+   "Other orgs": 0,
+   "Independent": 0,
+   "Unknown": 0
+  },
+  {
+   "team": "hiero-performance-engineers",
    "Hashgraph": 5,
    "LimeChain": 0,
    "DSR Corporation": 0,
@@ -295,18 +295,6 @@
    "Unknown": 0
   },
   {
-   "team": "homebrew-tools-committers",
-   "Hashgraph": 5,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "DevLabs": 1,
-   "BlockyDevs": 0,
-   "Linux Foundation": 0,
-   "Other orgs": 0,
-   "Independent": 0,
-   "Unknown": 0
-  },
-  {
    "team": "hiero-sdk-go-committers",
    "Hashgraph": 1,
    "LimeChain": 5,
@@ -328,6 +316,18 @@
    "Linux Foundation": 0,
    "Other orgs": 0,
    "Independent": 1,
+   "Unknown": 0
+  },
+  {
+   "team": "homebrew-tools-committers",
+   "Hashgraph": 4,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "DevLabs": 1,
+   "BlockyDevs": 0,
+   "Linux Foundation": 0,
+   "Other orgs": 0,
+   "Independent": 0,
    "Unknown": 0
   },
   {
@@ -368,7 +368,7 @@
   },
   {
    "team": "roadmap-viewers",
-   "Hashgraph": 23,
+   "Hashgraph": 22,
    "LimeChain": 1,
    "DSR Corporation": 0,
    "DevLabs": 1,
@@ -389,18 +389,6 @@
    "Other orgs": 0,
    "Independent": 1,
    "Unknown": 1
-  },
-  {
-   "team": "solo-docs-maintainers",
-   "Hashgraph": 6,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "DevLabs": 1,
-   "BlockyDevs": 0,
-   "Linux Foundation": 0,
-   "Other orgs": 0,
-   "Independent": 1,
-   "Unknown": 0
   },
   {
    "team": "hiero-gradle-conventions-maintainers",
@@ -511,6 +499,18 @@
    "Unknown": 1
   },
   {
+   "team": "solo-docs-maintainers",
+   "Hashgraph": 5,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "DevLabs": 1,
+   "BlockyDevs": 0,
+   "Linux Foundation": 0,
+   "Other orgs": 0,
+   "Independent": 1,
+   "Unknown": 0
+  },
+  {
    "team": "hiero-sdk-js-maintainers",
    "Hashgraph": 1,
    "LimeChain": 4,
@@ -559,42 +559,6 @@
    "Unknown": 1
   },
   {
-   "team": "solo-committers",
-   "Hashgraph": 8,
-   "LimeChain": 1,
-   "DSR Corporation": 0,
-   "DevLabs": 1,
-   "BlockyDevs": 0,
-   "Linux Foundation": 0,
-   "Other orgs": 0,
-   "Independent": 2,
-   "Unknown": 1
-  },
-  {
-   "team": "solo-charts-maintainers",
-   "Hashgraph": 3,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "DevLabs": 1,
-   "BlockyDevs": 0,
-   "Linux Foundation": 0,
-   "Other orgs": 0,
-   "Independent": 1,
-   "Unknown": 0
-  },
-  {
-   "team": "solo-containers-maintainers",
-   "Hashgraph": 3,
-   "LimeChain": 0,
-   "DSR Corporation": 0,
-   "DevLabs": 1,
-   "BlockyDevs": 0,
-   "Linux Foundation": 0,
-   "Other orgs": 0,
-   "Independent": 1,
-   "Unknown": 0
-  },
-  {
    "team": "hiero-contracts-maintainers",
    "Hashgraph": 7,
    "LimeChain": 5,
@@ -619,7 +583,7 @@
    "Unknown": 0
   },
   {
-   "team": "solo-internal-contributors",
+   "team": "solo-committers",
    "Hashgraph": 7,
    "LimeChain": 1,
    "DSR Corporation": 0,
@@ -739,6 +703,18 @@
    "Unknown": 0
   },
   {
+   "team": "solo-internal-contributors",
+   "Hashgraph": 6,
+   "LimeChain": 1,
+   "DSR Corporation": 0,
+   "DevLabs": 1,
+   "BlockyDevs": 0,
+   "Linux Foundation": 0,
+   "Other orgs": 0,
+   "Independent": 2,
+   "Unknown": 1
+  },
+  {
    "team": "hiero-protobufs-committers",
    "Hashgraph": 8,
    "LimeChain": 6,
@@ -768,6 +744,30 @@
    "LimeChain": 1,
    "DSR Corporation": 0,
    "DevLabs": 0,
+   "BlockyDevs": 0,
+   "Linux Foundation": 0,
+   "Other orgs": 0,
+   "Independent": 1,
+   "Unknown": 0
+  },
+  {
+   "team": "solo-charts-maintainers",
+   "Hashgraph": 2,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "DevLabs": 1,
+   "BlockyDevs": 0,
+   "Linux Foundation": 0,
+   "Other orgs": 0,
+   "Independent": 1,
+   "Unknown": 0
+  },
+  {
+   "team": "solo-containers-maintainers",
+   "Hashgraph": 2,
+   "LimeChain": 0,
+   "DSR Corporation": 0,
+   "DevLabs": 1,
    "BlockyDevs": 0,
    "Linux Foundation": 0,
    "Other orgs": 0,
@@ -821,18 +821,6 @@
    "Other orgs": 0,
    "Independent": 1,
    "Unknown": 4
-  },
-  {
-   "team": "solo-build-actions-committers",
-   "Hashgraph": 3,
-   "LimeChain": 1,
-   "DSR Corporation": 0,
-   "DevLabs": 1,
-   "BlockyDevs": 0,
-   "Linux Foundation": 0,
-   "Other orgs": 0,
-   "Independent": 2,
-   "Unknown": 1
   },
   {
    "team": "hiero-json-rpc-relay-committers",
@@ -905,6 +893,18 @@
    "Other orgs": 0,
    "Independent": 5,
    "Unknown": 0
+  },
+  {
+   "team": "solo-build-actions-committers",
+   "Hashgraph": 2,
+   "LimeChain": 1,
+   "DSR Corporation": 0,
+   "DevLabs": 1,
+   "BlockyDevs": 0,
+   "Linux Foundation": 0,
+   "Other orgs": 0,
+   "Independent": 2,
+   "Unknown": 1
   },
   {
    "team": "hiero-sdk-rust-maintainers",
@@ -1015,6 +1015,6 @@
    "Unknown": 0
   }
  ],
- "generated_at": "2026-12-08T01:09:07.598491+00:00",
+ "generated_at": "2026-12-09T01:09:41.767327+00:00",
  "stale": false
 }

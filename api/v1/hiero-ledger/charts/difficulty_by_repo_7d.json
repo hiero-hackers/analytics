@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-08T01:02:16.030629+00:00"
+  "end": "2026-12-09T01:01:38.143044+00:00"
  },
  "series": [
   {
@@ -61,7 +61,7 @@
  "rows": [
   {
    "repo": "hiero-block-node",
-   "Unknown": 32,
+   "Unknown": 24,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -69,7 +69,7 @@
   },
   {
    "repo": "hiero-consensus-node",
-   "Unknown": 21,
+   "Unknown": 43,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -84,15 +84,15 @@
    "Advanced": 0
   },
   {
-   "repo": "hiero-json-rpc-relay",
-   "Unknown": 4,
+   "repo": "hiero-enterprise-java",
+   "Unknown": 1,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
    "Advanced": 0
   },
   {
-   "repo": "hiero-mirror-node",
+   "repo": "hiero-json-rpc-relay",
    "Unknown": 5,
    "Good First Issue": 0,
    "Beginner": 0,
@@ -100,8 +100,8 @@
    "Advanced": 0
   },
   {
-   "repo": "hiero-mirror-node-explorer",
-   "Unknown": 1,
+   "repo": "hiero-mirror-node",
+   "Unknown": 6,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -148,6 +148,6 @@
    "Advanced": 0
   }
  ],
- "generated_at": "2026-12-08T01:02:16.030629+00:00",
+ "generated_at": "2026-12-09T01:01:38.143044+00:00",
  "stale": false
 }
