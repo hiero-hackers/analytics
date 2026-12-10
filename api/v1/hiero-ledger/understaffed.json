@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-09T01:09:33.870370+00:00",
+ "generated_at": "2026-12-10T01:15:15.171100+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -131,6 +131,13 @@
     "active_maintainers": 0,
     "committers": 4,
     "triage": 3
+   },
+   {
+    "repo": "solo-charts",
+    "maintainers": 4,
+    "active_maintainers": 0,
+    "committers": 3,
+    "triage": 0
    },
    {
     "repo": "hiero-sdk-rust",
@@ -210,6 +217,13 @@
     "triage": 0
    },
    {
+    "repo": "hiero",
+    "maintainers": 16,
+    "active_maintainers": 0,
+    "committers": 0,
+    "triage": 0
+   },
+   {
     "repo": "tsc",
     "maintainers": 16,
     "active_maintainers": 0,
@@ -245,13 +259,6 @@
     "triage": 0
    },
    {
-    "repo": "solo-charts",
-    "maintainers": 4,
-    "active_maintainers": 1,
-    "committers": 3,
-    "triage": 0
-   },
-   {
     "repo": "hiero-sdk-go",
     "maintainers": 5,
     "active_maintainers": 1,
@@ -270,13 +277,6 @@
     "maintainers": 9,
     "active_maintainers": 1,
     "committers": 2,
-    "triage": 0
-   },
-   {
-    "repo": "hiero",
-    "maintainers": 16,
-    "active_maintainers": 1,
-    "committers": 0,
     "triage": 0
    }
   ],

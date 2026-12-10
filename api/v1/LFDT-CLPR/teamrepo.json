@@ -322,9 +322,9 @@
    "prs_opened": 4,
    "reviews_given": 15,
    "merges_done": 1,
-   "issues_opened": 17,
-   "labels_applied": 19,
-   "last_active": "2026-12-04 15:11:24+00:00"
+   "issues_opened": 18,
+   "labels_applied": 20,
+   "last_active": "2026-12-09 15:41:38+00:00"
   },
   {
    "team": "clpr-smart-contracts-committers",
@@ -388,9 +388,9 @@
    "prs_opened": 4,
    "reviews_given": 15,
    "merges_done": 1,
-   "issues_opened": 17,
-   "labels_applied": 19,
-   "last_active": "2026-12-04 15:11:24+00:00"
+   "issues_opened": 18,
+   "labels_applied": 20,
+   "last_active": "2026-12-09 15:41:38+00:00"
   },
   {
    "team": "clpr-spec-committers",
@@ -614,7 +614,7 @@
   }
  ],
  "row_count": 51,
- "generated_at": "2026-12-09T01:13:06.934413+00:00",
+ "generated_at": "2026-12-10T01:18:40.917930+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -665,24 +665,24 @@
    {
     "team": "clpr-smart-contracts-committers",
     "repo": "LFDT-CLPR/clpr-spec",
-    "members_active": 2,
+    "members_active": 3,
     "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 0,
-    "issues_opened": 5,
-    "labels_applied": 0,
-    "last_active": "2026-12-04 15:11:24+00:00"
+    "issues_opened": 6,
+    "labels_applied": 1,
+    "last_active": "2026-12-09 15:41:38+00:00"
    },
    {
     "team": "clpr-spec-committers",
     "repo": "LFDT-CLPR/clpr-spec",
-    "members_active": 2,
+    "members_active": 3,
     "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 0,
-    "issues_opened": 5,
-    "labels_applied": 0,
-    "last_active": "2026-12-04 15:11:24+00:00"
+    "issues_opened": 6,
+    "labels_applied": 1,
+    "last_active": "2026-12-09 15:41:38+00:00"
    },
    {
     "team": "clpr-website-committers",
@@ -723,23 +723,12 @@
     "team": "clpr-e2e-committers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 1,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 1,
     "issues_opened": 14,
     "labels_applied": 16,
     "last_active": "2026-12-04 15:11:24+00:00"
-   },
-   {
-    "team": "clpr-e2e-committers",
-    "repo": "LFDT-CLPR/clpr-website",
-    "members_active": 1,
-    "prs_opened": 0,
-    "reviews_given": 3,
-    "merges_done": 1,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-e2e-committers",
@@ -751,6 +740,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-23 15:09:19+00:00"
+   },
+   {
+    "team": "clpr-e2e-committers",
+    "repo": "LFDT-CLPR/clpr-website",
+    "members_active": 1,
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 1,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-e2e-committers",
@@ -767,23 +767,12 @@
     "team": "clpr-endpoint-committers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 1,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 1,
     "issues_opened": 14,
     "labels_applied": 16,
     "last_active": "2026-12-04 15:11:24+00:00"
-   },
-   {
-    "team": "clpr-endpoint-committers",
-    "repo": "LFDT-CLPR/clpr-website",
-    "members_active": 1,
-    "prs_opened": 0,
-    "reviews_given": 3,
-    "merges_done": 1,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-endpoint-committers",
@@ -795,6 +784,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-23 15:09:19+00:00"
+   },
+   {
+    "team": "clpr-endpoint-committers",
+    "repo": "LFDT-CLPR/clpr-website",
+    "members_active": 1,
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 1,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-endpoint-committers",
@@ -811,19 +811,30 @@
     "team": "clpr-maintainers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 1,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 1,
     "issues_opened": 14,
     "labels_applied": 16,
     "last_active": "2026-12-04 15:11:24+00:00"
+   },
+   {
+    "team": "clpr-maintainers",
+    "repo": "LFDT-CLPR/.github",
+    "members_active": 2,
+    "prs_opened": 1,
+    "reviews_given": 1,
+    "merges_done": 1,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-11-23 15:09:19+00:00"
    },
    {
     "team": "clpr-maintainers",
     "repo": "LFDT-CLPR/clpr-website",
     "members_active": 2,
     "prs_opened": 1,
-    "reviews_given": 3,
+    "reviews_given": 1,
     "merges_done": 1,
     "issues_opened": 0,
     "labels_applied": 0,
@@ -831,17 +842,6 @@
    },
    {
     "team": "clpr-maintainers",
-    "repo": "LFDT-CLPR/.github",
-    "members_active": 2,
-    "prs_opened": 1,
-    "reviews_given": 1,
-    "merges_done": 1,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-23 15:09:19+00:00"
-   },
-   {
-    "team": "clpr-maintainers",
     "repo": "LFDT-CLPR/governance",
     "members_active": 1,
     "prs_opened": 1,
@@ -855,23 +855,12 @@
     "team": "clpr-release-engineers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 1,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 1,
     "issues_opened": 14,
     "labels_applied": 16,
     "last_active": "2026-12-04 15:11:24+00:00"
-   },
-   {
-    "team": "clpr-release-engineers",
-    "repo": "LFDT-CLPR/clpr-website",
-    "members_active": 1,
-    "prs_opened": 0,
-    "reviews_given": 3,
-    "merges_done": 1,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-release-engineers",
@@ -883,6 +872,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-23 15:09:19+00:00"
+   },
+   {
+    "team": "clpr-release-engineers",
+    "repo": "LFDT-CLPR/clpr-website",
+    "members_active": 1,
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 1,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-release-engineers",
@@ -899,23 +899,12 @@
     "team": "clpr-smart-contracts-committers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 5,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 7,
     "merges_done": 1,
-    "issues_opened": 16,
-    "labels_applied": 19,
-    "last_active": "2026-12-04 15:11:24+00:00"
-   },
-   {
-    "team": "clpr-smart-contracts-committers",
-    "repo": "LFDT-CLPR/clpr-website",
-    "members_active": 1,
-    "prs_opened": 0,
-    "reviews_given": 3,
-    "merges_done": 1,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-17 15:00:11+00:00"
+    "issues_opened": 17,
+    "labels_applied": 20,
+    "last_active": "2026-12-09 15:41:38+00:00"
    },
    {
     "team": "clpr-smart-contracts-committers",
@@ -927,6 +916,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-23 15:09:19+00:00"
+   },
+   {
+    "team": "clpr-smart-contracts-committers",
+    "repo": "LFDT-CLPR/clpr-website",
+    "members_active": 1,
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 1,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-smart-contracts-committers",
@@ -943,23 +943,12 @@
     "team": "clpr-spec-committers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 5,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 7,
     "merges_done": 1,
-    "issues_opened": 16,
-    "labels_applied": 19,
-    "last_active": "2026-12-04 15:11:24+00:00"
-   },
-   {
-    "team": "clpr-spec-committers",
-    "repo": "LFDT-CLPR/clpr-website",
-    "members_active": 1,
-    "prs_opened": 0,
-    "reviews_given": 3,
-    "merges_done": 1,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-17 15:00:11+00:00"
+    "issues_opened": 17,
+    "labels_applied": 20,
+    "last_active": "2026-12-09 15:41:38+00:00"
    },
    {
     "team": "clpr-spec-committers",
@@ -971,6 +960,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-23 15:09:19+00:00"
+   },
+   {
+    "team": "clpr-spec-committers",
+    "repo": "LFDT-CLPR/clpr-website",
+    "members_active": 1,
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 1,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "clpr-spec-committers",
@@ -987,7 +987,7 @@
     "team": "clpr-website-committers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 1,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 1,
     "issues_opened": 14,
@@ -999,7 +999,7 @@
     "repo": "LFDT-CLPR/clpr-website",
     "members_active": 2,
     "prs_opened": 1,
-    "reviews_given": 9,
+    "reviews_given": 7,
     "merges_done": 8,
     "issues_opened": 0,
     "labels_applied": 0,
@@ -1042,23 +1042,12 @@
     "team": "security-maintainers",
     "repo": "LFDT-CLPR/clpr-spec",
     "members_active": 1,
-    "prs_opened": 2,
+    "prs_opened": 1,
     "reviews_given": 1,
     "merges_done": 1,
     "issues_opened": 14,
     "labels_applied": 16,
     "last_active": "2026-12-04 15:11:24+00:00"
-   },
-   {
-    "team": "security-maintainers",
-    "repo": "LFDT-CLPR/clpr-website",
-    "members_active": 1,
-    "prs_opened": 0,
-    "reviews_given": 3,
-    "merges_done": 1,
-    "issues_opened": 0,
-    "labels_applied": 0,
-    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "security-maintainers",
@@ -1070,6 +1059,17 @@
     "issues_opened": 0,
     "labels_applied": 0,
     "last_active": "2026-11-23 15:09:19+00:00"
+   },
+   {
+    "team": "security-maintainers",
+    "repo": "LFDT-CLPR/clpr-website",
+    "members_active": 1,
+    "prs_opened": 0,
+    "reviews_given": 1,
+    "merges_done": 1,
+    "issues_opened": 0,
+    "labels_applied": 0,
+    "last_active": "2026-11-17 15:00:11+00:00"
    },
    {
     "team": "security-maintainers",
@@ -1355,9 +1355,9 @@
     "prs_opened": 4,
     "reviews_given": 15,
     "merges_done": 1,
-    "issues_opened": 17,
-    "labels_applied": 19,
-    "last_active": "2026-12-04 15:11:24+00:00"
+    "issues_opened": 18,
+    "labels_applied": 20,
+    "last_active": "2026-12-09 15:41:38+00:00"
    },
    {
     "team": "clpr-smart-contracts-committers",
@@ -1421,9 +1421,9 @@
     "prs_opened": 4,
     "reviews_given": 15,
     "merges_done": 1,
-    "issues_opened": 17,
-    "labels_applied": 19,
-    "last_active": "2026-12-04 15:11:24+00:00"
+    "issues_opened": 18,
+    "labels_applied": 20,
+    "last_active": "2026-12-09 15:41:38+00:00"
    },
    {
     "team": "clpr-spec-committers",

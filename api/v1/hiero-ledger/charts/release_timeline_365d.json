@@ -38,8 +38,8 @@
   "hiero-cryptography",
   "hiero-consensus-node",
   "hiero-json-rpc-relay",
-  "hiero-sdk-js",
   "solo-containers",
+  "hiero-sdk-js",
   "solo-charts",
   "hiero-sdk-java",
   "hiero-gradle-conventions",
@@ -62,39 +62,9 @@
  "window": {
   "kind": "trailing",
   "days": 365,
-  "end": "2026-12-09T01:10:38.929134+00:00"
+  "end": "2026-12-10T01:16:25.481538+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-sdk-js",
-   "time": "2025-12-09T19:21:23Z",
-   "tag_name": "v2.79.0-beta.7",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-js",
-   "time": "2025-12-09T19:50:57Z",
-   "tag_name": "v2.79.0-beta.9",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-js",
-   "time": "2025-12-09T20:58:25Z",
-   "tag_name": "v2.79.0-beta.10",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-js",
-   "time": "2025-12-09T21:13:30Z",
-   "tag_name": "v2.79.0-beta.11",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-js",
-   "time": "2025-12-09T21:28:01Z",
-   "tag_name": "v2.79.0-beta.12",
-   "type": "release"
-  },
   {
    "repo": "hiero-local-node",
    "time": "2025-12-10T19:47:41Z",
@@ -3546,6 +3516,6 @@
    "type": "release"
   }
  ],
- "generated_at": "2026-12-09T01:10:38.929134+00:00",
+ "generated_at": "2026-12-10T01:16:25.481538+00:00",
  "stale": false
 }

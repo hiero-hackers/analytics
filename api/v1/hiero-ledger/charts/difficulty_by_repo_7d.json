@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-09T01:01:38.143044+00:00"
+  "end": "2026-12-10T01:07:42.709109+00:00"
  },
  "series": [
   {
@@ -61,7 +61,7 @@
  "rows": [
   {
    "repo": "hiero-block-node",
-   "Unknown": 24,
+   "Unknown": 9,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -69,7 +69,7 @@
   },
   {
    "repo": "hiero-consensus-node",
-   "Unknown": 43,
+   "Unknown": 60,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -93,7 +93,7 @@
   },
   {
    "repo": "hiero-json-rpc-relay",
-   "Unknown": 5,
+   "Unknown": 7,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -101,7 +101,15 @@
   },
   {
    "repo": "hiero-mirror-node",
-   "Unknown": 6,
+   "Unknown": 15,
+   "Good First Issue": 0,
+   "Beginner": 0,
+   "Intermediate": 0,
+   "Advanced": 0
+  },
+  {
+   "repo": "hiero-mirror-node-explorer",
+   "Unknown": 1,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -135,7 +143,7 @@
    "repo": "hiero-sdk-python",
    "Unknown": 1,
    "Good First Issue": 0,
-   "Beginner": 0,
+   "Beginner": 1,
    "Intermediate": 0,
    "Advanced": 0
   },
@@ -148,6 +156,6 @@
    "Advanced": 0
   }
  ],
- "generated_at": "2026-12-09T01:01:38.143044+00:00",
+ "generated_at": "2026-12-10T01:07:42.709109+00:00",
  "stale": false
 }
