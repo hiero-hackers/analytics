@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-10T01:15:15.171100+00:00",
+ "generated_at": "2026-12-11T01:14:18.193230+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -67,6 +67,13 @@
     "maintainers": 1,
     "active_maintainers": 0,
     "committers": 2,
+    "triage": 0
+   },
+   {
+    "repo": "hiero-hederium",
+    "maintainers": 2,
+    "active_maintainers": 0,
+    "committers": 0,
     "triage": 0
    },
    {
@@ -110,13 +117,6 @@
     "active_maintainers": 0,
     "committers": 0,
     "triage": 15
-   },
-   {
-    "repo": "hiero-solo-action",
-    "maintainers": 3,
-    "active_maintainers": 0,
-    "committers": 0,
-    "triage": 0
    },
    {
     "repo": "tsc-eligibility-check",
@@ -200,14 +200,14 @@
     "maintainers": 12,
     "active_maintainers": 0,
     "committers": 30,
-    "triage": 1
+    "triage": 2
    },
    {
     "repo": "hiero-ethereum-execution-spec-tests",
     "maintainers": 12,
     "active_maintainers": 0,
     "committers": 13,
-    "triage": 0
+    "triage": 1
    },
    {
     "repo": ".github",
@@ -231,8 +231,8 @@
     "triage": 0
    },
    {
-    "repo": "hiero-hederium",
-    "maintainers": 2,
+    "repo": "hiero-solo-action",
+    "maintainers": 3,
     "active_maintainers": 1,
     "committers": 0,
     "triage": 0
@@ -253,6 +253,13 @@
    },
    {
     "repo": "heka-identity-platform",
+    "maintainers": 4,
+    "active_maintainers": 1,
+    "committers": 3,
+    "triage": 0
+   },
+   {
+    "repo": "solo-containers",
     "maintainers": 4,
     "active_maintainers": 1,
     "committers": 3,
@@ -370,7 +377,7 @@
     "maintainers": 12,
     "active_maintainers": 0,
     "committers": 30,
-    "triage": 1
+    "triage": 2
    },
    {
     "repo": "tsc",
@@ -454,7 +461,7 @@
     "maintainers": 12,
     "active_maintainers": 1,
     "committers": 13,
-    "triage": 0
+    "triage": 1
    },
    {
     "repo": ".github",

@@ -50,8 +50,8 @@
   "hiero-sdk-cpp",
   "hiero-sdk-swift",
   "hiero-cli",
-  "hiero-local-node",
   "hiero-contracts",
+  "hiero-local-node",
   "hiero-did-sdk-python",
   "hiero-mirror-node-explorer",
   "hiero-did-sdk-js",
@@ -62,21 +62,9 @@
  "window": {
   "kind": "trailing",
   "days": 365,
-  "end": "2026-12-10T01:16:25.481538+00:00"
+  "end": "2026-12-11T01:15:22.308588+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-local-node",
-   "time": "2025-12-10T19:47:41Z",
-   "tag_name": "v2.39.1",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-local-node",
-   "time": "2025-12-10T19:55:49Z",
-   "tag_name": "v2.39.2",
-   "type": "release"
-  },
   {
    "repo": "hiero-mirror-node",
    "time": "2025-12-11T16:25:44Z",
@@ -3516,6 +3504,6 @@
    "type": "release"
   }
  ],
- "generated_at": "2026-12-10T01:16:25.481538+00:00",
+ "generated_at": "2026-12-11T01:15:22.308588+00:00",
  "stale": false
 }

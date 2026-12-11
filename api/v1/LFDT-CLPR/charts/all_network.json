@@ -44,15 +44,15 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-10T01:18:36.984268+00:00"
+  "end": "2026-12-11T01:17:28.170514+00:00"
  },
  "nodes": [
   {
    "id": "clpr-spec",
-   "active": 7,
-   "total": 7,
+   "active": 8,
+   "total": 8,
    "category": "Other",
-   "x": 0.1669,
+   "x": 1.2801,
    "y": 1.8247
   },
   {
@@ -60,15 +60,15 @@
    "active": 6,
    "total": 8,
    "category": "EVM / smart contracts",
-   "x": 0.5086,
-   "y": 0.4698
+   "x": 0.7992,
+   "y": 0.3433
   },
   {
    "id": "clpr-website",
    "active": 5,
    "total": 5,
    "category": "Docs / Web",
-   "x": 0.159,
+   "x": -0.828,
    "y": -1.8247
   },
   {
@@ -76,35 +76,35 @@
    "active": 5,
    "total": 5,
    "category": "Governance",
-   "x": -0.7816,
-   "y": -0.9075
+   "x": -1.2801,
+   "y": -0.358
   },
   {
    "id": ".github",
    "active": 4,
    "total": 4,
    "category": "Governance",
-   "x": 1.1875,
-   "y": -0.6956
+   "x": 0.8489,
+   "y": -1.2469
   },
   {
    "id": "clpr-endpoint",
    "active": 3,
    "total": 4,
    "category": "Other",
-   "x": -1.1875,
-   "y": 0.44
+   "x": -0.9293,
+   "y": 1.253
   }
  ],
  "edges": [
   {
-   "source": ".github",
-   "target": "governance",
-   "shared": 4
-  },
-  {
    "source": "clpr-smart-contracts",
    "target": "clpr-spec",
+   "shared": 5
+  },
+  {
+   "source": ".github",
+   "target": "governance",
    "shared": 4
   },
   {
@@ -173,6 +173,6 @@
    "shared": 1
   }
  ],
- "generated_at": "2026-12-10T01:18:36.984268+00:00",
+ "generated_at": "2026-12-11T01:17:28.170514+00:00",
  "stale": false
 }

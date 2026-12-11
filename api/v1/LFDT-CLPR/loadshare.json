@@ -32,14 +32,30 @@
    "description": "Combined share of review+merge work done by the two busiest carriers in this repository."
   }
  ],
- "rows": [],
- "row_count": 0,
- "generated_at": "2026-12-10T01:18:40.617112+00:00",
+ "rows": [
+  {
+   "repo": "clpr-spec",
+   "top_carrier": "tinker-michaelj",
+   "top_role": "committer",
+   "top_pct": 33,
+   "top2_pct": 52
+  }
+ ],
+ "row_count": 1,
+ "generated_at": "2026-12-11T01:17:30.899572+00:00",
  "stale": false,
  "periods": {
   "7d": [],
   "30d": [],
-  "365d": []
+  "365d": [
+   {
+    "repo": "clpr-spec",
+    "top_carrier": "tinker-michaelj",
+    "top_role": "committer",
+    "top_pct": 33,
+    "top2_pct": 52
+   }
+  ]
  },
  "group": "Coverage & risk",
  "macro": "Governance"

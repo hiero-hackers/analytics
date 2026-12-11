@@ -54,7 +54,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-10T01:15:15.310836+00:00"
+  "end": "2026-12-11T01:14:18.397342+00:00"
  },
  "nodes": [
   {
@@ -132,18 +132,18 @@
   {
    "id": "hiero-consensus-node",
    "active": 1,
-   "total": 3,
+   "total": 4,
    "category": "Core network",
-   "x": 2.2961,
-   "y": -3.8783
+   "x": 6.3874,
+   "y": -1.8097
   },
   {
    "id": "hiero-block-node",
    "active": 1,
    "total": 2,
    "category": "Core network",
-   "x": 4.023,
-   "y": -0.0397
+   "x": 3.6151,
+   "y": 1.3217
   },
   {
    "id": "hiero-enterprise-java",
@@ -166,32 +166,40 @@
    "active": 0,
    "total": 3,
    "category": "Tooling / DevEx",
-   "x": 6.3452,
-   "y": -0.7864
+   "x": 3.4971,
+   "y": 0.2534
   },
   {
    "id": "hiero-contracts",
    "active": 0,
-   "total": 1,
+   "total": 2,
    "category": "EVM / smart contracts",
-   "x": 6.8169,
-   "y": 1.0384
+   "x": 5.0471,
+   "y": -0.3596
   },
   {
    "id": "hiero-json-rpc-relay",
    "active": 0,
+   "total": 2,
+   "category": "EVM / smart contracts",
+   "x": 5.6404,
+   "y": 0.3817
+  },
+  {
+   "id": "hiero-ethereum-execution-spec-tests",
+   "active": 0,
    "total": 1,
    "category": "EVM / smart contracts",
-   "x": 4.7034,
-   "y": 1.718
+   "x": 7.3428,
+   "y": -0.6274
   },
   {
    "id": "solo",
    "active": 0,
    "total": 1,
    "category": "Tooling / DevEx",
-   "x": 4.7645,
-   "y": -1.718
+   "x": 4.7699,
+   "y": 1.8097
   }
  ],
  "edges": [
@@ -212,21 +220,6 @@
   },
   {
    "source": "hiero-enterprise-java",
-   "target": "hiero-sdk-swift",
-   "shared": 10
-  },
-  {
-   "source": "hiero-enterprise-java",
-   "target": "hiero-sdk-rust",
-   "shared": 10
-  },
-  {
-   "source": "hiero-sdk-rust",
-   "target": "hiero-sdk-swift",
-   "shared": 10
-  },
-  {
-   "source": "hiero-enterprise-java",
    "target": "hiero-sdk-cpp",
    "shared": 10
   },
@@ -236,13 +229,33 @@
    "shared": 10
   },
   {
+   "source": "hiero-enterprise-java",
+   "target": "hiero-sdk-swift",
+   "shared": 10
+  },
+  {
+   "source": "hiero-enterprise-java",
+   "target": "hiero-sdk-rust",
+   "shared": 10
+  },
+  {
+   "source": "hiero-sdk-rust",
+   "target": "hiero-sdk-swift",
+   "shared": 10
+  },
+  {
    "source": "hiero-sdk-cpp",
    "target": "hiero-sdk-js",
    "shared": 10
   },
   {
-   "source": "hiero-sdk-cpp",
+   "source": "hiero-enterprise-java",
    "target": "hiero-sdk-python",
+   "shared": 9
+  },
+  {
+   "source": "hiero-enterprise-java",
+   "target": "hiero-sdk-java",
    "shared": 9
   },
   {
@@ -252,17 +265,17 @@
   },
   {
    "source": "hiero-sdk-cpp",
-   "target": "hiero-sdk-go",
-   "shared": 9
-  },
-  {
-   "source": "hiero-sdk-cpp",
    "target": "hiero-sdk-java",
    "shared": 9
   },
   {
-   "source": "hiero-enterprise-java",
+   "source": "hiero-sdk-go",
    "target": "hiero-sdk-java",
+   "shared": 9
+  },
+  {
+   "source": "hiero-sdk-java",
+   "target": "hiero-sdk-rust",
    "shared": 9
   },
   {
@@ -276,18 +289,13 @@
    "shared": 9
   },
   {
-   "source": "hiero-sdk-java",
-   "target": "hiero-sdk-rust",
-   "shared": 9
-  },
-  {
-   "source": "hiero-sdk-go",
-   "target": "hiero-sdk-java",
-   "shared": 9
-  },
-  {
-   "source": "hiero-enterprise-java",
+   "source": "hiero-sdk-cpp",
    "target": "hiero-sdk-python",
+   "shared": 9
+  },
+  {
+   "source": "hiero-sdk-cpp",
+   "target": "hiero-sdk-go",
    "shared": 9
   },
   {
@@ -303,6 +311,11 @@
   {
    "source": "hiero-enterprise-java",
    "target": "hiero-sdk-go",
+   "shared": 8
+  },
+  {
+   "source": "hiero-sdk-js",
+   "target": "hiero-sdk-rust",
    "shared": 8
   },
   {
@@ -321,13 +334,13 @@
    "shared": 8
   },
   {
-   "source": "hiero-sdk-js",
-   "target": "hiero-sdk-rust",
-   "shared": 8
+   "source": "hiero-sdk-java",
+   "target": "hiero-sdk-tck",
+   "shared": 7
   },
   {
    "source": "hiero-sdk-go",
-   "target": "hiero-sdk-python",
+   "target": "hiero-sdk-tck",
    "shared": 7
   },
   {
@@ -337,7 +350,7 @@
   },
   {
    "source": "hiero-sdk-go",
-   "target": "hiero-sdk-tck",
+   "target": "hiero-sdk-python",
    "shared": 7
   },
   {
@@ -356,9 +369,9 @@
    "shared": 7
   },
   {
-   "source": "hiero-sdk-java",
-   "target": "hiero-sdk-tck",
-   "shared": 7
+   "source": "hiero-sdk-js",
+   "target": "hiero-sdk-python",
+   "shared": 6
   },
   {
    "source": "hiero-enterprise-java",
@@ -378,11 +391,6 @@
   {
    "source": "hiero-sdk-rust",
    "target": "sdk-collaboration-hub",
-   "shared": 6
-  },
-  {
-   "source": "hiero-sdk-js",
-   "target": "hiero-sdk-python",
    "shared": 6
   },
   {
@@ -392,21 +400,21 @@
   },
   {
    "source": "hiero-sdk-go",
+   "target": "sdk-collaboration-hub",
+   "shared": 5
+  },
+  {
+   "source": "hiero-sdk-java",
+   "target": "sdk-collaboration-hub",
+   "shared": 5
+  },
+  {
+   "source": "hiero-sdk-js",
    "target": "sdk-collaboration-hub",
    "shared": 5
   },
   {
    "source": "hiero-sdk-tck",
-   "target": "sdk-collaboration-hub",
-   "shared": 5
-  },
-  {
-   "source": "hiero-sdk-java",
-   "target": "sdk-collaboration-hub",
-   "shared": 5
-  },
-  {
-   "source": "hiero-sdk-js",
    "target": "sdk-collaboration-hub",
    "shared": 5
   },
@@ -441,9 +449,39 @@
    "shared": 2
   },
   {
+   "source": "hiero-contracts",
+   "target": "hiero-json-rpc-relay",
+   "shared": 2
+  },
+  {
    "source": "hiero-sdk-python",
    "target": "hiero-website",
    "shared": 2
+  },
+  {
+   "source": "hiero-consensus-node",
+   "target": "hiero-contracts",
+   "shared": 1
+  },
+  {
+   "source": "hiero-consensus-node",
+   "target": "hiero-json-rpc-relay",
+   "shared": 1
+  },
+  {
+   "source": "hiero-consensus-node",
+   "target": "hiero-ethereum-execution-spec-tests",
+   "shared": 1
+  },
+  {
+   "source": "hiero-ethereum-execution-spec-tests",
+   "target": "hiero-json-rpc-relay",
+   "shared": 1
+  },
+  {
+   "source": "hiero-contracts",
+   "target": "hiero-ethereum-execution-spec-tests",
+   "shared": 1
   },
   {
    "source": "hiero-enterprise-java",
@@ -482,11 +520,6 @@
   },
   {
    "source": "hiero-contracts",
-   "target": "hiero-json-rpc-relay",
-   "shared": 1
-  },
-  {
-   "source": "hiero-contracts",
    "target": "solo",
    "shared": 1
   },
@@ -511,6 +544,6 @@
    "shared": 1
   }
  ],
- "generated_at": "2026-12-10T01:15:15.310836+00:00",
+ "generated_at": "2026-12-11T01:14:18.397342+00:00",
  "stale": false
 }

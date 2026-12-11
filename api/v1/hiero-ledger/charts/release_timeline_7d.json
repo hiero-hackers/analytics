@@ -32,29 +32,16 @@
   }
  ],
  "categories": [
-  "hiero-mirror-node",
   "hiero-block-node",
-  "hiero-json-rpc-relay",
+  "hiero-mirror-node",
   "solo"
  ],
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-10T01:16:25.481538+00:00"
+  "end": "2026-12-11T01:15:22.308588+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-json-rpc-relay",
-   "time": "2026-12-03T11:45:12Z",
-   "tag_name": "v0.83.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-mirror-node",
-   "time": "2026-12-03T21:50:57Z",
-   "tag_name": "v0.168.0-rc2",
-   "type": "prerelease"
-  },
   {
    "repo": "solo",
    "time": "2026-12-04T09:43:29Z",
@@ -74,6 +61,6 @@
    "type": "release"
   }
  ],
- "generated_at": "2026-12-10T01:16:25.481538+00:00",
+ "generated_at": "2026-12-11T01:15:22.308588+00:00",
  "stale": false
 }

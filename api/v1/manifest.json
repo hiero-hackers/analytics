@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-10T01:18:49.082800+00:00",
+ "generated_at": "2026-12-11T01:17:38.857017+00:00",
  "provenance": {
   "git_sha": "29cf421",
-  "data_as_of": "2026-12-10T01:07:33.007602+00:00"
+  "data_as_of": "2026-12-11T01:06:48.295188+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -432,14 +432,14 @@
      "id": "gonedark",
      "macro": "Governance",
      "title": "Permission-holders with no recent activity",
-     "row_count": 14,
+     "row_count": 15,
      "path": "hiero-ledger/gonedark.json"
     },
     {
      "id": "repo",
      "macro": "Governance",
      "title": "Roles and recent activity by repo",
-     "row_count": 759,
+     "row_count": 763,
      "path": "hiero-ledger/repo.json"
     },
     {
@@ -497,7 +497,7 @@
      "id": "teamdiversity",
      "macro": "Governance",
      "title": "Team organisation concentration",
-     "row_count": 113,
+     "row_count": 114,
      "path": "hiero-ledger/teamdiversity.json"
     },
     {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-10T01:17:13.439366+00:00"
+      "generated_at": "2026-12-11T01:16:10.482519+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-10T01:17:13.435763+00:00"
+      "generated_at": "2026-12-11T01:16:10.477422+00:00"
      }
     },
     {
@@ -1635,7 +1635,7 @@
      },
      {
       "label": "triage",
-      "value": 8,
+      "value": 9,
       "note": "People whose highest role anywhere is triage (label and issue management, no merge rights).",
       "methodology": [
        "Resolve every person's role per repository from the governance config's team\u2192permission grants.",
@@ -1665,7 +1665,7 @@
      },
      {
       "label": "quiet permission-holders (180d+)",
-      "value": 103,
+      "value": 104,
       "note": "People holding a granted role who have had no tracked activity for 180 days or more \u2014 an access-hygiene list, not a judgement about the people on it.",
       "methodology": [
        "Take everyone holding a triage, committer, or maintainer role in any repository.",
@@ -1696,7 +1696,7 @@
      },
      {
       "label": "released last 90d %",
-      "value": "69%",
+      "value": "62%",
       "note": "Of repos that have ever released (not the full repo universe), the share that shipped a release in the last 90 days.",
       "methodology": [
        "Take repos with at least one release ever.",
@@ -1706,7 +1706,7 @@
      },
      {
       "label": ">3x their own typical gap",
-      "value": 14,
+      "value": 16,
       "note": "Repos currently more than 3x past their own typical release gap \u2014 furthest behind *relative to their own pace*, not by raw days. A repo with a naturally long cadence isn't counted just for having one; only repos with an established cadence (2+ releases) are eligible.",
       "methodology": [
        "For each repo with 2+ releases, compute the median gap between consecutive releases.",
@@ -1735,7 +1735,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 50,
+     "row_count": 51,
      "path": "hiero-hackers/profiles.json"
     },
     {
@@ -2241,7 +2241,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 50,
+      "value": 51,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -2251,7 +2251,7 @@
      },
      {
       "label": "active last month %",
-      "value": "28%",
+      "value": "29%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -2260,7 +2260,7 @@
      },
      {
       "label": "multi-repo %",
-      "value": "36%",
+      "value": "35%",
       "note": "The share of contributors active in two or more repositories \u2014 how much the contributor base spans the organisation rather than sitting in one project.",
       "methodology": [
        "For each contributor, count the distinct repositories they were active in (all-time).",
@@ -2269,7 +2269,7 @@
      },
      {
       "label": "file issues %",
-      "value": "52%",
+      "value": "51%",
       "note": "The share of contributors who have opened at least one issue.",
       "methodology": [
        "Count contributors whose all-time issues-opened total is above zero.",
@@ -2287,7 +2287,7 @@
      },
      {
       "label": "give reviews %",
-      "value": "56%",
+      "value": "55%",
       "note": "The share of contributors who have reviewed at least one pull request \u2014 the review load's breadth, not its volume.",
       "methodology": [
        "Count contributors whose all-time reviews-given total is above zero.",
@@ -2296,7 +2296,7 @@
      },
      {
       "label": "completed a GFI %",
-      "value": "36%",
+      "value": "35%",
       "note": "The share of contributors who have merged a PR closing an onboarding (good-first-issue) ticket \u2014 the clearest signal that onboarding paths actually convert.",
       "methodology": [
        "Find merged PRs that closed an issue labelled as onboarding-friendly.",
@@ -2344,7 +2344,7 @@
     },
     "contributors": {
      "path": "hiero-hackers/entities/contributors.json",
-     "count": 50
+     "count": 51
     }
    }
   },
@@ -2385,7 +2385,7 @@
      "id": "loadshare",
      "macro": "Governance",
      "title": "Who carries the review load",
-     "row_count": 0,
+     "row_count": 1,
      "path": "LFDT-CLPR/loadshare.json"
     },
     {
@@ -3222,7 +3222,7 @@
      },
      {
       "label": "active last month %",
-      "value": "65%",
+      "value": "71%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -3231,7 +3231,7 @@
      },
      {
       "label": "multi-repo %",
-      "value": "41%",
+      "value": "47%",
       "note": "The share of contributors active in two or more repositories \u2014 how much the contributor base spans the organisation rather than sitting in one project.",
       "methodology": [
        "For each contributor, count the distinct repositories they were active in (all-time).",

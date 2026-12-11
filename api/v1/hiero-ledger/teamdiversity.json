@@ -214,6 +214,18 @@
    "organisations": "Hashgraph 4"
   },
   {
+   "team": "hiero-json-rpc-relay-internal-contributors",
+   "members": 4,
+   "resolved": 3,
+   "distinct_orgs": 1,
+   "top_org": "Hashgraph",
+   "top_org_pct": 100,
+   "hhi": 10000,
+   "unknown": 1,
+   "single_employer": true,
+   "organisations": "Hashgraph 3"
+  },
+  {
    "team": "hiero-mirror-node-explorer-committers",
    "members": 4,
    "resolved": 4,
@@ -224,6 +236,18 @@
    "unknown": 0,
    "single_employer": true,
    "organisations": "Hashgraph 4"
+  },
+  {
+   "team": "hiero-contracts-internal-contributors",
+   "members": 3,
+   "resolved": 2,
+   "distinct_orgs": 1,
+   "top_org": "Hashgraph",
+   "top_org_pct": 100,
+   "hhi": 10000,
+   "unknown": 1,
+   "single_employer": true,
+   "organisations": "Hashgraph 2"
   },
   {
    "team": "hiero-docs-committers",
@@ -239,18 +263,6 @@
   },
   {
    "team": "hiero-docs-maintainers",
-   "members": 3,
-   "resolved": 3,
-   "distinct_orgs": 1,
-   "top_org": "Hashgraph",
-   "top_org_pct": 100,
-   "hhi": 10000,
-   "unknown": 0,
-   "single_employer": true,
-   "organisations": "Hashgraph 3"
-  },
-  {
-   "team": "hiero-json-rpc-relay-internal-contributors",
    "members": 3,
    "resolved": 3,
    "distinct_orgs": 1,
@@ -310,16 +322,16 @@
    "organisations": "Hashgraph 3"
   },
   {
-   "team": "hiero-contracts-internal-contributors",
+   "team": "hiero-ethereum-execution-spec-tests-internal-contributors",
    "members": 2,
-   "resolved": 2,
+   "resolved": 1,
    "distinct_orgs": 1,
    "top_org": "Hashgraph",
    "top_org_pct": 100,
    "hhi": 10000,
-   "unknown": 0,
-   "single_employer": true,
-   "organisations": "Hashgraph 2"
+   "unknown": 1,
+   "single_employer": false,
+   "organisations": "Hashgraph 1"
   },
   {
    "team": "hiero-gradle-conventions-committers",
@@ -659,13 +671,13 @@
   },
   {
    "team": "hiero-consensus-node-internal-contributors",
-   "members": 11,
+   "members": 12,
    "resolved": 10,
    "distinct_orgs": 2,
    "top_org": "Hashgraph",
    "top_org_pct": 70,
    "hhi": 5800,
-   "unknown": 1,
+   "unknown": 2,
    "single_employer": false,
    "organisations": "Hashgraph 7, LimeChain 3"
   },
@@ -1414,8 +1426,8 @@
    "organisations": "LimeChain 1, Independent 7"
   }
  ],
- "row_count": 113,
- "generated_at": "2026-12-10T01:15:20.584763+00:00",
+ "row_count": 114,
+ "generated_at": "2026-12-11T01:14:26.684559+00:00",
  "stale": false,
  "group": "Organisation diversity",
  "macro": "Governance"
