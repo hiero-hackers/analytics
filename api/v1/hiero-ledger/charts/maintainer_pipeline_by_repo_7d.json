@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-11T01:09:23.336810+00:00"
+  "end": "2026-12-12T01:09:19.468921+00:00"
  },
  "series": [
   {
@@ -56,7 +56,7 @@
  "rows": [
   {
    "repo": "hiero-consensus-node",
-   "general_user": 4,
+   "general_user": 5,
    "triage": 1,
    "committer": 16,
    "maintainer": 9
@@ -70,30 +70,30 @@
   },
   {
    "repo": "hiero-sdk-js",
-   "general_user": 8,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 1
-  },
-  {
-   "repo": "hiero-cryptography",
-   "general_user": 6,
-   "triage": 0,
+   "general_user": 7,
+   "triage": 1,
    "committer": 0,
    "maintainer": 2
-  },
-  {
-   "repo": "hiero-sdk-java",
-   "general_user": 3,
-   "triage": 0,
-   "committer": 3,
-   "maintainer": 1
   },
   {
    "repo": "hiero-block-node",
    "general_user": 0,
    "triage": 1,
    "committer": 3,
+   "maintainer": 2
+  },
+  {
+   "repo": "hiero-sdk-java",
+   "general_user": 2,
+   "triage": 0,
+   "committer": 3,
+   "maintainer": 1
+  },
+  {
+   "repo": "hiero-cryptography",
+   "general_user": 4,
+   "triage": 0,
+   "committer": 0,
    "maintainer": 2
   },
   {
@@ -125,17 +125,17 @@
    "maintainer": 1
   },
   {
+   "repo": "hiero-mirror-node-explorer",
+   "general_user": 1,
+   "triage": 0,
+   "committer": 1,
+   "maintainer": 2
+  },
+  {
    "repo": "hiero-json-rpc-relay",
    "general_user": 0,
    "triage": 0,
    "committer": 2,
-   "maintainer": 2
-  },
-  {
-   "repo": "hiero-mirror-node-explorer",
-   "general_user": 1,
-   "triage": 0,
-   "committer": 0,
    "maintainer": 2
   },
   {
@@ -167,6 +167,13 @@
    "maintainer": 1
   },
   {
+   "repo": "hiero-website",
+   "general_user": 0,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 2
+  },
+  {
    "repo": "heka-identity-platform",
    "general_user": 0,
    "triage": 0,
@@ -181,13 +188,6 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-website",
-   "general_user": 0,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 1
-  },
-  {
    "repo": "solo-docs",
    "general_user": 0,
    "triage": 0,
@@ -196,6 +196,6 @@
   }
  ],
  "note": "Each bar is a repository, counting people active there over the selected span, grouped by the governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
- "generated_at": "2026-12-11T01:09:23.336810+00:00",
+ "generated_at": "2026-12-12T01:09:19.468921+00:00",
  "stale": false
 }

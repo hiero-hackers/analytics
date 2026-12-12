@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-11T01:09:23.331196+00:00"
+  "end": "2026-12-12T01:09:19.463508+00:00"
  },
  "series": [
   {
@@ -56,14 +56,14 @@
  "rows": [
   {
    "repo": "hiero-consensus-node",
-   "general_user": 10,
+   "general_user": 8,
    "triage": 1,
    "committer": 26,
    "maintainer": 11
   },
   {
    "repo": "hiero-sdk-js",
-   "general_user": 21,
+   "general_user": 23,
    "triage": 2,
    "committer": 0,
    "maintainer": 2
@@ -83,13 +83,6 @@
    "maintainer": 2
   },
   {
-   "repo": "solo",
-   "general_user": 7,
-   "triage": 0,
-   "committer": 4,
-   "maintainer": 2
-  },
-  {
    "repo": "hiero-block-node",
    "general_user": 4,
    "triage": 1,
@@ -97,8 +90,15 @@
    "maintainer": 3
   },
   {
+   "repo": "solo",
+   "general_user": 7,
+   "triage": 0,
+   "committer": 3,
+   "maintainer": 2
+  },
+  {
    "repo": "hiero-cryptography",
-   "general_user": 8,
+   "general_user": 9,
    "triage": 0,
    "committer": 0,
    "maintainer": 3
@@ -107,12 +107,12 @@
    "repo": "hiero-sdk-go",
    "general_user": 7,
    "triage": 1,
-   "committer": 2,
+   "committer": 1,
    "maintainer": 1
   },
   {
    "repo": "hiero-sdk-java",
-   "general_user": 7,
+   "general_user": 6,
    "triage": 0,
    "committer": 3,
    "maintainer": 1
@@ -156,7 +156,7 @@
    "repo": "hiero-mirror-node-explorer",
    "general_user": 3,
    "triage": 0,
-   "committer": 0,
+   "committer": 1,
    "maintainer": 2
   },
   {
@@ -280,6 +280,6 @@
   }
  ],
  "note": "Each bar is a repository, counting people active there over the selected span, grouped by the governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
- "generated_at": "2026-12-11T01:09:23.331196+00:00",
+ "generated_at": "2026-12-12T01:09:19.463508+00:00",
  "stale": false
 }

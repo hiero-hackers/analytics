@@ -62,33 +62,9 @@
  "window": {
   "kind": "trailing",
   "days": 365,
-  "end": "2026-12-11T01:15:22.308588+00:00"
+  "end": "2026-12-12T01:15:09.451073+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-mirror-node",
-   "time": "2025-12-11T16:25:44Z",
-   "tag_name": "v0.145.0-rc1",
-   "type": "prerelease"
-  },
-  {
-   "repo": "solo",
-   "time": "2025-12-11T19:56:01Z",
-   "tag_name": "v0.52.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-consensus-node",
-   "time": "2025-12-11T19:59:32Z",
-   "tag_name": "v0.69.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-consensus-node",
-   "time": "2025-12-11T20:57:37Z",
-   "tag_name": "v0.68.5",
-   "type": "release"
-  },
   {
    "repo": "hiero-sdk-js",
    "time": "2025-12-12T14:11:13Z",
@@ -3502,8 +3478,14 @@
    "time": "2026-12-07T19:15:33Z",
    "tag_name": "v0.168.0",
    "type": "release"
+  },
+  {
+   "repo": "hiero-json-rpc-relay",
+   "time": "2026-12-11T11:30:33Z",
+   "tag_name": "v0.83.1",
+   "type": "release"
   }
  ],
- "generated_at": "2026-12-11T01:15:22.308588+00:00",
+ "generated_at": "2026-12-12T01:15:09.451073+00:00",
  "stale": false
 }
