@@ -140,6 +140,11 @@ Fetching is **incremental** and has two persistence layers, by design:
   which replaces its rows and so drops what a delta cannot see (deletions, transfers).
   A repository that leaves the org has its rows retired once a direct lookup confirms
   it is gone; one renamed inside the org is retired the night its new name is fetched.
+  A successful fetch never advances a watermark past the moment that fetch started
+  (the newest record's `updated_at` is capped there), because a fetch can run for
+  many minutes and an item changed mid-run would otherwise fall between two runs;
+  the 10-minute overlap only absorbs clock skew. Gaps the earlier, uncapped rule may
+  have left heal at the next scheduled full refresh, with no version bump.
   Each dataset is refreshed at most once per run, however many pipelines read it.
   Reuse is bounded (`load_or_fetch` refuses data older than a few hours).
   Both stores fail safe: a corrupt file is a cache miss. Each resource declares a
