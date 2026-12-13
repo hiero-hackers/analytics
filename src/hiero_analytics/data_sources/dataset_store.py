@@ -379,14 +379,6 @@ def merge_records(  # noqa: UP047
     return list(by_key.values())
 
 
-def _max_updated_at(  # noqa: UP047
-    records: Iterable[T], updated_at_of: Callable[[T], datetime | None]
-) -> datetime | None:
-    """Latest non-null ``updated_at`` across records, or None if none carry one."""
-    stamps = [ts for record in records if (ts := updated_at_of(record)) is not None]
-    return max(stamps) if stamps else None
-
-
 def _as_utc(stamp: datetime) -> datetime:
     """``stamp`` as an aware UTC datetime; a naive one is read as UTC, as stored stamps are."""
     return stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
