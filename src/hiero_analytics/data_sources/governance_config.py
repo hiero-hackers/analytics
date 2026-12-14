@@ -4,6 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import re
+import subprocess
+import tempfile
+from bisect import bisect_left, bisect_right
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -176,3 +182,123 @@ def build_repo_role_lookup(config: dict[str, Any], *, org: str | None = None) ->
         repo_roles[repo_name] = roles
 
     return repo_roles
+
+
+class GovernanceHistory:
+    """Validated branch states, indexed by effective UTC time."""
+
+    def __init__(self, payload: dict[str, Any], source: str, org: str):
+        """Initialize and validate the timeline."""
+        self.org = org
+        if payload["history_schema"] != 1 or payload["source"] != source:
+            raise ValueError("History schema or source mismatch")
+        self.states = payload["states"]
+        self.configs = payload["configs"]
+        if not re.fullmatch(r"[0-9a-f]{40}", payload["head"]):
+            raise ValueError("Invalid history head")
+        self.times = [datetime.fromisoformat(state["effective"]) for state in self.states]
+        if any(t.utcoffset() != UTC.utcoffset(t) for t in self.times) or self.times != sorted(self.times):
+            raise ValueError("Invalid history timestamps")
+        for config in self.configs.values():
+            _validate_history_config(config)
+        for state in self.states:
+            if not re.fullmatch(r"[0-9a-f]{40}", state["commit"]):
+                raise ValueError("Invalid commit")
+            if state["blob"] is not None and state["blob"] not in self.configs:
+                raise ValueError("Missing historical blob")
+        self.lookups: dict[str, dict[str, dict[str, str]]] = {}
+
+    def lookup(self, cutoff: datetime, inclusive: bool = False) -> dict[str, dict[str, str]]:
+        """Resolve roles at a UTC cutoff."""
+        index = (bisect_right if inclusive else bisect_left)(self.times, cutoff) - 1
+        if index < 0 or (blob := self.states[index]["blob"]) is None:
+            return {}
+        if blob not in self.lookups:
+            self.lookups[blob] = build_repo_role_lookup(self.configs[blob], org=self.org)
+        return self.lookups[blob]
+
+
+def _validate_history_config(config: Any) -> None:
+    _validate_governance_config(config)
+    if not all(isinstance(config.get(key), list) for key in ("teams", "repositories")):
+        raise ValueError("Historical config requires teams and repositories lists")
+
+
+def _git(directory: Path, *args: str) -> str:
+    # Arguments are fixed Git operations and validated source components; no shell.
+    return subprocess.run(  # noqa: S603
+        ["git", "-C", str(directory), *args],  # noqa: S607
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    ).stdout.strip()
+
+
+def _read_history(remote: str, branch: str, path: str, source: str) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory)
+        _git(repo, "init", "--bare")
+        _git(repo, "fetch", "--no-tags", remote, f"refs/heads/{branch}")
+        head = _git(repo, "rev-parse", "FETCH_HEAD")
+        commits = _git(repo, "log", "--first-parent", "--reverse", "--format=%H %ct", head)
+        states = []
+        configs: dict[str, Any] = {}
+        previous = None
+        effective = datetime.min.replace(tzinfo=UTC)
+        for line in commits.splitlines():
+            commit, timestamp = line.split()
+            effective = max(effective, datetime.fromtimestamp(int(timestamp), UTC))
+            tree = _git(repo, "ls-tree", commit, "--", path)
+            blob = tree.split()[2] if tree else None
+            if blob == previous:
+                continue
+            if blob is not None and blob not in configs:
+                try:
+                    config = yaml.safe_load(_git(repo, "cat-file", "blob", blob))
+                    _validate_history_config(config)
+                except (yaml.YAMLError, ValueError) as exc:
+                    logger.warning(
+                        "Skipping invalid historical governance config at commit %s (source: %s): %s",
+                        commit,
+                        source,
+                        exc,
+                    )
+                    continue
+                configs[blob] = config
+            states.append({"effective": effective.isoformat(), "commit": commit, "blob": blob})
+            previous = blob
+        return {"history_schema": 1, "source": source, "head": head, "states": states, "configs": configs}
+
+
+def fetch_governance_history(org: str = ORG) -> GovernanceHistory | None:
+    """Refresh historical branch states or replay an org-scoped offline artifact."""
+    source = governance_urls().get(org)
+    if not source:
+        return None
+    match = re.fullmatch(r"https://raw\.githubusercontent\.com/([\w.-]+)/([\w.-]+)/([\w.-]+)/([\w./-]+)", source)
+    if not match:
+        logger.warning("No Git history available for governance source %s", source)
+        return None
+    owner, repository, branch, tracked_path = match.groups()
+    if any(part in {"", ".", ".."} for part in tracked_path.split("/")):
+        return None
+    path = dataset_path("governance_config_history", org)
+    if offline_mode_enabled():
+        try:
+            return GovernanceHistory(json.loads(path.read_text(encoding="utf-8")), source, org)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise RuntimeError(f"Invalid or missing governance history at {path}; refresh live") from exc
+    payload = _read_history(f"https://github.com/{owner}/{repository}.git", branch, tracked_path, source)
+    history = GovernanceHistory(payload, source, org)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            json.dump(payload, handle)
+            handle.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return history

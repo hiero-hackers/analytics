@@ -78,6 +78,7 @@ def _patch_pipeline(
         "hiero_analytics.pipelines.maintainer_pipeline.org_context",
         lambda _org: (mock_client, tmp_path / "data"),
     )
+    monkeypatch.setattr("hiero_analytics.pipelines.maintainer_pipeline.fetch_governance_history", lambda *_a: None)
     monkeypatch.setattr(
         "hiero_analytics.pipelines.maintainer_pipeline.fetch_governance_config",
         lambda *_a, **_k: config,
