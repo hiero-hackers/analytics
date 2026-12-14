@@ -25,8 +25,8 @@
  "frequency": "day",
  "timezone": "UTC",
  "comparison": {
-  "current": "2026-12-12",
-  "previous": "2026-12-11"
+  "current": "2026-12-13",
+  "previous": "2026-12-12"
  },
  "category": {
   "key": "bucket",
@@ -34,8 +34,8 @@
  },
  "window": {
   "kind": "calendar",
-  "first": "2026-12-07",
-  "last": "2026-12-13"
+  "first": "2026-12-08",
+  "last": "2026-12-14"
  },
  "series": [
   {
@@ -61,14 +61,6 @@
  ],
  "details": [],
  "rows": [
-  {
-   "bucket": "2026-12-07",
-   "general_user": 4,
-   "triage": 1,
-   "committer": 18,
-   "maintainer": 27,
-   "partial": false
-  },
   {
    "bucket": "2026-12-08",
    "general_user": 4,
@@ -111,6 +103,14 @@
   },
   {
    "bucket": "2026-12-13",
+   "general_user": 2,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 2,
+   "partial": false
+  },
+  {
+   "bucket": "2026-12-14",
    "general_user": 0,
    "triage": 0,
    "committer": 0,
@@ -118,6 +118,6 @@
    "partial": true
   }
  ],
- "generated_at": "2026-12-13T01:21:25.819998+00:00",
+ "generated_at": "2026-12-14T01:13:19.232099+00:00",
  "stale": false
 }

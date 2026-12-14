@@ -9495,20 +9495,6 @@
   {
    "hip": 844,
    "hip_title": "Handling and externalisation improvements for account nonce updates",
-   "repo": "hiero-ledger/hiero-sdk-go",
-   "pr_number": 872,
-   "pr_title": "feat: Added SignerNonce field to ContractFunctionResults",
-   "pr_state": "MERGED",
-   "pr_merged_at": "2024-02-23 14:00:21+00:00",
-   "match_sources": "branch|body",
-   "qualifier": "pre-Hiero era",
-   "counted": false,
-   "snippet": "00863-add-hip-844-handling-and-externalisation-improvemen",
-   "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/872"
-  },
-  {
-   "hip": 844,
-   "hip_title": "Handling and externalisation improvements for account nonce updates",
    "repo": "hiero-ledger/hiero-sdk-java",
    "pr_number": 1727,
    "pr_title": "feat(HIP-844): Handling and externalisation improvements for account nonce updates",
@@ -9981,48 +9967,6 @@
    "counted": false,
    "snippet": "HIP-745 Design Feature",
    "url": "https://github.com/hiero-ledger/hiero-sdk-cpp/pull/647"
-  },
-  {
-   "hip": 745,
-   "hip_title": "Optionally send transaction data without required transaction fields",
-   "repo": "hiero-ledger/hiero-sdk-go",
-   "pr_number": 857,
-   "pr_title": "789 add hip 745 optionally send transaction data without required transaction fields",
-   "pr_state": "MERGED",
-   "pr_merged_at": "2024-01-23 13:52:58+00:00",
-   "match_sources": "title|branch|body",
-   "qualifier": "pre-Hiero era",
-   "counted": false,
-   "snippet": "789 add hip 745 optionally send transaction data withou",
-   "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/857"
-  },
-  {
-   "hip": 745,
-   "hip_title": "Optionally send transaction data without required transaction fields",
-   "repo": "hiero-ledger/hiero-sdk-go",
-   "pr_number": 862,
-   "pr_title": "861 hip 745 integration tests",
-   "pr_state": "MERGED",
-   "pr_merged_at": "2024-02-05 20:21:46+00:00",
-   "match_sources": "title|branch|body",
-   "qualifier": "pre-Hiero era",
-   "counted": false,
-   "snippet": "861 hip 745 integration tests",
-   "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/862"
-  },
-  {
-   "hip": 745,
-   "hip_title": "Optionally send transaction data without required transaction fields",
-   "repo": "hiero-ledger/hiero-sdk-go",
-   "pr_number": 867,
-   "pr_title": "RELEASE 2.35.0 HIP-745 support",
-   "pr_state": "MERGED",
-   "pr_merged_at": "2024-02-06 08:48:50+00:00",
-   "match_sources": "title|body",
-   "qualifier": "pre-Hiero era",
-   "counted": false,
-   "snippet": "RELEASE 2.35.0 HIP-745 support",
-   "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/867"
   },
   {
    "hip": 745,
@@ -12489,8 +12433,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 887,
- "generated_at": "2026-12-13T01:32:48.139766+00:00",
+ "row_count": 883,
+ "generated_at": "2026-12-14T01:24:37.080481+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"
