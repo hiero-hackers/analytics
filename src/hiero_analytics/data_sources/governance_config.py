@@ -20,6 +20,8 @@ from hiero_analytics.config.github import HTTP_TIMEOUT_SECONDS
 from hiero_analytics.config.orgs import blanket_teams, governance_urls, primary_org
 from hiero_analytics.config.paths import DATASETS_DIR, ORG, dataset_path
 from hiero_analytics.data_sources.dataset_store import offline_mode_enabled
+from hiero_analytics.data_sources.github_client import GitHubClient
+from hiero_analytics.data_sources.github_ingest._common import resolve_repository
 from hiero_analytics.domain.bots import is_bot_login
 from hiero_analytics.domain.roles import ROLE_PRIORITY, permission_to_role
 
@@ -190,10 +192,16 @@ class GovernanceHistory:
     def __init__(self, payload: dict[str, Any], source: str, org: str):
         """Initialize and validate the timeline."""
         self.org = org
-        if payload["history_schema"] != 1 or payload["source"] != source:
+        if payload["history_schema"] != 2 or payload["source"] != source:
             raise ValueError("History schema or source mismatch")
         self.states = payload["states"]
         self.configs = payload["configs"]
+        self.aliases = payload["aliases"]
+        if not isinstance(self.aliases, dict) or any(
+            not isinstance(name, str) or (target is not None and not isinstance(target, str))
+            for name, target in self.aliases.items()
+        ):
+            raise ValueError("Invalid repository aliases")
         if not re.fullmatch(r"[0-9a-f]{40}", payload["head"]):
             raise ValueError("Invalid history head")
         self.times = [datetime.fromisoformat(state["effective"]) for state in self.states]
@@ -214,7 +222,18 @@ class GovernanceHistory:
         if index < 0 or (blob := self.states[index]["blob"]) is None:
             return {}
         if blob not in self.lookups:
-            self.lookups[blob] = build_repo_role_lookup(self.configs[blob], org=self.org)
+            roles = build_repo_role_lookup(self.configs[blob], org=self.org)
+            canonical: dict[str, dict[str, str]] = {}
+            for name, members in roles.items():
+                target = self.aliases.get(name, name)
+                if target is None:
+                    continue
+                destination = canonical.setdefault(target, {})
+                for user, role in members.items():
+                    current = destination.get(user)
+                    if current is None or ROLE_PRIORITY[role] > ROLE_PRIORITY[current]:
+                        destination[user] = role
+            self.lookups[blob] = canonical
         return self.lookups[blob]
 
 
@@ -272,7 +291,30 @@ def _read_history(remote: str, branch: str, path: str, source: str) -> dict[str,
         return {"history_schema": 1, "source": source, "head": head, "states": states, "configs": configs}
 
 
-def fetch_governance_history(org: str = ORG) -> GovernanceHistory | None:
+def _resolve_history_aliases(client: GitHubClient, org: str, configs: dict[str, Any]) -> dict[str, str | None]:
+    """Resolve distinct historical names using GitHub repository redirects."""
+    names = {
+        repo["name"]
+        for config in configs.values()
+        for repo in config.get("repositories", [])
+        if isinstance(repo, dict) and isinstance(repo.get("name"), str)
+    }
+    aliases: dict[str, str | None] = {}
+    for name in sorted(names):
+        resolved = resolve_repository(client, f"{org}/{name}")
+        if resolved is None:
+            logger.warning("Historical repository could not be resolved: %s/%s", org, name)
+            aliases[name] = name
+            continue
+        owner, separator, target = resolved.partition("/")
+        if separator and owner.lower() == org.lower():
+            aliases[name] = target
+        else:
+            aliases[name] = None
+    return aliases
+
+
+def fetch_governance_history(org: str = ORG, *, client: GitHubClient | None = None) -> GovernanceHistory | None:
     """Refresh historical branch states or replay an org-scoped offline artifact."""
     source = governance_urls().get(org)
     if not source:
@@ -291,6 +333,10 @@ def fetch_governance_history(org: str = ORG) -> GovernanceHistory | None:
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             raise RuntimeError(f"Invalid or missing governance history at {path}; refresh live") from exc
     payload = _read_history(f"https://github.com/{owner}/{repository}.git", branch, tracked_path, source)
+    if client is None:
+        raise ValueError("Live governance history requires a GitHub client")
+    payload["aliases"] = _resolve_history_aliases(client, org, payload["configs"])
+    payload["history_schema"] = 2
     history = GovernanceHistory(payload, source, org)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:

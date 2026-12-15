@@ -40,7 +40,7 @@ def main(org: str = ORG) -> None:
     logger.info("Fetched %d contributor activity records", len(records))
 
     stage_df = activity_to_role_dataframe(records, repo_role_lookup)
-    history = fetch_governance_history(org)
+    history = fetch_governance_history(org, client=client)
     lookup = history.lookup if history is not None else None
     now = datetime.now(UTC)
     yearly_pipeline = build_maintainer_yearly_pipeline(stage_df, role_lookup=lookup, now=now)

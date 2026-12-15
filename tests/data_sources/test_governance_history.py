@@ -39,6 +39,8 @@ def test_git_history_and_offline(tmp_path, monkeypatch):
         git(repo, "commit", "-m", f"state {day}")
     source = "https://raw.githubusercontent.com/hiero-ledger/governance/main/config.yaml"
     payload = governance._read_history(str(repo), "main", "config.yaml", source)
+    payload["history_schema"] = 2
+    payload["aliases"] = {"repo": "repo"}
     path = tmp_path / "history.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     monkeypatch.setattr(governance, "dataset_path", lambda *_: path)
@@ -53,3 +55,29 @@ def test_git_history_and_offline(tmp_path, monkeypatch):
     path.unlink()
     with pytest.raises(RuntimeError, match="refresh live"):
         governance.fetch_governance_history("hiero-ledger")
+
+
+def test_resolve_history_aliases(monkeypatch):
+    """Resolve each historical name once without crossing organization boundaries."""
+    answers = {
+        "hiero-ledger/old-repo": "hiero-ledger/new-repo",
+        "hiero-ledger/older-repo": "hiero-ledger/new-repo",
+        "hiero-ledger/deleted": None,
+        "hiero-ledger/transferred": "other-org/transferred",
+    }
+    calls = []
+
+    def resolve(_client, name):
+        calls.append(name)
+        return answers[name]
+
+    monkeypatch.setattr(governance, "resolve_repository", resolve)
+    config = {"repositories": [{"name": name.split("/")[-1]} for name in answers]}
+    aliases = governance._resolve_history_aliases(object(), "hiero-ledger", {"a": config, "b": config})
+    assert aliases == {
+        "old-repo": "new-repo",
+        "older-repo": "new-repo",
+        "deleted": "deleted",
+        "transferred": None,
+    }
+    assert sorted(calls) == sorted(answers)
