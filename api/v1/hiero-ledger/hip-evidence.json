@@ -407,6 +407,20 @@
    "url": "https://github.com/hiero-ledger/hiero-block-node/pull/3619"
   },
   {
+   "hip": 1424,
+   "hip_title": "Block and State Merkle Tree Hashing Scheme",
+   "repo": "hiero-ledger/hiero-block-node",
+   "pr_number": 4215,
+   "pr_title": "docs: fix dead external links",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "docs already link HIP-1193 this way. - `hip-1424#section-14` was an anchor that doesn't",
+   "url": "https://github.com/hiero-ledger/hiero-block-node/pull/4215"
+  },
+  {
    "hip": 1357,
    "hip_title": "Tier 1 Block Node Operation Rewards",
    "repo": "hiero-ledger/hiero-consensus-node",
@@ -3881,6 +3895,20 @@
   {
    "hip": 1193,
    "hip_title": "Record Stream to Block Stream Cutover",
+   "repo": "hiero-ledger/hiero-block-node",
+   "pr_number": 4215,
+   "pr_title": "docs: fix dead external links",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "te's routing, and the docs already link HIP-1193 this way. - `hip-1424#section-14` was a",
+   "url": "https://github.com/hiero-ledger/hiero-block-node/pull/4215"
+  },
+  {
+   "hip": 1193,
+   "hip_title": "Record Stream to Block Stream Cutover",
    "repo": "hiero-ledger/hiero-consensus-node",
    "pr_number": 24889,
    "pr_title": "feat: route wrapped record block items through GrpcBlockItemWriter",
@@ -4129,6 +4157,20 @@
    "counted": true,
    "snippet": "`/healthz/livez`, `/healthz/readyz` - HIP-1137 sentence moved to present tense: the re",
    "url": "https://github.com/hiero-ledger/hiero-block-node/pull/4048"
+  },
+  {
+   "hip": 1137,
+   "hip_title": "Block Node discoverabilty via on chain registry",
+   "repo": "hiero-ledger/hiero-block-node",
+   "pr_number": 4215,
+   "pr_title": "docs: fix dead external links",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "the proof signs). `hips.hedera.com/all#hip-1137` now points at HIP-1137. `hip-1137#mirr",
+   "url": "https://github.com/hiero-ledger/hiero-block-node/pull/4215"
   },
   {
    "hip": 1137,
@@ -12433,8 +12475,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 883,
- "generated_at": "2026-12-14T01:24:37.080481+00:00",
+ "row_count": 886,
+ "generated_at": "2026-12-15T01:14:25.479609+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"
