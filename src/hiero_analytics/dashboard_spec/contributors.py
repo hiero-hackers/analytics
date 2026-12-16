@@ -110,6 +110,72 @@ CHART_MACRO = {
     },
 }
 
+# Shared across all three responsiveness tables so the units and denominators
+# cannot drift between the overall, repository, and monthly views.
+_PR_WAIT_COLUMNS = [
+    Column(
+        "merged_prs",
+        "Observed merged PRs",
+        format="number",
+        description="Distinct PRs with recorded merge evidence; known bot authors are excluded.",
+    ),
+    Column(
+        "eligible_prs",
+        "Eligible PRs",
+        format="number",
+        description="Merged PRs with a human author and reliable creation and merge timestamps.",
+    ),
+    Column(
+        "incomplete_prs",
+        "Incomplete PRs",
+        format="number",
+        description="Observed merged PRs excluded from timing because lifecycle evidence is missing or conflicting.",
+    ),
+    Column(
+        "reviewed_prs",
+        "Reviewed PRs",
+        format="number",
+        description="Eligible PRs with a submitted non-author, non-bot review observed before or at merge.",
+    ),
+    Column(
+        "reviewed_share",
+        "Reviewed share",
+        format="percent",
+        description="Reviewed PRs divided by eligible PRs; blank if none are eligible.",
+    ),
+    Column(
+        "median_hours_to_first_review",
+        "Median time to first review (hours)",
+        format="number",
+        description="Median elapsed hours from creation to first qualifying review, among reviewed PRs.",
+    ),
+    Column(
+        "p90_hours_to_first_review",
+        "90th percentile time to first review (hours)",
+        format="number",
+        description="90th percentile elapsed hours to first qualifying review; blank with fewer than 10 reviewed PRs.",
+    ),
+    Column(
+        "median_hours_to_merge",
+        "Median time to merge (hours)",
+        format="number",
+        description="Median elapsed hours between creation and merge, among eligible PRs.",
+    ),
+    Column(
+        "p90_hours_to_merge",
+        "90th percentile time to merge (hours)",
+        format="number",
+        description="90th percentile elapsed hours to merge; blank with fewer than 10 eligible PRs.",
+    ),
+]
+_PR_WAIT_NOTE = (
+    "Merged PRs only, grouped by merge date (UTC). Waits use elapsed hours, including weekends. "
+    "Known bot authors, bot reviewers and self-reviews are excluded; automated merges of human-authored PRs count. "
+    "PRs with incomplete lifecycle evidence do not contribute to waits. The first-review statistics use only PRs "
+    "with a qualifying submitted review; a blank is not a zero wait. The 90th percentile requires 10 observations "
+    "for its own metric. Open and abandoned PRs are excluded, so these results may understate contributor wait times."
+)
+
 # Each section: which CSV it reads and how to render it. Sections appear only when
 # their CSV exists and is non-empty.
 SECTION_SPECS = [
@@ -170,6 +236,29 @@ SECTION_SPECS = [
         ],
     },
     {
+        "id": "prwaits",
+        "file": "pr_responsiveness.csv",
+        "periods": True,
+        "title": "PR responsiveness (organisation)",
+        "description": _PR_WAIT_NOTE,
+        "columns": _PR_WAIT_COLUMNS,
+    },
+    {
+        "id": "prwaitsrepo",
+        "file": "pr_responsiveness_by_repo.csv",
+        "periods": True,
+        "title": "PR responsiveness by repository",
+        "description": "Compare repositories using the sample counts alongside the timing estimates. " + _PR_WAIT_NOTE,
+        "columns": [Column("repo", "Repo"), *_PR_WAIT_COLUMNS],
+    },
+    {
+        "id": "prwaitsmonthly",
+        "file": "pr_responsiveness_monthly.csv",
+        "title": "Monthly PR responsiveness",
+        "description": "By UTC merge month; the current month may be partial. " + _PR_WAIT_NOTE,
+        "columns": [Column("month", "Month"), *_PR_WAIT_COLUMNS],
+    },
+    {
         "id": "bot-suspects",
         "file": "bot_suspects.csv",
         "title": "Bot suspects (review)",
@@ -211,11 +300,22 @@ GLOSSARY = glossary_of(
         "signal matched",
         "last active",
         "login",
+        "observed merged PRs",
+        "eligible PRs",
+        "incomplete PRs",
+        "reviewed PRs",
+        "reviewed share",
+        "median time to first review (hours)",
+        "90th percentile time to first review (hours)",
+        "median time to merge (hours)",
+        "90th percentile time to merge (hours)",
+        "month",
     ),
     note=(
         "Tabbed activity tables use the selected period; the all-time columns are cumulative. Tracked "
         "activities are opening PRs/issues, reviewing, merging, and labeling — comments and reactions "
-        "are not counted."
+        "are not counted. " + _PR_WAIT_NOTE + " First-time contributor cohorts are not reported because "
+        "the activity history cannot establish them reliably."
     ),
 )
 
@@ -224,6 +324,7 @@ SECTION_GROUPS = [
     # the network and heatmap cards; the per-person table closes the tab.
     ("Org overview", []),
     ("Activity & networks", []),
+    ("PR review responsiveness", ["prwaits", "prwaitsrepo", "prwaitsmonthly"]),
     # The full per-person list.
     ("All contributors", ["profiles"]),
     ("Bot suspects (review)", ["bot-suspects"]),

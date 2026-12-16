@@ -128,6 +128,21 @@ TERMS: dict[str, str] = {
         "team membership is not a permission."
     ),
     "organisation mix": "the employers present in the group, largest first.",
+    # --- PR responsiveness columns --------------------------------------
+    "observed merged PRs": "distinct PRs with dated merge evidence, excluding known bot authors.",
+    "eligible PRs": "observed merged PRs with a human author and reliable creation and merge timestamps.",
+    "incomplete PRs": "observed merged PRs not eligible for timing; missing or conflicting lifecycle evidence.",
+    "reviewed PRs": "eligible PRs with a qualifying submitted review observed between creation and merge.",
+    "reviewed share": "percentage of eligible PRs with a qualifying review; blank if no PRs are eligible.",
+    "median time to first review (hours)": "middle elapsed wait from creation to first qualifying review, among reviewed PRs.",
+    "90th percentile time to first review (hours)": (
+        "the elapsed wait (in hours) at the 90th percentile among reviewed PRs, blank with fewer than 10 reviews of distinct PRs."
+    ),
+    "median time to merge (hours)": "middle elapsed wait from creation to merge, among eligible PRs.",
+    "90th percentile time to merge (hours)": (
+        "the elapsed wait (in hours) at the 90th percentile among eligible PRs, blank with fewer than 10 eligible PRs."
+    ),
+    "month": "calendar month of the observed PR merge in UTC; the latest month may be partial.",
     # --- Bot-suspects review columns --------------------------------------
     "login": "the GitHub login flagged for review.",
     "signal matched": (

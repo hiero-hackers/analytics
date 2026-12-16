@@ -38,6 +38,7 @@ import hiero_analytics.pipelines.hip_implementation as hip_mod
 import hiero_analytics.pipelines.maintainer_pipeline as maintainer_mod
 import hiero_analytics.pipelines.onboarding as onboarding_mod
 import hiero_analytics.pipelines.org_overview as overview_mod
+import hiero_analytics.pipelines.pr_responsiveness as responsiveness_mod
 import hiero_analytics.pipelines.releases as releases_mod
 import hiero_analytics.pipelines.repo_growth as repo_growth_mod
 import hiero_analytics.pipelines.role_coverage as role_coverage_mod
@@ -187,6 +188,15 @@ def _org_activity(org: str) -> list[ContributorActivityRecord]:
             records.append(_activity(repo_a, actor, "merged_pull_request", days_ago, number + 2, target))
             records.append(_activity(repo_b, actor, "authored_issue", days_ago, number + 3))
             number += 4
+    # A complete lifecycle and an automated merge are needed to exercise
+    # the responsiveness join, alongside the unmatched events above.
+    records.extend(
+        [
+            _activity(repo_a, "alice", "authored_pull_request", 10, number),
+            _activity(repo_a, "bob", "reviewed_pull_request", 3, number, "alice"),
+            _activity(repo_a, "github-actions", "merged_pull_request", 2, number, "alice"),
+        ]
+    )
     return records
 
 
@@ -355,6 +365,7 @@ def outputs_root(tmp_path_factory) -> Path:
             activity_mod,
             entity_mod,
             overview_mod,
+            responsiveness_mod,
         ):
             mp.setattr(mod, "load_contributor_activity", lambda _c, org: _org_activity(org))
         # Every label-event consumer now reads the one shared dataset, so they
@@ -528,6 +539,28 @@ def test_data_api_covers_every_produced_spec_section(outputs_root: Path):
             for period_rows in document.get("periods", {}).values():
                 if period_rows:
                     assert set(period_rows[0]) == declared
+
+
+def test_pr_responsiveness_publishes_real_waits_and_incomplete_counts(outputs_root: Path):
+    """The organisation and repository API documents expose correct sample counts and waits."""
+    for org in (PRIMARY, *EXTRA_ORGS):
+        api = outputs_root / "data" / "api" / "v1" / org
+        section = json.loads((api / "prwaits.json").read_text())
+        row = section["rows"][0]
+        assert row["eligible_prs"] == row["reviewed_prs"] == 1
+        assert row["incomplete_prs"] == 25
+        assert row["merged_prs"] == 26
+        assert row["reviewed_share"] == 100
+        assert row["median_hours_to_first_review"] == 168
+        assert row["median_hours_to_merge"] == 192
+        assert row["p90_hours_to_merge"] is None
+        assert section["periods"]["7d"][0]["median_hours_to_merge"] == 192
+
+        repositories = json.loads((api / "prwaitsrepo.json").read_text())
+        assert repositories["rows"][0]["repo"] == f"{org}/sdk-python"
+        assert repositories["rows"][0]["median_hours_to_merge"] == 192
+        monthly = json.loads((api / "prwaitsmonthly.json").read_text())
+        assert sum(row["eligible_prs"] for row in monthly["rows"]) == 1
 
 
 def test_data_api_emits_the_bespoke_views(outputs_root: Path):

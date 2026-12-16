@@ -67,3 +67,7 @@ STALENESS_OVERDUE_RATIO = 3.0
 # references describe pre-migration (Hedera-era) work and are kept in the
 # evidence tables flagged "pre-Hiero era" rather than counted.
 HIERO_ERA_START = "2024-09-01"
+
+# Tail latency is too sensitive to a single observation in very small samples.
+# Keep the median descriptive; suppress the 90th percentile below this count.
+PR_RESPONSIVENESS_P90_MIN_SAMPLE = 10

@@ -154,6 +154,7 @@ Available pipelines:
 | `contributor_profiles` | Per-contributor profiles |
 | `maintainer_pipeline` | Maintainer pipeline by governance role |
 | `contributor_activity` | Org-wide contributor activity tables |
+| `pr_responsiveness` | Elapsed time to first review and merge, by repository and reporting window |
 | `entity_activity` | Per-repository and per-contributor activity (by period and month) behind the dashboard's detail views |
 | `contributor_heatmap` | Build contributor activity heatmap tables |
 | `role_coverage` | Governance roles vs. real activity per repo |
