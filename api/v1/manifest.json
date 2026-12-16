@@ -383,10 +383,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-15T01:16:06.978223+00:00",
+ "generated_at": "2026-12-16T01:13:42.403841+00:00",
  "provenance": {
   "git_sha": "dc5b57a",
-  "data_as_of": "2026-12-15T01:05:41.194185+00:00"
+  "data_as_of": "2026-12-16T01:00:49.371739+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -397,7 +397,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1552,
+     "row_count": 1554,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -1178,7 +1178,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-15T01:14:25.486228+00:00"
+      "generated_at": "2026-12-16T01:12:04.118397+00:00"
      }
     },
     {
@@ -1254,7 +1254,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-15T01:14:25.483073+00:00"
+      "generated_at": "2026-12-16T01:12:04.114871+00:00"
      }
     },
     {
@@ -1548,7 +1548,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1552,
+      "value": 1554,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1665,7 +1665,7 @@
      },
      {
       "label": "quiet permission-holders (180d+)",
-      "value": 104,
+      "value": 105,
       "note": "People holding a granted role who have had no tracked activity for 180 days or more \u2014 an access-hygiene list, not a judgement about the people on it.",
       "methodology": [
        "Take everyone holding a triage, committer, or maintainer role in any repository.",
@@ -1723,7 +1723,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1552
+     "count": 1554
     }
    }
   },
