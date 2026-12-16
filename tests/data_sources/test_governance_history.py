@@ -3,8 +3,10 @@
 import json
 from datetime import UTC, datetime
 
+import pandas as pd
 import pytest
 
+from hiero_analytics.analysis.maintainer_pipeline import build_maintainer_daily_pipeline
 from hiero_analytics.data_sources import governance_config as governance
 
 
@@ -81,3 +83,136 @@ def test_resolve_history_aliases(monkeypatch):
         "transferred": None,
     }
     assert sorted(calls) == sorted(answers)
+
+
+def test_malformed_members_preserve_daily_roles(tmp_path, monkeypatch):
+    """Retain the last valid role through a malformed membership revision."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = governance._git
+    git(repo, "init", "-b", "main")
+    git(repo, "config", "user.name", "Test")
+    git(repo, "config", "user.email", "test@example.test")
+
+    config = repo / "config.yaml"
+
+    for day, members in [(1, ["alice"]), (2, "alice"), (3, ["alice"])]:
+        date = f"2026-01-0{day}T12:00:00+00:00"
+        monkeypatch.setenv("GIT_AUTHOR_DATE", date)
+        monkeypatch.setenv("GIT_COMMITTER_DATE", date)
+
+        config.write_text(
+            json.dumps(
+                {
+                    "teams": [{"name": "domain", "members": members}],
+                    "repositories": [{"name": "repo", "teams": {"domain": "maintain"}}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        git(repo, "add", "-A")
+        git(repo, "commit", "-m", f"state {day}")
+
+    source = "test"
+    payload = governance._read_history(str(repo), "main", "config.yaml", source)
+    payload["history_schema"] = 2
+    payload["aliases"] = {"repo": "repo"}
+
+    history = governance.GovernanceHistory(payload, source, "hiero-ledger")
+
+    frame = pd.DataFrame(
+        {
+            "repo": ["repo"] * 3,
+            "actor": ["alice"] * 3,
+            "occurred_at": pd.to_datetime(["2026-01-01", "2026-01-02", "2026-01-03"], utc=True),
+            "year": [2026] * 3,
+            "stage": ["maintainer"] * 3,
+        }
+    )
+
+    result = build_maintainer_daily_pipeline(
+        frame,
+        role_lookup=history.lookup,
+        now=datetime(2026, 1, 4, tzinfo=UTC),
+    )
+
+    assert result["day"].tolist() == [
+        "2026-01-01",
+        "2026-01-02",
+        "2026-01-03",
+    ]
+    assert result["maintainer"].tolist() == [1, 1, 1]
+    assert result["general_user"].tolist() == [0, 0, 0]
+    assert len(history.states) == 1
+    assert len(history.configs) == 1
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        {"teams": ["domain"], "repositories": []},
+        {"teams": [{"name": 123}], "repositories": []},
+        {"teams": [{"name": "domain", "members": "alice"}], "repositories": []},
+        {"teams": [{"name": "domain", "members": [123]}], "repositories": []},
+        {"teams": [{"name": "domain", "maintainers": "alice"}], "repositories": []},
+        {"teams": [{"name": "domain", "maintainers": [None]}], "repositories": []},
+        {"teams": [], "repositories": ["repo"]},
+        {"teams": [], "repositories": [{"name": 123}]},
+        {"teams": [], "repositories": [{"name": "repo", "teams": ["domain"]}]},
+        {"teams": [], "repositories": [{"name": "repo", "teams": {123: "maintain"}}]},
+        {"teams": [], "repositories": [{"name": "repo", "teams": {"domain": None}}]},
+        {"teams": [], "repositories": [{"name": "repo", "teams": {"domain": ["maintain"]}}]},
+    ],
+)
+def test_reject_malformed_nested_history_config(config):
+    """Reject malformed fields instead of silently losing governance roles."""
+    with pytest.raises(ValueError, match="Historical"):
+        governance._validate_history_config(config)
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        {"teams": [], "repositories": []},
+        {
+            "teams": [{"name": "domain"}],
+            "repositories": [{"name": "repo"}],
+        },
+        {
+            "teams": [{"name": "domain", "members": [], "maintainers": []}],
+            "repositories": [{"name": "repo", "teams": {}}],
+        },
+        {
+            "teams": [{"name": "domain", "members": ["alice"]}],
+            "repositories": [{"name": "repo", "teams": {"domain": "maintain"}}],
+        },
+    ],
+)
+def test_accept_valid_nested_history_config(config):
+    """Preserve support for optional and empty governance fields."""
+    governance._validate_history_config(config)
+
+
+@pytest.mark.parametrize("field", ["members", "maintainers"])
+def test_accept_null_historical_membership(field):
+    """Historical YAML null membership represents an empty membership list."""
+    config = {
+        "teams": [
+            {"name": "empty-team", field: None},
+            {"name": "domain", "members": ["alice"]},
+        ],
+        "repositories": [
+            {
+                "name": "repo",
+                "teams": {
+                    "empty-team": "maintain",
+                    "domain": "maintain",
+                },
+            },
+        ],
+    }
+
+    governance._validate_history_config(config)
+
+    roles = governance.build_repo_role_lookup(config, org="hiero-ledger")
+    assert roles == {"repo": {"alice": "maintainer"}}

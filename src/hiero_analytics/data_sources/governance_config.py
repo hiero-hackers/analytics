@@ -238,9 +238,32 @@ class GovernanceHistory:
 
 
 def _validate_history_config(config: Any) -> None:
+    """Validate the historical fields consumed by role attribution."""
     _validate_governance_config(config)
     if not all(isinstance(config.get(key), list) for key in ("teams", "repositories")):
         raise ValueError("Historical config requires teams and repositories lists")
+
+    for team in config["teams"]:
+        if not isinstance(team, dict) or not isinstance(team.get("name"), str):
+            raise ValueError("Historical team requires a string name")
+
+        for field in ("maintainers", "members"):
+            values = team.get(field, [])
+            # Historical configs may represent empty membership as YAML null.
+            if values is None:
+                continue
+            if not isinstance(values, list) or any(not isinstance(user, str) for user in values):
+                raise ValueError(f"Historical team {team['name']!r} requires a list of strings for {field}")
+
+    for repo in config["repositories"]:
+        if not isinstance(repo, dict) or not isinstance(repo.get("name"), str):
+            raise ValueError("Historical repository requires a string name")
+
+        assignments = repo.get("teams", {})
+        if not isinstance(assignments, dict) or any(
+            not isinstance(team, str) or not isinstance(permission, str) for team, permission in assignments.items()
+        ):
+            raise ValueError(f"Historical repository {repo['name']!r} requires string team permissions")
 
 
 def _git(directory: Path, *args: str) -> str:
