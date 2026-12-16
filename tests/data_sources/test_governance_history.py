@@ -216,3 +216,106 @@ def test_accept_null_historical_membership(field):
 
     roles = governance.build_repo_role_lookup(config, org="hiero-ledger")
     assert roles == {"repo": {"alice": "maintainer"}}
+
+
+def test_malformed_permission_preserves_daily_roles(tmp_path, monkeypatch, caplog):
+    """Retain the last valid role through a unrecognized permission revision."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = governance._git
+    git(repo, "init", "-b", "main")
+    git(repo, "config", "user.name", "Test")
+    git(repo, "config", "user.email", "test@example.test")
+
+    config = repo / "config.yaml"
+
+    for day, permission in [(1, "maintain"), (2, "maintian"), (3, "maintain")]:
+        date = f"2026-01-0{day}T12:00:00+00:00"
+        monkeypatch.setenv("GIT_AUTHOR_DATE", date)
+        monkeypatch.setenv("GIT_COMMITTER_DATE", date)
+
+        config.write_text(
+            json.dumps(
+                {
+                    "teams": [{"name": "domain", "members": ["alice"]}],
+                    "repositories": [{"name": "repo", "teams": {"domain": permission}}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        git(repo, "add", "-A")
+        git(repo, "commit", "-m", f"state {day}")
+
+    source = "test"
+    payload = governance._read_history(str(repo), "main", "config.yaml", source)
+    payload["history_schema"] = 2
+    payload["aliases"] = {"repo": "repo"}
+
+    history = governance.GovernanceHistory(payload, source, "hiero-ledger")
+
+    frame = pd.DataFrame(
+        {
+            "repo": ["repo"] * 3,
+            "actor": ["alice"] * 3,
+            "occurred_at": pd.to_datetime(["2026-01-01", "2026-01-02", "2026-01-03"], utc=True),
+            "year": [2026] * 3,
+            "stage": ["maintainer"] * 3,
+        }
+    )
+
+    result = build_maintainer_daily_pipeline(
+        frame,
+        role_lookup=history.lookup,
+        now=datetime(2026, 1, 4, tzinfo=UTC),
+    )
+
+    assert result["day"].tolist() == [
+        "2026-01-01",
+        "2026-01-02",
+        "2026-01-03",
+    ]
+    assert result["maintainer"].tolist() == [1, 1, 1]
+    assert result["general_user"].tolist() == [0, 0, 0]
+    assert len(history.states) == 1
+    assert len(history.configs) == 1
+    assert "Skipping invalid historical governance config" in caplog.text
+    assert "maintian" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("permission", "expected"),
+    [
+        ("read", None),
+        ("triage", "triage"),
+        ("write", "committer"),
+        ("maintain", "maintainer"),
+        ("admin", "maintainer"),
+        ("READ", None),
+        ("MAINTAIN", "maintainer"),
+    ],
+)
+def test_accept_recognized_historical_permissions(permission, expected):
+    """Accept recognized permissions, including read."""
+    config = {
+        "teams": [{"name": "domain", "members": ["alice"]}],
+        "repositories": [{"name": "repo", "teams": {"domain": permission}}],
+    }
+
+    governance._validate_history_config(config)
+    roles = governance.build_repo_role_lookup(config, org="hiero-ledger")
+    assert roles["repo"].get("alice") == expected
+
+
+@pytest.mark.parametrize(
+    "permission",
+    ["maintian", "unknown", "", "maintainer", "committer"],
+)
+def test_reject_unrecognized_historical_permissions(permission):
+    """Reject unrecognized permission strings."""
+    config = {
+        "teams": [{"name": "domain", "members": ["alice"]}],
+        "repositories": [{"name": "repo", "teams": {"domain": permission}}],
+    }
+
+    with pytest.raises(ValueError, match="unrecognized permission"):
+        governance._validate_history_config(config)

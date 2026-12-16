@@ -265,6 +265,13 @@ def _validate_history_config(config: Any) -> None:
         ):
             raise ValueError(f"Historical repository {repo['name']!r} requires string team permissions")
 
+        for team, permission in assignments.items():
+            if permission.lower() != "read" and permission_to_role(permission) is None:
+                raise ValueError(
+                    f"Historical repository {repo['name']!r} has unrecognized "
+                    f"permission {permission!r} for team {team!r}"
+                )
+
 
 def _git(directory: Path, *args: str) -> str:
     # Arguments are fixed Git operations and validated source components; no shell.
