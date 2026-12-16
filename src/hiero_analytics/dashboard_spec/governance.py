@@ -941,28 +941,32 @@ CHART_NOTES = {
 CHART_METHODOLOGY = {
     "maintainer_pipeline_yearly": [
         (
-            "Take every tracked activity event (PRs opened, reviews, merges, issues, labels) and attach "
-            "the governance role its actor held: maintainer, committer, triage, or general user."
+            "Take every tracked activity event (PRs opened, reviews, merges, and issues) "
+            "and bucket events by calendar period (year, month, ISO week, or day)."
         ),
         (
-            "Bucket events by period (year, month, or week — the variant tabs) and count *distinct* "
-            "people active in each role per bucket, so one very busy person does not inflate a tier."
+            "Resolve each active person's governance role in the repositories where they were "
+            "active using the historical governance configuration at period close, or at run "
+            "time for an open period."
         ),
         (
-            "Stack the tiers to show whether the bench below maintainers is developing; the by-repo "
-            "variant does the same across repositories instead of time."
+            "Count each distinct person once per bucket under their highest applicable role: "
+            "maintainer, committer, triage, or general user. Stack the tiers to show whether "
+            "the bench below maintainers is developing."
         ),
         (
-            "Membership in a bucket is whole-bucket: one tracked event anywhere in the year (or month, "
-            "or week) counts. No recency window is applied here — that is what separates this view "
-            "from the 'active at year end' variant, and from the per-repo activity tables, which use "
-            "their own recent-activity window."
+            "Membership in a bucket is whole-bucket: one tracked event anywhere in the period "
+            "counts. No trailing recency window is applied to the calendar buckets."
         ),
     ],
     "maintainer_pipeline_by_repo": [
         (
-            "Take the same role-attached activity events as the over-time card, filtered to the "
-            "selected span: everything, the last year, the last month, or the last week."
+            "Take the tracked activity events filtered to the selected span: everything, "
+            "the last year, the last month, or the last week."
+        ),
+        (
+            "Unlike the calendar views, classify contributors using their current governance "
+            "roles in each repository, regardless of when the activity occurred."
         ),
         (
             "Count distinct people per repository at the highest role they hold in that repo — a "
