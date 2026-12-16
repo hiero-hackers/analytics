@@ -40,6 +40,9 @@ CONTRIBUTOR_ACTIVITY_RESOURCE = OrgIncrementalResource(
     updated_at_of=lambda event: event.occurred_at,
     task_desc="contributor activity",
     refresh_phase=0.6,  # see ORG_INCREMENTAL_RESOURCES
+    # Version 1 omitted automated/unattributed merges and erased bot target
+    # authors. Missing historical evidence cannot be restored by a delta.
+    schema_version=2,
 )
 
 _CONTRIBUTOR_ACTIVITY_TYPES = [
@@ -219,6 +222,7 @@ def fetch_repo_contributor_activity_graphql(
         "repo": repo,
         "lookback_days": lookback_days,
         "activity_types": _CONTRIBUTOR_ACTIVITY_TYPES,
+        "schema_version": CONTRIBUTOR_ACTIVITY_RESOURCE.schema_version,
     }
     cached = load_records_cache(
         "repo_contributor_activity",

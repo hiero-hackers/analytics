@@ -164,6 +164,12 @@ and contributor profiles are scored from:
 |---|---|
 | `authored_issue`, `authored_pull_request`, `reviewed_pull_request`, `merged_pull_request` | GraphQL (`github_ingest.contributors`) |
 
+### PR responsiveness
+
+The `pr_responsiveness` pipeline derives elapsed first-review and merge waits from
+the same persisted activity dataset. See [PR responsiveness](pr-responsiveness.md)
+for the observation rules, period selection, output contract and limitations.
+
 ### Repository growth timeline
 
 An org-level signal using the `createdAt` timestamp that the repos GraphQL query

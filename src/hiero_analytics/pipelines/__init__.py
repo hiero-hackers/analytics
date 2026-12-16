@@ -37,6 +37,7 @@ PIPELINES: tuple[Pipeline, ...] = (
         "maintainer_pipeline", "Run maintainer analytics pipeline", args=("org",), offline=True, requires=_GOVERNANCE
     ),
     Pipeline("contributor_activity", "Run contributor activity analysis", args=("org",), offline=True),
+    Pipeline("pr_responsiveness", "Analyze elapsed PR review and merge times", args=("org",), offline=True),
     Pipeline(
         "entity_activity",
         "Build per-repository and per-contributor activity for the detail views",
