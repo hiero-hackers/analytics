@@ -43,8 +43,9 @@ ROLE_ACTIVITY = {
     "metric": "active_contributors_by_role",
     "unit": "Unique active contributors",
     "population": (
-        "Each person is counted once per bucket under the highest governance role they hold in any "
-        "repository. Bots are excluded. Counts across periods must not be added to obtain unique people."
+        "Each person is counted once per bucket under the highest governance role they hold, per the "
+        "current governance config, in the repositories they were active in during that period. Bots are excluded. "
+        "Counts across periods must not be added to obtain unique people."
     ),
 }
 

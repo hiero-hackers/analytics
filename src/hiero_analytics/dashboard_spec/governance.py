@@ -862,19 +862,20 @@ FULL_ROW_CHARTS = {
 CHART_NOTES = {
     "maintainer_pipeline_yearly": "The widest view: one bar per calendar year, all the way back, counting everyone active at "
     "any point in that year. Each person is counted once, under the highest governance role they hold "
-    "in any repo (general → triage → committer → maintainer), so a bar's total is the distinct people "
+    "in the repos they were active in that year (general → triage → committer → maintainer), so a bar's total is the distinct people "
     "active. The narrower tabs beside it apply the same rule to shorter spans — this one is the whole "
-    "history. Past bars never move; the current year is partial by definition.",
+    "history. Roles come from the current governance config, so a past bar's total doesn't change with the "
+    "config but its split across roles can; the current year is partial by definition.",
     "maintainer_pipeline_daily": "The narrowest view: the last seven days, one bar per day, same counting rule as the wider "
     "tabs. Useful for spotting whether a quiet week is quiet everywhere or just in one role; too "
     "short to read a trend from, which is what the 1 month and 1 year views are for. Today's bar "
     "covers activity so far today.",
     "maintainer_pipeline_monthly": "Each bar is a calendar month, counting the distinct people active that month — once each, under "
-    "the highest governance role they hold in any repo (general → triage → committer → maintainer). "
+    "the highest governance role they hold in the repos they were active in (general → triage → committer → maintainer). "
     "Counts are strictly per-month (not a trailing window), so the current month is month-to-date. "
     "Only the most recent 12 months are charted — the '1 year' span; full history stays in the CSV.",
     "maintainer_pipeline_weekly": "Each bar is an ISO week (Mon–Sun), counting the distinct people active that week — once each, "
-    "under the highest governance role they hold in any repo (general → triage → committer → "
+    "under the highest governance role they hold in the repos they were active in (general → triage → committer → "
     "maintainer). Counts are strictly per-week (not a trailing window), so the current week is "
     "week-to-date. Only the most recent 5 weeks are charted — the '1 month' span; full history stays in the CSV.",
     "maintainer_pipeline_by_repo": "Each bar is a repository, counting people active there over the selected span (the tabs match "
@@ -941,8 +942,9 @@ CHART_NOTES = {
 CHART_METHODOLOGY = {
     "maintainer_pipeline_yearly": [
         (
-            "Take every tracked activity event (PRs opened, reviews, merges, issues, labels) and attach "
-            "the governance role its actor held: maintainer, committer, triage, or general user."
+            "Take every tracked activity event (issues and PRs opened, PRs reviewed, PRs merged) and attach "
+            "the governance role its actor holds in the current governance config: maintainer, committer, "
+            "triage, or general user. Roles are not looked up as of the event date."
         ),
         (
             "Bucket events by period (year, month, or week — the variant tabs) and count *distinct* "
