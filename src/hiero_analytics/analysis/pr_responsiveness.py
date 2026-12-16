@@ -1,8 +1,9 @@
 """Measure elapsed review and merge waits for observed merged pull requests.
 
-Use the persisted contributor activity events directly: a bot may merge a
-human-authored PR, so dropping all events with a bot actor would lose valid
-merge timestamps. No network, I/O, or clock reads belong in this transform.
+Use the persisted contributor activity events directly: merge events retain
+their timestamp and target author even when the merger is a bot or unavailable.
+People-activity projections drop such actors and therefore cannot supply
+complete merge evidence. No network, I/O, or clock reads belong in this transform.
 
 Creation, review, and merge events are joined by (repository, PR number).
 Only human-authored PRs with unambiguous creation and merge evidence are

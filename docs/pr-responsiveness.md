@@ -28,7 +28,9 @@ these measurements can therefore understate delays across all PRs.
 - **Bots:** exclude known bot-authored PRs using `domain.bots.is_bot_login`.
   If creation evidence is missing, a unique merge event's target author can
   identify a known bot author, but cannot establish eligibility. A human PR
-  merged by a bot still counts.
+  merged by a bot or with an unavailable merge actor still counts when the
+  creation and merge evidence is valid. Truly unknown authors remain incomplete;
+  bot identity is retained on merge events only, not on human activity events.
 - **First review:** the earliest recorded submitted, non-pending GitHub
   pull-request review by someone other than the creation actor, excluding
   known bots. GitHub logins are matched case-insensitively. Submitted review
@@ -47,6 +49,30 @@ all-history activity dataset does not prove an author's first-ever contribution
 data). This follows the earlier review of #549: avoid an unsupported newcomer
 label or a misleading all/unknown cohort split. The classification can be
 revisited if reliable historical scope is established.
+
+## Dataset compatibility
+
+Contributor activity schema version 2 retains merge timestamps even when
+the actor is a bot or unavailable, and retains the unfiltered target author
+on merge events. Other activity events still use the existing bot filter;
+human-activity views exclude bot/unattributed actors and hide bot target
+authors. The per-repository TTL cache key also includes the schema version.
+
+Version 1 snapshots cannot distinguish filtered bot authors from genuinely
+unknown authors and lack automation merge events entirely. They are rejected
+by the existing schema check: the next online run performs a full refresh of
+the contributor-activity resource, not of unrelated datasets. Offline mode
+requires a version 2 snapshot; seeding an old version 1 snapshot does not
+recover the missing evidence.
+
+To regenerate the contributor-activity dataset, run with a configured
+GitHub token and offline mode disabled:
+
+```sh
+HIERO_ANALYTICS_OFFLINE=0 uv run hiero-analytics pr_responsiveness
+```
+
+Once the refresh succeeds, the same pipeline can run offline.
 
 ## Aggregation and outputs
 
@@ -85,7 +111,8 @@ percentage column. No PR-level author or reviewer ranking is published.
 ## Verify with a real snapshot
 
 Use a configured local `GITHUB_TOKEN` for the authenticated dataset seed (see
-[contributing](../CONTRIBUTING.md)). In a checkout with no existing datasets:
+[contributing](../CONTRIBUTING.md)). In a checkout with no existing datasets, seed a version 2 snapshot (or run
+the online command above if the available snapshot is still version 1):
 
 ```sh
 uv run hiero-analytics seed-datasets

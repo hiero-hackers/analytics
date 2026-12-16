@@ -5,10 +5,21 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pandas as pd
+import pytest
 
 import hiero_analytics.pipelines.pr_responsiveness as runner
+from hiero_analytics.analysis.contributor_activity_profile import (
+    contributor_activity_to_dataframe,
+    latest_activity_by_account,
+    latest_activity_by_repo_account,
+)
+from hiero_analytics.config.paths import dataset_path
+from hiero_analytics.data_sources import dataset_store
+from hiero_analytics.data_sources.github_ingest import _common
 from hiero_analytics.data_sources.models import ContributorActivityRecord
 from hiero_analytics.domain.periods import ACTIVITY_PERIODS
 from hiero_analytics.pipelines import PIPELINES_BY_NAME
@@ -97,3 +108,102 @@ def test_pipeline_empty_snapshot_writes_all_files(monkeypatch, stub_pipeline_con
             assert pd.isna(rows.iloc[0]["reviewed_share"])
         meta = json.loads((directory / f"{name}.meta.json").read_text())
         assert meta["record_count"] == len(rows)
+
+
+def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monkeypatch, stub_pipeline_context):
+    """Exercise GraphQL normalization, schema migration, persistence and the actual CSV pipeline."""
+    client, directory = stub_pipeline_context(runner)
+    org = "test-org"
+    path = dataset_path("contributor_activity", org)
+    legacy = [
+        _record("authored_pull_request", 5, "alice"),
+        _record("merged_pull_request", 3, "carol", number=2),
+    ]
+    dataset_store.save_dataset(path, legacy, NOW, schema_version=1)
+
+    # A recent legacy snapshot must not be silently reused, even offline.
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    with pytest.raises(dataset_store.OfflineDatasetMissingError):
+        runner.main(org, now=NOW)
+    client.graphql.assert_not_called()
+
+    def node(number, author, merger):
+        return {
+            "number": number,
+            "createdAt": (NOW - timedelta(days=5)).isoformat(),
+            "updatedAt": (NOW - timedelta(days=3)).isoformat(),
+            "mergedAt": (NOW - timedelta(days=3)).isoformat(),
+            "author": {"login": author} if author else None,
+            "mergedBy": {"login": merger} if merger else None,
+            "reviews": {
+                "nodes": [
+                    {
+                        "author": {"login": login},
+                        "state": "APPROVED",
+                        "submittedAt": (NOW - timedelta(days=days)).isoformat(),
+                    }
+                    for login, days in [("coderabbitai", 4.5), ("bob", 4)]
+                ],
+            },
+        }
+
+    nodes = [
+        node(1, "alice", "github-actions"),
+        node(2, "dependabot[bot]", "carol"),
+        node(3, None, "carol"),
+        node(4, "alice", None),
+        node(5, "renovate", "github-actions"),
+        node(6, "alice", "carol"),
+    ]
+    page_info = {"hasNextPage": False, "endCursor": None}
+    client.graphql.side_effect = [
+        {"data": {"repository": {"pullRequests": {"nodes": nodes, "pageInfo": page_info}}}},
+        {"data": {"repository": {"issues": {"nodes": [], "pageInfo": page_info}}}},
+    ]
+    monkeypatch.setattr(
+        _common,
+        "fetch_org_repos_graphql",
+        Mock(return_value=[SimpleNamespace(owner=org, name="sdk", full_name=f"{org}/sdk")]),
+    )
+
+    # Go through the shared live loader, not a stubbed list of activity records.
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "0")
+    runner.main(org, now=NOW)
+    assert client.graphql.call_count == 2
+    payload = json.loads(path.read_text())
+    assert payload["schema"] == 2
+    records, _ = dataset_store.load_dataset(path, ContributorActivityRecord, schema_version=2)
+    merges = {r.target_number: r for r in records if r.activity_type == "merged_pull_request"}
+    assert len(merges) == 6
+    assert merges[1].actor == "github-actions"
+    assert merges[2].target_author == "dependabot[bot]"
+    assert merges[3].target_author is None
+    assert merges[4].actor is None
+    assert {r.target_number for r in records if r.activity_type == "authored_pull_request"} == {1, 4, 6}
+    reviews = [r for r in records if r.activity_type == "reviewed_pull_request"]
+    assert {r.actor for r in reviews} == {"bob"}
+    assert all(r.target_author is None for r in reviews if r.target_number in {2, 3, 5})
+
+    # Existing people metrics must retain exactly their human-activity policy.
+    frame = contributor_activity_to_dataframe(records)
+    assert set(frame["contributor"]) == {"alice", "bob", "carol"}
+    human_merges = frame.loc[frame["activity_type"] == "merged_pull_request"]
+    assert set(human_merges["target_number"]) == {2, 3, 6}
+    assert pd.isna(human_merges.loc[human_merges["target_number"] == 2, "target_author"].iloc[0])
+    assert set(latest_activity_by_account(records)) == {"alice", "bob", "carol"}
+    assert set(latest_activity_by_repo_account(records)) == {(f"{org}/sdk", name) for name in ("alice", "bob", "carol")}
+
+    summary = pd.read_csv(directory / runner.PR_RESPONSIVENESS_FILE).iloc[0]
+    assert summary["merged_prs"] == 4
+    assert summary["eligible_prs"] == summary["reviewed_prs"] == 3
+    assert summary["incomplete_prs"] == 1
+    assert summary["median_hours_to_first_review"] == 24
+    assert summary["median_hours_to_merge"] == 48
+
+    # A regenerated snapshot must support the identical analysis offline.
+    expected = (directory / runner.PR_RESPONSIVENESS_FILE).read_bytes()
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    client.graphql.reset_mock()
+    runner.main(org, now=NOW)
+    client.graphql.assert_not_called()
+    assert (directory / runner.PR_RESPONSIVENESS_FILE).read_bytes() == expected
