@@ -15,6 +15,7 @@ from hiero_analytics.dashboard_spec import (
     community,
     constants,
     contributors,
+    dependencies,
     governance,
     hips,
     onboarding,
@@ -30,7 +31,7 @@ from hiero_analytics.dashboard_spec._assembly import (
 from hiero_analytics.dashboard_spec.metrics import METRIC_ANNOTATIONS
 
 # Macro (family) display order — the tab order the dashboard shows.
-_FAMILIES = (contributors, governance, hips, security, onboarding, community, releases)
+_FAMILIES = (contributors, governance, hips, security, dependencies, onboarding, community, releases)
 
 # The assembled spec surface — everything a consumer (the data API emitter,
 # the contract tests) reads off this package.
