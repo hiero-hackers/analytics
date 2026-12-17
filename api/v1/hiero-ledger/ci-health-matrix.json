@@ -771,7 +771,7 @@
      "label": "Actions SHA Pinned",
      "status": "fail",
      "evidence": "Found 19 GitHub Actions reference(s) that are not pinned to a full commit SHA: ./.github/workflows/js_compatibility.yml, ./.github/workflows/go_compatibility.yml, ./.github/workflows/cpp_compatibility.yml, ./.github/workflows/java_compatibility.yml, ./.github/workflows/swift_compatibility.yml, ./tck, ./.github/workflows/js_compatibility.yml, ./.github/workflows/js_compatibility.yml, ./.github/workflows/js_compatibility.yml, ./.github/workflows/go_compatibility.yml, ./.github/workflows/go_compatibility.yml, ./.github/workflows/go_compatibility.yml, ./.github/workflows/java_compatibility.yml, ./.github/workflows/java_compatibility.yml, ./.github/workflows/java_compatibility.yml, ./tck, ./tck, ./tck, ./tck",
-     "location": ".github/workflows/compatibility.yml:65; .github/workflows/compatibility.yml:76; .github/workflows/compatibility.yml:87; .github/workflows/compatibility.yml:98; .github/workflows/compatibility.yml:114; .github/workflows/cpp_compatibility.yml:195; .github/workflows/daily_compatibility.yml:57; .github/workflows/daily_compatibility.yml:67; .github/workflows/daily_compatibility.yml:77; .github/workflows/daily_compatibility.yml:87; .github/workflows/daily_compatibility.yml:97; .github/workflows/daily_compatibility.yml:107; .github/workflows/daily_compatibility.yml:117; .github/workflows/daily_compatibility.yml:127; .github/workflows/daily_compatibility.yml:137; .github/workflows/go_compatibility.yml:192; .github/workflows/java_compatibility.yml:184; .github/workflows/js_compatibility.yml:147; .github/workflows/swift_compatibility.yml:196"
+     "location": ".github/workflows/compatibility.yml:65; .github/workflows/compatibility.yml:76; .github/workflows/compatibility.yml:87; .github/workflows/compatibility.yml:98; .github/workflows/compatibility.yml:114; .github/workflows/cpp_compatibility.yml:195; .github/workflows/daily_compatibility.yml:57; .github/workflows/daily_compatibility.yml:67; .github/workflows/daily_compatibility.yml:77; .github/workflows/daily_compatibility.yml:87; .github/workflows/daily_compatibility.yml:97; .github/workflows/daily_compatibility.yml:107; .github/workflows/daily_compatibility.yml:117; .github/workflows/daily_compatibility.yml:127; .github/workflows/daily_compatibility.yml:137; .github/workflows/go_compatibility.yml:192; .github/workflows/java_compatibility.yml:184; .github/workflows/js_compatibility.yml:149; .github/workflows/swift_compatibility.yml:196"
     },
     {
      "key": "explicit_permissions",
@@ -1586,6 +1586,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-12-16T01:11:47.270245+00:00",
+ "generated_at": "2026-12-17T01:24:00.032035+00:00",
  "stale": false
 }

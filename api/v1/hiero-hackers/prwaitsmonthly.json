@@ -1,0 +1,205 @@
+{
+ "id": "prwaitsmonthly",
+ "title": "Monthly PR responsiveness",
+ "description": "By UTC merge month; the current month may be partial. Merged PRs only, grouped by merge date (UTC). Waits use elapsed hours, including weekends. Known bot authors, bot reviewers and self-reviews are excluded; automated merges of human-authored PRs count. PRs with incomplete lifecycle evidence do not contribute to waits. The first-review statistics use only PRs with a qualifying submitted review; a blank is not a zero wait. The 90th percentile requires 10 observations for its own metric. Open and abandoned PRs are excluded, so these results may understate contributor wait times.",
+ "source": "pr_responsiveness_monthly.csv",
+ "columns": [
+  {
+   "key": "month",
+   "label": "Month"
+  },
+  {
+   "key": "merged_prs",
+   "label": "Observed merged PRs",
+   "format": "number",
+   "description": "Distinct PRs with recorded merge evidence; known bot authors are excluded."
+  },
+  {
+   "key": "eligible_prs",
+   "label": "Eligible PRs",
+   "format": "number",
+   "description": "Merged PRs with a human author and reliable creation and merge timestamps."
+  },
+  {
+   "key": "incomplete_prs",
+   "label": "Incomplete PRs",
+   "format": "number",
+   "description": "Observed merged PRs excluded from timing because lifecycle evidence is missing or conflicting."
+  },
+  {
+   "key": "reviewed_prs",
+   "label": "Reviewed PRs",
+   "format": "number",
+   "description": "Eligible PRs with a submitted non-author, non-bot review observed before or at merge."
+  },
+  {
+   "key": "reviewed_share",
+   "label": "Reviewed share",
+   "format": "percent",
+   "description": "Reviewed PRs divided by eligible PRs; blank if none are eligible."
+  },
+  {
+   "key": "median_hours_to_first_review",
+   "label": "Median time to first review (hours)",
+   "format": "number",
+   "description": "Median elapsed hours from creation to first qualifying review, among reviewed PRs."
+  },
+  {
+   "key": "p90_hours_to_first_review",
+   "label": "90th percentile time to first review (hours)",
+   "format": "number",
+   "description": "90th percentile elapsed hours to first qualifying review; blank with fewer than 10 reviewed PRs."
+  },
+  {
+   "key": "median_hours_to_merge",
+   "label": "Median time to merge (hours)",
+   "format": "number",
+   "description": "Median elapsed hours between creation and merge, among eligible PRs."
+  },
+  {
+   "key": "p90_hours_to_merge",
+   "label": "90th percentile time to merge (hours)",
+   "format": "number",
+   "description": "90th percentile elapsed hours to merge; blank with fewer than 10 eligible PRs."
+  }
+ ],
+ "rows": [
+  {
+   "month": "2026-02",
+   "merged_prs": 1,
+   "eligible_prs": 1,
+   "incomplete_prs": 0,
+   "reviewed_prs": 0,
+   "reviewed_share": 0.0,
+   "median_hours_to_first_review": null,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.0,
+   "p90_hours_to_merge": null
+  },
+  {
+   "month": "2026-03",
+   "merged_prs": 27,
+   "eligible_prs": 27,
+   "incomplete_prs": 0,
+   "reviewed_prs": 27,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 6.1,
+   "p90_hours_to_first_review": 48.8,
+   "median_hours_to_merge": 10.0,
+   "p90_hours_to_merge": 62.6
+  },
+  {
+   "month": "2026-04",
+   "merged_prs": 13,
+   "eligible_prs": 13,
+   "incomplete_prs": 0,
+   "reviewed_prs": 12,
+   "reviewed_share": 92.3,
+   "median_hours_to_first_review": 5.7,
+   "p90_hours_to_first_review": 28.2,
+   "median_hours_to_merge": 13.8,
+   "p90_hours_to_merge": 161.0
+  },
+  {
+   "month": "2026-05",
+   "merged_prs": 5,
+   "eligible_prs": 5,
+   "incomplete_prs": 0,
+   "reviewed_prs": 5,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 48.1,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 48.2,
+   "p90_hours_to_merge": null
+  },
+  {
+   "month": "2026-06",
+   "merged_prs": 63,
+   "eligible_prs": 63,
+   "incomplete_prs": 0,
+   "reviewed_prs": 17,
+   "reviewed_share": 27.0,
+   "median_hours_to_first_review": 5.9,
+   "p90_hours_to_first_review": 80.6,
+   "median_hours_to_merge": 0.8,
+   "p90_hours_to_merge": 66.5
+  },
+  {
+   "month": "2026-07",
+   "merged_prs": 94,
+   "eligible_prs": 94,
+   "incomplete_prs": 0,
+   "reviewed_prs": 57,
+   "reviewed_share": 60.6,
+   "median_hours_to_first_review": 2.7,
+   "p90_hours_to_first_review": 33.1,
+   "median_hours_to_merge": 1.9,
+   "p90_hours_to_merge": 97.2
+  },
+  {
+   "month": "2026-08",
+   "merged_prs": 117,
+   "eligible_prs": 117,
+   "incomplete_prs": 0,
+   "reviewed_prs": 86,
+   "reviewed_share": 73.5,
+   "median_hours_to_first_review": 1.6,
+   "p90_hours_to_first_review": 37.2,
+   "median_hours_to_merge": 1.7,
+   "p90_hours_to_merge": 71.2
+  },
+  {
+   "month": "2026-09",
+   "merged_prs": 39,
+   "eligible_prs": 39,
+   "incomplete_prs": 0,
+   "reviewed_prs": 37,
+   "reviewed_share": 94.9,
+   "median_hours_to_first_review": 12.7,
+   "p90_hours_to_first_review": 94.0,
+   "median_hours_to_merge": 18.6,
+   "p90_hours_to_merge": 353.4
+  },
+  {
+   "month": "2026-10",
+   "merged_prs": 140,
+   "eligible_prs": 140,
+   "incomplete_prs": 0,
+   "reviewed_prs": 78,
+   "reviewed_share": 55.7,
+   "median_hours_to_first_review": 9.7,
+   "p90_hours_to_first_review": 141.3,
+   "median_hours_to_merge": 14.9,
+   "p90_hours_to_merge": 141.5
+  },
+  {
+   "month": "2026-11",
+   "merged_prs": 52,
+   "eligible_prs": 52,
+   "incomplete_prs": 0,
+   "reviewed_prs": 30,
+   "reviewed_share": 57.7,
+   "median_hours_to_first_review": 7.5,
+   "p90_hours_to_first_review": 98.7,
+   "median_hours_to_merge": 12.0,
+   "p90_hours_to_merge": 564.1
+  },
+  {
+   "month": "2026-12",
+   "merged_prs": 13,
+   "eligible_prs": 13,
+   "incomplete_prs": 0,
+   "reviewed_prs": 5,
+   "reviewed_share": 38.5,
+   "median_hours_to_first_review": 25.7,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 4.3,
+   "p90_hours_to_merge": 450.1
+  }
+ ],
+ "row_count": 11,
+ "generated_at": "2026-12-17T01:24:52.254944+00:00",
+ "stale": false,
+ "group": "PR review responsiveness",
+ "macro": "Contributors"
+}

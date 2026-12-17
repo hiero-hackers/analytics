@@ -1,0 +1,513 @@
+{
+ "id": "prwaitsrepo",
+ "title": "PR responsiveness by repository",
+ "description": "Compare repositories using the sample counts alongside the timing estimates. Merged PRs only, grouped by merge date (UTC). Waits use elapsed hours, including weekends. Known bot authors, bot reviewers and self-reviews are excluded; automated merges of human-authored PRs count. PRs with incomplete lifecycle evidence do not contribute to waits. The first-review statistics use only PRs with a qualifying submitted review; a blank is not a zero wait. The 90th percentile requires 10 observations for its own metric. Open and abandoned PRs are excluded, so these results may understate contributor wait times.",
+ "source": "pr_responsiveness_by_repo.csv",
+ "columns": [
+  {
+   "key": "repo",
+   "label": "Repo"
+  },
+  {
+   "key": "merged_prs",
+   "label": "Observed merged PRs",
+   "format": "number",
+   "description": "Distinct PRs with recorded merge evidence; known bot authors are excluded."
+  },
+  {
+   "key": "eligible_prs",
+   "label": "Eligible PRs",
+   "format": "number",
+   "description": "Merged PRs with a human author and reliable creation and merge timestamps."
+  },
+  {
+   "key": "incomplete_prs",
+   "label": "Incomplete PRs",
+   "format": "number",
+   "description": "Observed merged PRs excluded from timing because lifecycle evidence is missing or conflicting."
+  },
+  {
+   "key": "reviewed_prs",
+   "label": "Reviewed PRs",
+   "format": "number",
+   "description": "Eligible PRs with a submitted non-author, non-bot review observed before or at merge."
+  },
+  {
+   "key": "reviewed_share",
+   "label": "Reviewed share",
+   "format": "percent",
+   "description": "Reviewed PRs divided by eligible PRs; blank if none are eligible."
+  },
+  {
+   "key": "median_hours_to_first_review",
+   "label": "Median time to first review (hours)",
+   "format": "number",
+   "description": "Median elapsed hours from creation to first qualifying review, among reviewed PRs."
+  },
+  {
+   "key": "p90_hours_to_first_review",
+   "label": "90th percentile time to first review (hours)",
+   "format": "number",
+   "description": "90th percentile elapsed hours to first qualifying review; blank with fewer than 10 reviewed PRs."
+  },
+  {
+   "key": "median_hours_to_merge",
+   "label": "Median time to merge (hours)",
+   "format": "number",
+   "description": "Median elapsed hours between creation and merge, among eligible PRs."
+  },
+  {
+   "key": "p90_hours_to_merge",
+   "label": "90th percentile time to merge (hours)",
+   "format": "number",
+   "description": "90th percentile elapsed hours to merge; blank with fewer than 10 eligible PRs."
+  }
+ ],
+ "rows": [
+  {
+   "repo": "hiero-hackers/analytics",
+   "merged_prs": 145,
+   "eligible_prs": 145,
+   "incomplete_prs": 0,
+   "reviewed_prs": 144,
+   "reviewed_share": 99.3,
+   "median_hours_to_first_review": 5.3,
+   "p90_hours_to_first_review": 90.0,
+   "median_hours_to_merge": 16.3,
+   "p90_hours_to_merge": 324.0
+  },
+  {
+   "repo": "hiero-hackers/governance",
+   "merged_prs": 3,
+   "eligible_prs": 3,
+   "incomplete_prs": 0,
+   "reviewed_prs": 3,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 70.7,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 70.7,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/hiero-block-verifier-js",
+   "merged_prs": 4,
+   "eligible_prs": 4,
+   "incomplete_prs": 0,
+   "reviewed_prs": 1,
+   "reviewed_share": 25.0,
+   "median_hours_to_first_review": 180.3,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.3,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/hiero-checkout",
+   "merged_prs": 1,
+   "eligible_prs": 1,
+   "incomplete_prs": 0,
+   "reviewed_prs": 1,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 1.0,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 1.0,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/hiero-enterprise-js",
+   "merged_prs": 181,
+   "eligible_prs": 181,
+   "incomplete_prs": 0,
+   "reviewed_prs": 53,
+   "reviewed_share": 29.3,
+   "median_hours_to_first_review": 10.5,
+   "p90_hours_to_first_review": 47.6,
+   "median_hours_to_merge": 3.1,
+   "p90_hours_to_merge": 79.5
+  },
+  {
+   "repo": "hiero-hackers/hiero-enterprise-proxy",
+   "merged_prs": 23,
+   "eligible_prs": 23,
+   "incomplete_prs": 0,
+   "reviewed_prs": 0,
+   "reviewed_share": 0.0,
+   "median_hours_to_first_review": null,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.1,
+   "p90_hours_to_merge": 35.5
+  },
+  {
+   "repo": "hiero-hackers/hiero-journal-rs",
+   "merged_prs": 1,
+   "eligible_prs": 1,
+   "incomplete_prs": 0,
+   "reviewed_prs": 0,
+   "reviewed_share": 0.0,
+   "median_hours_to_first_review": null,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 167.1,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/hiero-payment-requests",
+   "merged_prs": 2,
+   "eligible_prs": 2,
+   "incomplete_prs": 0,
+   "reviewed_prs": 2,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 0.0,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.0,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/hiero-receipts",
+   "merged_prs": 1,
+   "eligible_prs": 1,
+   "incomplete_prs": 0,
+   "reviewed_prs": 0,
+   "reviewed_share": 0.0,
+   "median_hours_to_first_review": null,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.0,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/hiero-sdk-v3-prototyping",
+   "merged_prs": 20,
+   "eligible_prs": 20,
+   "incomplete_prs": 0,
+   "reviewed_prs": 11,
+   "reviewed_share": 55.0,
+   "median_hours_to_first_review": 77.9,
+   "p90_hours_to_first_review": 302.1,
+   "median_hours_to_merge": 153.7,
+   "p90_hours_to_merge": 501.1
+  },
+  {
+   "repo": "hiero-hackers/hiero-streams-rs",
+   "merged_prs": 15,
+   "eligible_prs": 15,
+   "incomplete_prs": 0,
+   "reviewed_prs": 11,
+   "reviewed_share": 73.3,
+   "median_hours_to_first_review": 4.1,
+   "p90_hours_to_first_review": 33.8,
+   "median_hours_to_merge": 3.0,
+   "p90_hours_to_merge": 33.3
+  },
+  {
+   "repo": "hiero-hackers/hiero-tck-action",
+   "merged_prs": 11,
+   "eligible_prs": 11,
+   "incomplete_prs": 0,
+   "reviewed_prs": 9,
+   "reviewed_share": 81.8,
+   "median_hours_to_first_review": 0.7,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.3,
+   "p90_hours_to_merge": 18.9
+  },
+  {
+   "repo": "hiero-hackers/hiero-verify-fn",
+   "merged_prs": 1,
+   "eligible_prs": 1,
+   "incomplete_prs": 0,
+   "reviewed_prs": 0,
+   "reviewed_share": 0.0,
+   "median_hours_to_first_review": null,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.0,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/hiero-x402",
+   "merged_prs": 6,
+   "eligible_prs": 6,
+   "incomplete_prs": 0,
+   "reviewed_prs": 3,
+   "reviewed_share": 50.0,
+   "median_hours_to_first_review": 0.1,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.1,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "hiero-hackers/sdk-automations",
+   "merged_prs": 150,
+   "eligible_prs": 150,
+   "incomplete_prs": 0,
+   "reviewed_prs": 116,
+   "reviewed_share": 77.3,
+   "median_hours_to_first_review": 3.4,
+   "p90_hours_to_first_review": 34.8,
+   "median_hours_to_merge": 3.4,
+   "p90_hours_to_merge": 79.5
+  }
+ ],
+ "row_count": 15,
+ "generated_at": "2026-12-17T01:24:52.219365+00:00",
+ "stale": false,
+ "periods": {
+  "7d": [
+   {
+    "repo": "hiero-hackers/analytics",
+    "merged_prs": 3,
+    "eligible_prs": 3,
+    "incomplete_prs": 0,
+    "reviewed_prs": 3,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 10.6,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 48.5,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-enterprise-js",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 0,
+    "reviewed_share": 0.0,
+    "median_hours_to_first_review": null,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 11.7,
+    "p90_hours_to_merge": null
+   }
+  ],
+  "30d": [
+   {
+    "repo": "hiero-hackers/analytics",
+    "merged_prs": 7,
+    "eligible_prs": 7,
+    "incomplete_prs": 0,
+    "reviewed_prs": 7,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 23.1,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 48.5,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-enterprise-js",
+    "merged_prs": 31,
+    "eligible_prs": 31,
+    "incomplete_prs": 0,
+    "reviewed_prs": 2,
+    "reviewed_share": 6.5,
+    "median_hours_to_first_review": 25.0,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 1.8,
+    "p90_hours_to_merge": 564.3
+   },
+   {
+    "repo": "hiero-hackers/hiero-sdk-v3-prototyping",
+    "merged_prs": 2,
+    "eligible_prs": 2,
+    "incomplete_prs": 0,
+    "reviewed_prs": 1,
+    "reviewed_share": 50.0,
+    "median_hours_to_first_review": 1.0,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 2.0,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/sdk-automations",
+    "merged_prs": 4,
+    "eligible_prs": 4,
+    "incomplete_prs": 0,
+    "reviewed_prs": 4,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 32.9,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 428.4,
+    "p90_hours_to_merge": null
+   }
+  ],
+  "365d": [
+   {
+    "repo": "hiero-hackers/analytics",
+    "merged_prs": 145,
+    "eligible_prs": 145,
+    "incomplete_prs": 0,
+    "reviewed_prs": 144,
+    "reviewed_share": 99.3,
+    "median_hours_to_first_review": 5.3,
+    "p90_hours_to_first_review": 90.0,
+    "median_hours_to_merge": 16.3,
+    "p90_hours_to_merge": 324.0
+   },
+   {
+    "repo": "hiero-hackers/governance",
+    "merged_prs": 3,
+    "eligible_prs": 3,
+    "incomplete_prs": 0,
+    "reviewed_prs": 3,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 70.7,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 70.7,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-block-verifier-js",
+    "merged_prs": 4,
+    "eligible_prs": 4,
+    "incomplete_prs": 0,
+    "reviewed_prs": 1,
+    "reviewed_share": 25.0,
+    "median_hours_to_first_review": 180.3,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.3,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-checkout",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 1,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 1.0,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 1.0,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-enterprise-js",
+    "merged_prs": 181,
+    "eligible_prs": 181,
+    "incomplete_prs": 0,
+    "reviewed_prs": 53,
+    "reviewed_share": 29.3,
+    "median_hours_to_first_review": 10.5,
+    "p90_hours_to_first_review": 47.6,
+    "median_hours_to_merge": 3.1,
+    "p90_hours_to_merge": 79.5
+   },
+   {
+    "repo": "hiero-hackers/hiero-enterprise-proxy",
+    "merged_prs": 23,
+    "eligible_prs": 23,
+    "incomplete_prs": 0,
+    "reviewed_prs": 0,
+    "reviewed_share": 0.0,
+    "median_hours_to_first_review": null,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.1,
+    "p90_hours_to_merge": 35.5
+   },
+   {
+    "repo": "hiero-hackers/hiero-journal-rs",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 0,
+    "reviewed_share": 0.0,
+    "median_hours_to_first_review": null,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 167.1,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-payment-requests",
+    "merged_prs": 2,
+    "eligible_prs": 2,
+    "incomplete_prs": 0,
+    "reviewed_prs": 2,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 0.0,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.0,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-receipts",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 0,
+    "reviewed_share": 0.0,
+    "median_hours_to_first_review": null,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.0,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-sdk-v3-prototyping",
+    "merged_prs": 20,
+    "eligible_prs": 20,
+    "incomplete_prs": 0,
+    "reviewed_prs": 11,
+    "reviewed_share": 55.0,
+    "median_hours_to_first_review": 77.9,
+    "p90_hours_to_first_review": 302.1,
+    "median_hours_to_merge": 153.7,
+    "p90_hours_to_merge": 501.1
+   },
+   {
+    "repo": "hiero-hackers/hiero-streams-rs",
+    "merged_prs": 15,
+    "eligible_prs": 15,
+    "incomplete_prs": 0,
+    "reviewed_prs": 11,
+    "reviewed_share": 73.3,
+    "median_hours_to_first_review": 4.1,
+    "p90_hours_to_first_review": 33.8,
+    "median_hours_to_merge": 3.0,
+    "p90_hours_to_merge": 33.3
+   },
+   {
+    "repo": "hiero-hackers/hiero-tck-action",
+    "merged_prs": 11,
+    "eligible_prs": 11,
+    "incomplete_prs": 0,
+    "reviewed_prs": 9,
+    "reviewed_share": 81.8,
+    "median_hours_to_first_review": 0.7,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.3,
+    "p90_hours_to_merge": 18.9
+   },
+   {
+    "repo": "hiero-hackers/hiero-verify-fn",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 0,
+    "reviewed_share": 0.0,
+    "median_hours_to_first_review": null,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.0,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/hiero-x402",
+    "merged_prs": 6,
+    "eligible_prs": 6,
+    "incomplete_prs": 0,
+    "reviewed_prs": 3,
+    "reviewed_share": 50.0,
+    "median_hours_to_first_review": 0.1,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.1,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "hiero-hackers/sdk-automations",
+    "merged_prs": 150,
+    "eligible_prs": 150,
+    "incomplete_prs": 0,
+    "reviewed_prs": 116,
+    "reviewed_share": 77.3,
+    "median_hours_to_first_review": 3.4,
+    "p90_hours_to_first_review": 34.8,
+    "median_hours_to_merge": 3.4,
+    "p90_hours_to_merge": 79.5
+   }
+  ]
+ },
+ "group": "PR review responsiveness",
+ "macro": "Contributors"
+}

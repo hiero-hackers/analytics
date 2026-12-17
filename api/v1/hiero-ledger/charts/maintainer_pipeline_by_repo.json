@@ -1,7 +1,8 @@
 {
- "note": "Each bar is a repository, counting people active there over the selected span, grouped by the governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
+ "note": "Each bar is a repository, counting people active there over the selected span, grouped by the current governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
  "methodology": [
-  "Take the same role-attached activity events as the over-time card, filtered to the selected span: everything, the last year, the last month, or the last week.",
+  "Take the tracked activity events filtered to the selected span: everything, the last year, the last month, or the last week.",
+  "Unlike the calendar views, classify contributors using their current governance roles in each repository, regardless of when the activity occurred.",
   "Count distinct people per repository at the highest role they hold in that repo \u2014 a person active in several repos counts in each, so bars overlap deliberately.",
   "Pool repositories below the display threshold into 'Other Repos' so the chart stays readable."
  ],
@@ -12,7 +13,7 @@
  "source": "maintainer_pipeline_by_repo.csv",
  "metric": "active_contributors_by_role",
  "unit": "Unique active contributors",
- "population": "Each person is counted once per repository under the role they hold there. Someone active in several repositories is counted in each, so repository counts must not be added to obtain unique people. Bots are excluded.",
+ "population": "Each person is counted once per repository under their current governance role there. Someone active in several repositories is counted in each, so repository counts must not be added to obtain unique people. Bots are excluded.",
  "dimensions": [
   "repo",
   "series"
@@ -34,7 +35,7 @@
  "window": {
   "kind": "all",
   "days": null,
-  "end": "2026-12-16T01:04:45.384437+00:00"
+  "end": "2026-12-17T01:13:07.648954+00:00"
  },
  "series": [
   {
@@ -62,7 +63,7 @@
  "rows": [
   {
    "repo": "hiero-sdk-js",
-   "general_user": 364,
+   "general_user": 367,
    "triage": 12,
    "committer": 2,
    "maintainer": 6
@@ -195,7 +196,7 @@
   },
   {
    "repo": "hiero-sdk-tck",
-   "general_user": 33,
+   "general_user": 34,
    "triage": 6,
    "committer": 5,
    "maintainer": 4
@@ -244,7 +245,7 @@
   },
   {
    "repo": "hiero-consensus-specifications",
-   "general_user": 21,
+   "general_user": 22,
    "triage": 0,
    "committer": 0,
    "maintainer": 4
@@ -362,6 +363,6 @@
    "maintainer": 1
   }
  ],
- "generated_at": "2026-12-16T01:04:45.384437+00:00",
+ "generated_at": "2026-12-17T01:13:07.648954+00:00",
  "stale": false
 }

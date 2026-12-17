@@ -7,7 +7,7 @@
  "source": "maintainer_pipeline_monthly.csv",
  "metric": "active_contributors_by_role",
  "unit": "Unique active contributors",
- "population": "Each person is counted once per bucket under the highest governance role they hold in any repository. Bots are excluded. Counts across periods must not be added to obtain unique people.",
+ "population": "Each person is counted once per bucket under their highest governance role in the repositories where they were active, evaluated at period close or run time for an open period. Bots are excluded. Counts across periods must not be added to obtain unique people.",
  "dimensions": [
   "period",
   "series"
@@ -63,101 +63,101 @@
  "rows": [
   {
    "bucket": "2026-01",
-   "general_user": 84,
-   "triage": 5,
-   "committer": 51,
-   "maintainer": 61,
+   "general_user": 83,
+   "triage": 16,
+   "committer": 47,
+   "maintainer": 55,
    "partial": false
   },
   {
    "bucket": "2026-02",
-   "general_user": 86,
-   "triage": 5,
-   "committer": 53,
-   "maintainer": 64,
+   "general_user": 87,
+   "triage": 14,
+   "committer": 49,
+   "maintainer": 58,
    "partial": false
   },
   {
    "bucket": "2026-03",
-   "general_user": 83,
-   "triage": 5,
-   "committer": 60,
-   "maintainer": 62,
+   "general_user": 84,
+   "triage": 15,
+   "committer": 55,
+   "maintainer": 56,
    "partial": false
   },
   {
    "bucket": "2026-04",
-   "general_user": 114,
-   "triage": 5,
-   "committer": 51,
-   "maintainer": 57,
-   "partial": false
-  },
-  {
-   "bucket": "2026-05",
-   "general_user": 109,
-   "triage": 8,
-   "committer": 52,
-   "maintainer": 59,
-   "partial": false
-  },
-  {
-   "bucket": "2026-06",
-   "general_user": 42,
-   "triage": 4,
-   "committer": 44,
+   "general_user": 113,
+   "triage": 12,
+   "committer": 48,
    "maintainer": 54,
    "partial": false
   },
   {
-   "bucket": "2026-07",
-   "general_user": 48,
-   "triage": 4,
+   "bucket": "2026-05",
+   "general_user": 111,
+   "triage": 10,
    "committer": 51,
+   "maintainer": 56,
+   "partial": false
+  },
+  {
+   "bucket": "2026-06",
+   "general_user": 46,
+   "triage": 4,
+   "committer": 41,
+   "maintainer": 53,
+   "partial": false
+  },
+  {
+   "bucket": "2026-07",
+   "general_user": 47,
+   "triage": 6,
+   "committer": 50,
    "maintainer": 54,
    "partial": false
   },
   {
    "bucket": "2026-08",
-   "general_user": 53,
-   "triage": 2,
-   "committer": 41,
+   "general_user": 52,
+   "triage": 4,
+   "committer": 40,
    "maintainer": 51,
    "partial": false
   },
   {
    "bucket": "2026-09",
-   "general_user": 53,
+   "general_user": 52,
    "triage": 2,
    "committer": 43,
-   "maintainer": 57,
+   "maintainer": 58,
    "partial": false
   },
   {
    "bucket": "2026-10",
-   "general_user": 61,
-   "triage": 3,
+   "general_user": 62,
+   "triage": 2,
    "committer": 37,
-   "maintainer": 53,
+   "maintainer": 54,
    "partial": false
   },
   {
    "bucket": "2026-11",
-   "general_user": 65,
+   "general_user": 64,
    "triage": 3,
    "committer": 38,
-   "maintainer": 46,
+   "maintainer": 47,
    "partial": false
   },
   {
    "bucket": "2026-12",
-   "general_user": 37,
+   "general_user": 40,
    "triage": 4,
-   "committer": 32,
-   "maintainer": 41,
+   "committer": 34,
+   "maintainer": 43,
    "partial": true
   }
  ],
- "generated_at": "2026-12-16T01:04:45.270773+00:00",
+ "generated_at": "2026-12-17T01:13:07.555607+00:00",
  "stale": false
 }

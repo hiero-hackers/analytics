@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-16T01:10:05.786822+00:00",
+ "generated_at": "2026-12-17T01:22:32.627741+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -154,13 +154,6 @@
     "triage": 12
    },
    {
-    "repo": "hiero-consensus-specifications",
-    "maintainers": 5,
-    "active_maintainers": 0,
-    "committers": 2,
-    "triage": 0
-   },
-   {
     "repo": "homebrew-tools",
     "maintainers": 5,
     "active_maintainers": 0,
@@ -238,13 +231,6 @@
     "triage": 0
    },
    {
-    "repo": "tsc",
-    "maintainers": 16,
-    "active_maintainers": 0,
-    "committers": 0,
-    "triage": 0
-   },
-   {
     "repo": "hiero-solo-action",
     "maintainers": 3,
     "active_maintainers": 1,
@@ -273,11 +259,32 @@
     "triage": 0
    },
    {
+    "repo": "hiero-consensus-specifications",
+    "maintainers": 5,
+    "active_maintainers": 1,
+    "committers": 2,
+    "triage": 0
+   },
+   {
     "repo": "hiero-sdk-go",
     "maintainers": 5,
     "active_maintainers": 1,
     "committers": 2,
     "triage": 10
+   },
+   {
+    "repo": "tsc",
+    "maintainers": 16,
+    "active_maintainers": 1,
+    "committers": 0,
+    "triage": 0
+   },
+   {
+    "repo": "governance",
+    "maintainers": 25,
+    "active_maintainers": 1,
+    "committers": 52,
+    "triage": 0
    }
   ],
   "30d": [
@@ -373,13 +380,6 @@
     "triage": 2
    },
    {
-    "repo": "tsc",
-    "maintainers": 16,
-    "active_maintainers": 0,
-    "committers": 0,
-    "triage": 0
-   },
-   {
     "repo": "hiero-agentic-support",
     "maintainers": 1,
     "active_maintainers": 1,
@@ -458,6 +458,13 @@
    },
    {
     "repo": ".github",
+    "maintainers": 16,
+    "active_maintainers": 1,
+    "committers": 0,
+    "triage": 0
+   },
+   {
+    "repo": "tsc",
     "maintainers": 16,
     "active_maintainers": 1,
     "committers": 0,

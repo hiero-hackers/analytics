@@ -1,10 +1,10 @@
 {
  "note": "The widest view: one bar per calendar year, all the way back, counting everyone active at any point in that year. Each person is counted once, under the highest governance role they hold in any repo (general \u2192 triage \u2192 committer \u2192 maintainer), so a bar's total is the distinct people active. The narrower tabs beside it apply the same rule to shorter spans \u2014 this one is the whole history. Past bars never move; the current year is partial by definition.",
  "methodology": [
-  "Take every tracked activity event (PRs opened, reviews, merges, issues, labels) and attach the governance role its actor held: maintainer, committer, triage, or general user.",
-  "Bucket events by period (year, month, or week \u2014 the variant tabs) and count *distinct* people active in each role per bucket, so one very busy person does not inflate a tier.",
-  "Stack the tiers to show whether the bench below maintainers is developing; the by-repo variant does the same across repositories instead of time.",
-  "Membership in a bucket is whole-bucket: one tracked event anywhere in the year (or month, or week) counts. No recency window is applied here \u2014 that is what separates this view from the 'active at year end' variant, and from the per-repo activity tables, which use their own recent-activity window."
+  "Take every tracked activity event (PRs opened, reviews, merges, and issues) and bucket events by calendar period (year, month, ISO week, or day).",
+  "Resolve each active person's governance role in the repositories where they were active using the historical governance configuration at period close, or at run time for an open period.",
+  "Count each distinct person once per bucket under their highest applicable role: maintainer, committer, triage, or general user. Stack the tiers to show whether the bench below maintainers is developing.",
+  "Membership in a bucket is whole-bucket: one tracked event anywhere in the period counts. No trailing recency window is applied to the calendar buckets."
  ],
  "schema_version": 1,
  "id": "maintainer_pipeline_yearly",
@@ -13,7 +13,7 @@
  "source": "maintainer_pipeline_yearly.csv",
  "metric": "active_contributors_by_role",
  "unit": "Unique active contributors",
- "population": "Each person is counted once per bucket under the highest governance role they hold in any repository. Bots are excluded. Counts across periods must not be added to obtain unique people.",
+ "population": "Each person is counted once per bucket under their highest governance role in the repositories where they were active, evaluated at period close or run time for an open period. Bots are excluded. Counts across periods must not be added to obtain unique people.",
  "dimensions": [
   "period",
   "series"
@@ -73,6 +73,6 @@
    "partial": true
   }
  ],
- "generated_at": "2026-12-16T01:13:28.943069+00:00",
+ "generated_at": "2026-12-17T01:25:31.997150+00:00",
  "stale": false
 }

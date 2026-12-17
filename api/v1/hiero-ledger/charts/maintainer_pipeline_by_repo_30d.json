@@ -6,7 +6,7 @@
  "source": "maintainer_pipeline_by_repo_30d.csv",
  "metric": "active_contributors_by_role",
  "unit": "Unique active contributors",
- "population": "Each person is counted once per repository under the role they hold there. Someone active in several repositories is counted in each, so repository counts must not be added to obtain unique people. Bots are excluded.",
+ "population": "Each person is counted once per repository under their current governance role there. Someone active in several repositories is counted in each, so repository counts must not be added to obtain unique people. Bots are excluded.",
  "dimensions": [
   "repo",
   "series"
@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-16T01:04:45.436930+00:00"
+  "end": "2026-12-17T01:13:07.680916+00:00"
  },
  "series": [
   {
@@ -58,19 +58,19 @@
    "repo": "hiero-consensus-node",
    "general_user": 10,
    "triage": 1,
-   "committer": 27,
+   "committer": 28,
    "maintainer": 11
   },
   {
    "repo": "hiero-sdk-js",
-   "general_user": 26,
+   "general_user": 28,
    "triage": 2,
    "committer": 0,
    "maintainer": 2
   },
   {
    "repo": "hiero-sdk-python",
-   "general_user": 10,
+   "general_user": 9,
    "triage": 0,
    "committer": 1,
    "maintainer": 5
@@ -83,20 +83,6 @@
    "maintainer": 3
   },
   {
-   "repo": "hiero-block-node",
-   "general_user": 4,
-   "triage": 1,
-   "committer": 5,
-   "maintainer": 3
-  },
-  {
-   "repo": "hiero-cryptography",
-   "general_user": 9,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 3
-  },
-  {
    "repo": "hiero-mirror-node",
    "general_user": 3,
    "triage": 0,
@@ -104,18 +90,32 @@
    "maintainer": 2
   },
   {
+   "repo": "hiero-cryptography",
+   "general_user": 10,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 2
+  },
+  {
+   "repo": "hiero-block-node",
+   "general_user": 3,
+   "triage": 1,
+   "committer": 4,
+   "maintainer": 3
+  },
+  {
    "repo": "hiero-sdk-go",
-   "general_user": 8,
+   "general_user": 7,
    "triage": 1,
    "committer": 1,
    "maintainer": 1
   },
   {
-   "repo": "hiero-sdk-java",
-   "general_user": 5,
+   "repo": "hiero-sdk-tck",
+   "general_user": 7,
    "triage": 0,
-   "committer": 3,
-   "maintainer": 1
+   "committer": 0,
+   "maintainer": 2
   },
   {
    "repo": "hiero-json-rpc-relay",
@@ -125,17 +125,17 @@
    "maintainer": 2
   },
   {
-   "repo": "hiero-sdk-tck",
-   "general_user": 5,
+   "repo": "hiero-sdk-java",
+   "general_user": 4,
    "triage": 0,
-   "committer": 0,
-   "maintainer": 2
+   "committer": 3,
+   "maintainer": 1
   },
   {
    "repo": "governance",
    "general_user": 0,
    "triage": 0,
-   "committer": 2,
+   "committer": 3,
    "maintainer": 5
   },
   {
@@ -195,13 +195,6 @@
    "maintainer": 2
   },
   {
-   "repo": "heka-identity-platform",
-   "general_user": 1,
-   "triage": 0,
-   "committer": 1,
-   "maintainer": 1
-  },
-  {
    "repo": "hiero-gradle-conventions",
    "general_user": 0,
    "triage": 0,
@@ -209,14 +202,14 @@
    "maintainer": 3
   },
   {
-   "repo": ".github",
-   "general_user": 1,
+   "repo": "tsc",
+   "general_user": 2,
    "triage": 0,
    "committer": 0,
    "maintainer": 1
   },
   {
-   "repo": "hiero-ethereum-execution-spec-tests",
+   "repo": ".github",
    "general_user": 1,
    "triage": 0,
    "committer": 0,
@@ -230,11 +223,25 @@
    "maintainer": 1
   },
   {
-   "repo": "tsc",
-   "general_user": 2,
+   "repo": "hiero-ethereum-execution-spec-tests",
+   "general_user": 1,
    "triage": 0,
    "committer": 0,
-   "maintainer": 0
+   "maintainer": 1
+  },
+  {
+   "repo": "hiero-cli",
+   "general_user": 1,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 1
+  },
+  {
+   "repo": "heka-identity-platform",
+   "general_user": 0,
+   "triage": 0,
+   "committer": 1,
+   "maintainer": 1
   },
   {
    "repo": "solo-charts",
@@ -244,13 +251,6 @@
    "maintainer": 2
   },
   {
-   "repo": "hiero-did-sdk-python",
-   "general_user": 0,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 1
-  },
-  {
    "repo": "hiero-consensus-specifications",
    "general_user": 0,
    "triage": 0,
@@ -258,7 +258,7 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-agentic-support",
+   "repo": "hiero-did-sdk-python",
    "general_user": 0,
    "triage": 0,
    "committer": 0,
@@ -272,7 +272,7 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-cli",
+   "repo": "hiero-agentic-support",
    "general_user": 0,
    "triage": 0,
    "committer": 0,
@@ -286,7 +286,7 @@
    "maintainer": 0
   }
  ],
- "note": "Each bar is a repository, counting people active there over the selected span, grouped by the governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
- "generated_at": "2026-12-16T01:04:45.436930+00:00",
+ "note": "Each bar is a repository, counting people active there over the selected span, grouped by the current governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
+ "generated_at": "2026-12-17T01:13:07.680916+00:00",
  "stale": false
 }

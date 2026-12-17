@@ -7,7 +7,7 @@
  "source": "maintainer_pipeline_weekly.csv",
  "metric": "active_contributors_by_role",
  "unit": "Unique active contributors",
- "population": "Each person is counted once per bucket under the highest governance role they hold in any repository. Bots are excluded. Counts across periods must not be added to obtain unique people.",
+ "population": "Each person is counted once per bucket under their highest governance role in the repositories where they were active, evaluated at period close or run time for an open period. Bots are excluded. Counts across periods must not be added to obtain unique people.",
  "dimensions": [
   "period",
   "series"
@@ -63,17 +63,17 @@
  "rows": [
   {
    "bucket": "2026-W47",
-   "general_user": 18,
+   "general_user": 17,
    "triage": 2,
-   "committer": 33,
+   "committer": 34,
    "maintainer": 42,
    "partial": false
   },
   {
    "bucket": "2026-W48",
-   "general_user": 26,
+   "general_user": 25,
    "triage": 3,
-   "committer": 29,
+   "committer": 30,
    "maintainer": 33,
    "partial": false
   },
@@ -95,13 +95,13 @@
   },
   {
    "bucket": "2026-W51",
-   "general_user": 12,
-   "triage": 1,
-   "committer": 28,
-   "maintainer": 29,
+   "general_user": 16,
+   "triage": 2,
+   "committer": 31,
+   "maintainer": 33,
    "partial": true
   }
  ],
- "generated_at": "2026-12-16T01:04:45.271684+00:00",
+ "generated_at": "2026-12-17T01:13:07.556531+00:00",
  "stale": false
 }

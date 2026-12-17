@@ -1,0 +1,260 @@
+{
+ "id": "prwaitsrepo",
+ "title": "PR responsiveness by repository",
+ "description": "Compare repositories using the sample counts alongside the timing estimates. Merged PRs only, grouped by merge date (UTC). Waits use elapsed hours, including weekends. Known bot authors, bot reviewers and self-reviews are excluded; automated merges of human-authored PRs count. PRs with incomplete lifecycle evidence do not contribute to waits. The first-review statistics use only PRs with a qualifying submitted review; a blank is not a zero wait. The 90th percentile requires 10 observations for its own metric. Open and abandoned PRs are excluded, so these results may understate contributor wait times.",
+ "source": "pr_responsiveness_by_repo.csv",
+ "columns": [
+  {
+   "key": "repo",
+   "label": "Repo"
+  },
+  {
+   "key": "merged_prs",
+   "label": "Observed merged PRs",
+   "format": "number",
+   "description": "Distinct PRs with recorded merge evidence; known bot authors are excluded."
+  },
+  {
+   "key": "eligible_prs",
+   "label": "Eligible PRs",
+   "format": "number",
+   "description": "Merged PRs with a human author and reliable creation and merge timestamps."
+  },
+  {
+   "key": "incomplete_prs",
+   "label": "Incomplete PRs",
+   "format": "number",
+   "description": "Observed merged PRs excluded from timing because lifecycle evidence is missing or conflicting."
+  },
+  {
+   "key": "reviewed_prs",
+   "label": "Reviewed PRs",
+   "format": "number",
+   "description": "Eligible PRs with a submitted non-author, non-bot review observed before or at merge."
+  },
+  {
+   "key": "reviewed_share",
+   "label": "Reviewed share",
+   "format": "percent",
+   "description": "Reviewed PRs divided by eligible PRs; blank if none are eligible."
+  },
+  {
+   "key": "median_hours_to_first_review",
+   "label": "Median time to first review (hours)",
+   "format": "number",
+   "description": "Median elapsed hours from creation to first qualifying review, among reviewed PRs."
+  },
+  {
+   "key": "p90_hours_to_first_review",
+   "label": "90th percentile time to first review (hours)",
+   "format": "number",
+   "description": "90th percentile elapsed hours to first qualifying review; blank with fewer than 10 reviewed PRs."
+  },
+  {
+   "key": "median_hours_to_merge",
+   "label": "Median time to merge (hours)",
+   "format": "number",
+   "description": "Median elapsed hours between creation and merge, among eligible PRs."
+  },
+  {
+   "key": "p90_hours_to_merge",
+   "label": "90th percentile time to merge (hours)",
+   "format": "number",
+   "description": "90th percentile elapsed hours to merge; blank with fewer than 10 eligible PRs."
+  }
+ ],
+ "rows": [
+  {
+   "repo": "LFDT-CLPR/.github",
+   "merged_prs": 8,
+   "eligible_prs": 8,
+   "incomplete_prs": 0,
+   "reviewed_prs": 7,
+   "reviewed_share": 87.5,
+   "median_hours_to_first_review": 0.5,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 0.3,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "LFDT-CLPR/clpr-endpoint",
+   "merged_prs": 2,
+   "eligible_prs": 2,
+   "incomplete_prs": 0,
+   "reviewed_prs": 2,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 10.9,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 132.4,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "LFDT-CLPR/clpr-smart-contracts",
+   "merged_prs": 2,
+   "eligible_prs": 2,
+   "incomplete_prs": 0,
+   "reviewed_prs": 2,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 9.5,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 132.7,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "LFDT-CLPR/clpr-spec",
+   "merged_prs": 1,
+   "eligible_prs": 1,
+   "incomplete_prs": 0,
+   "reviewed_prs": 1,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 173.1,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 341.2,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "LFDT-CLPR/clpr-website",
+   "merged_prs": 9,
+   "eligible_prs": 9,
+   "incomplete_prs": 0,
+   "reviewed_prs": 9,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 17.5,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 17.7,
+   "p90_hours_to_merge": null
+  },
+  {
+   "repo": "LFDT-CLPR/governance",
+   "merged_prs": 14,
+   "eligible_prs": 14,
+   "incomplete_prs": 0,
+   "reviewed_prs": 13,
+   "reviewed_share": 92.9,
+   "median_hours_to_first_review": 3.4,
+   "p90_hours_to_first_review": 17.6,
+   "median_hours_to_merge": 3.2,
+   "p90_hours_to_merge": 20.9
+  }
+ ],
+ "row_count": 6,
+ "generated_at": "2026-12-17T01:25:34.710676+00:00",
+ "stale": false,
+ "periods": {
+  "7d": [],
+  "30d": [
+   {
+    "repo": "LFDT-CLPR/.github",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 1,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 0.0,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.0,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "LFDT-CLPR/clpr-spec",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 1,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 173.1,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 341.2,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "LFDT-CLPR/clpr-website",
+    "merged_prs": 5,
+    "eligible_prs": 5,
+    "incomplete_prs": 0,
+    "reviewed_prs": 5,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 1.9,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 12.1,
+    "p90_hours_to_merge": null
+   }
+  ],
+  "365d": [
+   {
+    "repo": "LFDT-CLPR/.github",
+    "merged_prs": 8,
+    "eligible_prs": 8,
+    "incomplete_prs": 0,
+    "reviewed_prs": 7,
+    "reviewed_share": 87.5,
+    "median_hours_to_first_review": 0.5,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 0.3,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "LFDT-CLPR/clpr-endpoint",
+    "merged_prs": 2,
+    "eligible_prs": 2,
+    "incomplete_prs": 0,
+    "reviewed_prs": 2,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 10.9,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 132.4,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "LFDT-CLPR/clpr-smart-contracts",
+    "merged_prs": 2,
+    "eligible_prs": 2,
+    "incomplete_prs": 0,
+    "reviewed_prs": 2,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 9.5,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 132.7,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "LFDT-CLPR/clpr-spec",
+    "merged_prs": 1,
+    "eligible_prs": 1,
+    "incomplete_prs": 0,
+    "reviewed_prs": 1,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 173.1,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 341.2,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "LFDT-CLPR/clpr-website",
+    "merged_prs": 9,
+    "eligible_prs": 9,
+    "incomplete_prs": 0,
+    "reviewed_prs": 9,
+    "reviewed_share": 100.0,
+    "median_hours_to_first_review": 17.5,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 17.7,
+    "p90_hours_to_merge": null
+   },
+   {
+    "repo": "LFDT-CLPR/governance",
+    "merged_prs": 14,
+    "eligible_prs": 14,
+    "incomplete_prs": 0,
+    "reviewed_prs": 13,
+    "reviewed_share": 92.9,
+    "median_hours_to_first_review": 3.4,
+    "p90_hours_to_first_review": 17.6,
+    "median_hours_to_merge": 3.2,
+    "p90_hours_to_merge": 20.9
+   }
+  ]
+ },
+ "group": "PR review responsiveness",
+ "macro": "Contributors"
+}

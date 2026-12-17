@@ -52,8 +52,8 @@
   "hiero-sdk-go",
   "hiero-sdk-java",
   "hiero-solo-action",
-  "hiero-sdk-python",
   "hiero-sdk-tck",
+  "hiero-sdk-python",
   "hiero-sdk-cpp",
   "hiero-cli",
   "hiero-sdk-rust",
@@ -69,15 +69,9 @@
  "window": {
   "kind": "trailing",
   "days": 548,
-  "end": "2026-12-16T01:11:20.763458+00:00"
+  "end": "2026-12-17T01:23:35.563758+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-sdk-cpp",
-   "time": "2025-06-16T12:01:26Z",
-   "tag_name": "v0.42.0",
-   "type": "release"
-  },
   {
    "repo": "hiero-mirror-node",
    "time": "2025-06-17T21:32:34Z",
@@ -5147,8 +5141,14 @@
    "time": "2026-12-15T14:54:55Z",
    "tag_name": "v0.101.0",
    "type": "release"
+  },
+  {
+   "repo": "hiero-sdk-tck",
+   "time": "2026-12-16T13:07:12Z",
+   "tag_name": "v0.14.1",
+   "type": "release"
   }
  ],
- "generated_at": "2026-12-16T01:11:20.763458+00:00",
+ "generated_at": "2026-12-17T01:23:35.563758+00:00",
  "stale": false
 }
