@@ -77,7 +77,7 @@ def has_codeowners_file(client: GitHubClient, org: str, repo: str) -> bool:
     return False
 
 
-def _parse_purl(purl: str) -> tuple[str, str, str | None] | None:
+def _parse_purl(purl: object) -> tuple[str, str, str | None] | None:
     """Parse a package URL (purl) into (ecosystem, name, version).
 
     Format: ``pkg:type/namespace/name@version`` or ``pkg:type/name@version``
@@ -89,7 +89,7 @@ def _parse_purl(purl: str) -> tuple[str, str, str | None] | None:
     raising, since a single malformed purl shouldn't fail the whole repo's
     SBOM.
     """
-    if not purl.startswith("pkg:"):
+    if not isinstance(purl, str) or not purl.startswith("pkg:"):
         return None
     body = purl[len("pkg:") :].split("?", 1)[0].split("#", 1)[0]
     if "/" not in body:
@@ -99,7 +99,10 @@ def _parse_purl(purl: str) -> tuple[str, str, str | None] | None:
     if not name_and_version:
         # No '@version' segment at all -- treat the whole remainder as the name.
         name_and_version, version = rest, None
-    return ecosystem.lower(), unquote(name_and_version), unquote(version) if version else None
+    name = unquote(name_and_version)
+    if not ecosystem.strip() or not name.strip():
+        return None
+    return ecosystem.lower(), name, unquote(version) if version else None
 
 
 _SBOM_COVERAGE_CACHE_KIND = "sbom_coverage"
@@ -133,7 +136,7 @@ def _load_cached_repo_sbom(
         return None
 
     packages = load_records_cache(_SBOM_PACKAGES_CACHE_KIND, scope, parameters, DependencyManifestRecord, **options)
-    if packages is None or len(packages) != coverage[0].package_count:
+    if packages is None or len(packages) != coverage[0].package_count or any(row.repo != repo for row in packages):
         return None
 
     return coverage[0], packages
@@ -207,19 +210,28 @@ def _parse_sbom_document(
         return _sbom_error(repo)
 
     raw_packages = sbom.get("packages")
-    if raw_packages is not None and not isinstance(raw_packages, list):
+    if not isinstance(raw_packages, list):
         logger.error("Malformed SBOM package list for %s/%s", org, repo)
         return _sbom_error(repo)
-    packages = raw_packages or []
-    described_ids = set(sbom.get("documentDescribes") or [])
+    packages = raw_packages
+    described = sbom.get("documentDescribes", [])
+    if not isinstance(described, list) or any(not isinstance(identifier, str) for identifier in described):
+        return _sbom_error(repo)
+    described_ids = set(described)
 
     records: list[DependencyManifestRecord] = []
     for pkg in packages:
-        if not isinstance(pkg, dict) or pkg.get("SPDXID") in described_ids:
+        if not isinstance(pkg, dict):
+            continue
+        identifier = pkg.get("SPDXID")
+        if isinstance(identifier, str) and identifier in described_ids:
+            continue
+        refs = pkg.get("externalRefs") or []
+        if not isinstance(refs, list):
             continue
         purls = [
             ref.get("referenceLocator", "")
-            for ref in (pkg.get("externalRefs") or [])
+            for ref in refs
             if isinstance(ref, dict) and ref.get("referenceType") == "purl"
         ]
         parsed = next((p for purl in purls if (p := _parse_purl(purl)) is not None), None)
