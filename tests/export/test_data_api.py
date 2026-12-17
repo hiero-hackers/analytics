@@ -791,3 +791,34 @@ def test_manifest_org_entries_carry_the_metadata(api_env: Path):
 
     assert manifest["orgs"][ORG]["display_name"] == ORG
     assert manifest["orgs"][ORG]["github_url"] == f"https://github.com/{ORG}"
+
+
+def test_opted_in_text_columns_preserve_literal_values_in_base_and_period(api_env, tmp_path, monkeypatch):
+    """Text identifiers/versions cannot be coerced to numbers or NA tokens."""
+    section = {
+        "id": "widgets",
+        "file": "widgets.csv",
+        "title": "Widgets",
+        "description": "All widgets.",
+        "columns": [("name", "widget"), ("count", "count")],
+        "text_columns": ["name"],
+        "periods": True,
+    }
+    monkeypatch.setattr(data_api, "TABLE_FAMILIES", {"Testing": _family(section)})
+    frame = pd.DataFrame({"name": ["01", "1.0", "NA", "NULL", None], "count": [1, 2, 3, 4, None]})
+    period = data_api.ACTIVITY_PERIODS[0]
+    _write_widgets(api_env, frame)
+    frame.to_csv(api_env / period.filename("widgets"), index=False)
+
+    emit_data_api()
+
+    document = json.loads((tmp_path / "data" / "api" / API_VERSION / ORG / "widgets.json").read_text())
+    expected = [
+        {"name": "01", "count": 1},
+        {"name": "1.0", "count": 2},
+        {"name": "NA", "count": 3},
+        {"name": "NULL", "count": 4},
+        {"name": None, "count": None},
+    ]
+    assert document["rows"] == expected
+    assert document["periods"][period.key] == expected
