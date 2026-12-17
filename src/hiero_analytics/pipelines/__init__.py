@@ -50,6 +50,7 @@ PIPELINES: tuple[Pipeline, ...] = (
         "role_coverage", "Analyze role coverage for organization", args=("org",), offline=True, requires=_GOVERNANCE
     ),
     Pipeline("affiliation", "Map contributor affiliations", args=("org",), offline=True, requires=_GOVERNANCE),
+    Pipeline("sbom_landscape", "Analyze organization-wide SBOM dependency inventories", args=("org",), offline=True),
     Pipeline("scorecard", "Generate scorecard metrics for an organization", args=("org",)),
     Pipeline("codeowner_and_runner", "Analyze CODEOWNERS and workflow runners", args=("org",)),
     # No offline flag: plain network pipeline, skipped cleanly in offline mode
