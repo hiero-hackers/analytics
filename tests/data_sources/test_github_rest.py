@@ -169,7 +169,7 @@ def test_parse_purl_handles_each_ecosystem_shape(purl, expected):
     assert _parse_purl(purl) == expected
 
 
-@pytest.mark.parametrize("malformed", ["not-a-purl", "pkg:", "pkg:npm-no-slash"])
+@pytest.mark.parametrize("malformed", ["not-a-purl", "pkg:", "pkg:npm-no-slash", None, 123, "pkg:/foo", "pkg:npm/"])
 def test_parse_purl_returns_none_for_malformed_input(malformed):
     """Malformed input returns None rather than raising -- one bad purl shouldn't fail a repo's SBOM."""
     assert _parse_purl(malformed) is None
@@ -371,7 +371,7 @@ def test_fetch_repo_sbom_reports_error_when_report_body_is_not_json(no_sleep):
     assert records == []
 
 
-@pytest.mark.parametrize("malformed_packages", [{"not": "a list"}, "not-a-list", 5])
+@pytest.mark.parametrize("malformed_packages", [{"not": "a list"}, "not-a-list", 5, None])
 def test_fetch_repo_sbom_reports_error_when_packages_is_not_a_list(malformed_packages, no_sleep):
     """'packages' present but the wrong type must not silently resolve to an empty manifest."""
     client = _sbom_client(_report_response({"documentDescribes": [], "packages": malformed_packages}))
@@ -624,3 +624,59 @@ def test_fetch_org_sbom_data_only_refetches_uncached_repos(no_sleep):
     assert len([u for u in calls if "repo-b" in u]) == 1  # 404s are not cached
     assert sorted(second[0], key=lambda c: c.repo) == sorted(first[0], key=lambda c: c.repo)
     assert second[1] == first[1]
+
+
+def test_fetch_repo_sbom_rejects_missing_package_list(no_sleep):
+    """A missing package list is not evidence of an empty inventory."""
+    client = _sbom_client(_report_response({"spdxVersion": "SPDX-2.3"}))
+    coverage, packages = fetch_repo_sbom(client, "org", "repo")
+    assert coverage.status == "error"
+    assert not packages
+
+
+def test_fetch_repo_sbom_tolerates_bad_external_references(no_sleep):
+    """Malformed package entries cannot destroy valid evidence from the same report."""
+    document = {
+        "documentDescribes": [],
+        "packages": [
+            {"SPDXID": "one", "externalRefs": {"wrong": "shape"}},
+            {
+                "SPDXID": "two",
+                "externalRefs": [
+                    {"referenceType": "purl", "referenceLocator": None},
+                    {"referenceType": "purl", "referenceLocator": "pkg:npm/lodash@1"},
+                ],
+            },
+        ],
+    }
+    coverage, packages = fetch_repo_sbom(_sbom_client(_report_response(document)), "org", "repo")
+    assert coverage.status == "ok" and coverage.package_count == 1
+    assert packages[0].package_name == "lodash"
+
+
+@pytest.mark.parametrize("described", [[{}], {}, None, 0, "SPDXRef-root"])
+def test_fetch_repo_sbom_rejects_malformed_described_ids(no_sleep, described):
+    """Invalid root-package metadata must not be interpreted as a valid report."""
+    document = {"documentDescribes": described, "packages": []}
+    coverage, packages = fetch_repo_sbom(_sbom_client(_report_response(document)), "org", "repo")
+    assert coverage.status == "error"
+    assert not packages
+
+
+def test_fetch_repo_sbom_refetches_cache_with_wrong_package_repository():
+    """A cache with matching row count but a different repository is not valid."""
+    import json
+
+    from hiero_analytics.data_sources.cache import GITHUB_CACHE_DIR
+
+    client = _sbom_client(_ok_report("pkg:npm/left-pad@1"), _ok_report("pkg:npm/left-pad@2"))
+    fetch_repo_sbom(client, "org", "repo")
+    package_cache = next(GITHUB_CACHE_DIR.glob("sbom_packages_*.json"))
+    payload = json.loads(package_cache.read_text())
+    payload["records"][0]["repo"] = "different-repo"
+    package_cache.write_text(json.dumps(payload))
+
+    coverage, packages = fetch_repo_sbom(client, "org", "repo")
+    assert client.get.call_count == 2
+    assert coverage.repo == "repo" and coverage.package_count == 1
+    assert packages == [DependencyManifestRecord(repo="repo", ecosystem="npm", package_name="left-pad", version="2")]

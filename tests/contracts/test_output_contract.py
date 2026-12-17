@@ -48,10 +48,12 @@ from hiero_analytics.analysis.ci_health_types import CheckResult
 from hiero_analytics.dashboard_spec import CHART_MACROS, TABLE_FAMILIES, table_variants
 from hiero_analytics.dashboard_spec import entities as entity_spec
 from hiero_analytics.dashboard_spec._assembly import chart_specs_for_org
+from hiero_analytics.data_sources import sbom as sbom_source
 from hiero_analytics.data_sources.github_ingest.ci_health import CIHealthRecord
 from hiero_analytics.data_sources.models import (
     CodeOwnersRecord,
     ContributorActivityRecord,
+    DependencyManifestRecord,
     HipReferenceRecord,
     HipSpecRecord,
     IssueRecord,
@@ -60,6 +62,7 @@ from hiero_analytics.data_sources.models import (
     ReleaseRecord,
     RepositoryRecord,
     RunnerRecord,
+    SbomCoverageRecord,
     ScorecardRecord,
 )
 from hiero_analytics.domain.periods import ACTIVITY_PERIODS
@@ -381,6 +384,20 @@ def outputs_root(tmp_path_factory) -> Path:
             mp.setattr(mod, "load_issue_label_events", lambda _c, _org, **_k: TIMELINE)
         mp.setattr(affiliation_mod, "load_affiliations", lambda: AFFILIATIONS)
         mp.setattr(affiliation_mod, "load_manual_logins", set)
+        mp.setattr(
+            sbom_source, "fetch_org_repos_graphql", lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")]
+        )
+        mp.setattr(
+            sbom_source,
+            "fetch_org_sbom_data",
+            lambda _c, _org, names: (
+                [SbomCoverageRecord(repo=repo, status="ok", package_count=1) for repo in names],
+                [
+                    DependencyManifestRecord(repo=repo, package_name="example", ecosystem="pypi", version="01")
+                    for repo in names
+                ],
+            ),
+        )
         mp.setattr(
             scorecard_mod, "fetch_org_repos_graphql", lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")]
         )
