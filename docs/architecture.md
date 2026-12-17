@@ -170,6 +170,17 @@ The `pr_responsiveness` pipeline derives elapsed first-review and merge waits fr
 the same persisted activity dataset. See [PR responsiveness](pr-responsiveness.md)
 for the observation rules, period selection, output contract and limitations.
 
+### SBOM dependency landscape
+
+The `sbom_landscape` pipeline assembles the existing GitHub dependency graph
+fetcher's normalized package records and coverage outcomes into one durable
+repository inventory snapshot. The analysis layer derives adoption, reported
+version distribution, ecosystem and repository profiles, and repository
+overlap; unavailable inventories remain distinct from readable empty reports.
+The pipeline replaces the snapshot rather than appending events, and supports
+offline replay. See [SBOM dependency landscape](sbom-landscape.md) for metric
+definitions, refresh behavior, and limitations.
+
 ### Repository growth timeline
 
 An org-level signal using the `createdAt` timestamp that the repos GraphQL query
