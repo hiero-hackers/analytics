@@ -69,7 +69,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-17T01:22:32.696726+00:00"
+  "end": "2026-12-18T01:14:46.691529+00:00"
  },
  "nodes": [
   {
@@ -161,6 +161,14 @@
    "y": -1.8592
   },
   {
+   "id": "hiero-cli",
+   "active": 3,
+   "total": 6,
+   "category": "Tooling / DevEx",
+   "x": 0.45,
+   "y": -3.8121
+  },
+  {
    "id": "hiero-block-node",
    "active": 3,
    "total": 4,
@@ -215,14 +223,6 @@
    "category": "EVM / smart contracts",
    "x": -0.7805,
    "y": -1.5902
-  },
-  {
-   "id": "hiero-cli",
-   "active": 2,
-   "total": 6,
-   "category": "Tooling / DevEx",
-   "x": 0.45,
-   "y": -3.8121
   },
   {
    "id": "hiero-sdk-js",
@@ -1550,6 +1550,6 @@
    "shared": 1
   }
  ],
- "generated_at": "2026-12-17T01:22:32.696726+00:00",
+ "generated_at": "2026-12-18T01:14:46.691529+00:00",
  "stale": false
 }

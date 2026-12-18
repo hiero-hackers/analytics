@@ -35,7 +35,7 @@
  "window": {
   "kind": "all",
   "days": null,
-  "end": "2026-12-17T01:01:44.699541+00:00"
+  "end": "2026-12-18T01:01:39.525950+00:00"
  },
  "series": [
   {
@@ -100,7 +100,7 @@
   },
   {
    "repo": "hiero-block-node",
-   "Unknown": 552,
+   "Unknown": 551,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -116,7 +116,7 @@
   },
   {
    "repo": "hiero-consensus-node",
-   "Unknown": 1525,
+   "Unknown": 1523,
    "Good First Issue": 3,
    "Beginner": 0,
    "Intermediate": 0,
@@ -131,8 +131,16 @@
    "Advanced": 0
   },
   {
+   "repo": "hiero-contracts",
+   "Unknown": 1,
+   "Good First Issue": 0,
+   "Beginner": 0,
+   "Intermediate": 0,
+   "Advanced": 0
+  },
+  {
    "repo": "hiero-cryptography",
-   "Unknown": 28,
+   "Unknown": 31,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -188,7 +196,7 @@
   },
   {
    "repo": "hiero-json-rpc-relay",
-   "Unknown": 61,
+   "Unknown": 60,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -204,7 +212,7 @@
   },
   {
    "repo": "hiero-mirror-node",
-   "Unknown": 217,
+   "Unknown": 216,
    "Good First Issue": 5,
    "Beginner": 0,
    "Intermediate": 0,
@@ -212,7 +220,7 @@
   },
   {
    "repo": "hiero-mirror-node-explorer",
-   "Unknown": 115,
+   "Unknown": 112,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -244,15 +252,15 @@
   },
   {
    "repo": "hiero-sdk-js",
-   "Unknown": 19,
-   "Good First Issue": 10,
+   "Unknown": 20,
+   "Good First Issue": 3,
    "Beginner": 0,
-   "Intermediate": 4,
+   "Intermediate": 3,
    "Advanced": 0
   },
   {
    "repo": "hiero-sdk-python",
-   "Unknown": 10,
+   "Unknown": 12,
    "Good First Issue": 0,
    "Beginner": 1,
    "Intermediate": 4,
@@ -308,7 +316,7 @@
   },
   {
    "repo": "solo",
-   "Unknown": 108,
+   "Unknown": 107,
    "Good First Issue": 1,
    "Beginner": 0,
    "Intermediate": 0,
@@ -347,6 +355,6 @@
    "Advanced": 0
   }
  ],
- "generated_at": "2026-12-17T01:01:44.699541+00:00",
+ "generated_at": "2026-12-18T01:01:39.525950+00:00",
  "stale": false
 }

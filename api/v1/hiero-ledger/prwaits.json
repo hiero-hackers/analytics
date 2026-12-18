@@ -61,58 +61,58 @@
  ],
  "rows": [
   {
-   "merged_prs": 32320,
-   "eligible_prs": 32307,
+   "merged_prs": 32372,
+   "eligible_prs": 32359,
    "incomplete_prs": 13,
-   "reviewed_prs": 31199,
+   "reviewed_prs": 31251,
    "reviewed_share": 96.6,
    "median_hours_to_first_review": 3.9,
    "p90_hours_to_first_review": 118.1,
    "median_hours_to_merge": 22.9,
-   "p90_hours_to_merge": 292.2
+   "p90_hours_to_merge": 292.7
   }
  ],
  "row_count": 1,
- "generated_at": "2026-12-17T01:22:14.019548+00:00",
+ "generated_at": "2026-12-18T01:14:28.640920+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
-    "merged_prs": 180,
-    "eligible_prs": 180,
+    "merged_prs": 213,
+    "eligible_prs": 213,
     "incomplete_prs": 0,
-    "reviewed_prs": 180,
+    "reviewed_prs": 213,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 9.4,
-    "p90_hours_to_first_review": 139.5,
-    "median_hours_to_merge": 47.5,
-    "p90_hours_to_merge": 361.7
+    "median_hours_to_first_review": 7.9,
+    "p90_hours_to_first_review": 131.2,
+    "median_hours_to_merge": 28.8,
+    "p90_hours_to_merge": 426.6
    }
   ],
   "30d": [
    {
-    "merged_prs": 629,
-    "eligible_prs": 629,
+    "merged_prs": 641,
+    "eligible_prs": 641,
     "incomplete_prs": 0,
-    "reviewed_prs": 622,
+    "reviewed_prs": 634,
     "reviewed_share": 98.9,
-    "median_hours_to_first_review": 7.9,
+    "median_hours_to_first_review": 8.8,
     "p90_hours_to_first_review": 132.7,
-    "median_hours_to_merge": 33.5,
-    "p90_hours_to_merge": 326.5
+    "median_hours_to_merge": 33.3,
+    "p90_hours_to_merge": 361.3
    }
   ],
   "365d": [
    {
-    "merged_prs": 9202,
-    "eligible_prs": 9202,
+    "merged_prs": 9216,
+    "eligible_prs": 9216,
     "incomplete_prs": 0,
-    "reviewed_prs": 9100,
+    "reviewed_prs": 9114,
     "reviewed_share": 98.9,
     "median_hours_to_first_review": 5.9,
-    "p90_hours_to_first_review": 136.4,
+    "p90_hours_to_first_review": 136.2,
     "median_hours_to_merge": 27.8,
-    "p90_hours_to_merge": 335.4
+    "p90_hours_to_merge": 336.1
    }
   ]
  },

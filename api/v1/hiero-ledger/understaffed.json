@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-17T01:22:32.627741+00:00",
+ "generated_at": "2026-12-18T01:14:46.622207+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -154,15 +154,15 @@
     "triage": 12
    },
    {
-    "repo": "homebrew-tools",
+    "repo": "hiero-sdk-go",
     "maintainers": 5,
     "active_maintainers": 0,
     "committers": 2,
-    "triage": 0
+    "triage": 10
    },
    {
-    "repo": "hiero-cli",
-    "maintainers": 6,
+    "repo": "homebrew-tools",
+    "maintainers": 5,
     "active_maintainers": 0,
     "committers": 2,
     "triage": 0
@@ -266,11 +266,11 @@
     "triage": 0
    },
    {
-    "repo": "hiero-sdk-go",
-    "maintainers": 5,
+    "repo": "hiero-cli",
+    "maintainers": 6,
     "active_maintainers": 1,
     "committers": 2,
-    "triage": 10
+    "triage": 0
    },
    {
     "repo": "tsc",
@@ -434,13 +434,6 @@
     "active_maintainers": 1,
     "committers": 2,
     "triage": 10
-   },
-   {
-    "repo": "hiero-cli",
-    "maintainers": 6,
-    "active_maintainers": 1,
-    "committers": 2,
-    "triage": 0
    },
    {
     "repo": "hiero-did-sdk-python",

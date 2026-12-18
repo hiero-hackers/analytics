@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-17T01:01:44.841243+00:00"
+  "end": "2026-12-18T01:01:39.661831+00:00"
  },
  "series": [
   {
@@ -85,22 +85,14 @@
   },
   {
    "repo": "hiero-consensus-node",
-   "Unknown": 23,
+   "Unknown": 21,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
    "Advanced": 0
   },
   {
-   "repo": "hiero-cryptography",
-   "Unknown": 4,
-   "Good First Issue": 0,
-   "Beginner": 0,
-   "Intermediate": 0,
-   "Advanced": 0
-  },
-  {
-   "repo": "hiero-enterprise-java",
+   "repo": "hiero-contracts",
    "Unknown": 1,
    "Good First Issue": 0,
    "Beginner": 0,
@@ -108,8 +100,16 @@
    "Advanced": 0
   },
   {
+   "repo": "hiero-cryptography",
+   "Unknown": 6,
+   "Good First Issue": 0,
+   "Beginner": 0,
+   "Intermediate": 0,
+   "Advanced": 0
+  },
+  {
    "repo": "hiero-json-rpc-relay",
-   "Unknown": 8,
+   "Unknown": 7,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -117,7 +117,7 @@
   },
   {
    "repo": "hiero-mirror-node",
-   "Unknown": 3,
+   "Unknown": 2,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
@@ -133,18 +133,18 @@
   },
   {
    "repo": "hiero-sdk-js",
-   "Unknown": 2,
-   "Good First Issue": 8,
+   "Unknown": 3,
+   "Good First Issue": 1,
    "Beginner": 0,
-   "Intermediate": 2,
+   "Intermediate": 1,
    "Advanced": 0
   },
   {
    "repo": "hiero-sdk-python",
-   "Unknown": 1,
+   "Unknown": 3,
    "Good First Issue": 0,
    "Beginner": 0,
-   "Intermediate": 1,
+   "Intermediate": 0,
    "Advanced": 0
   },
   {
@@ -157,13 +157,13 @@
   },
   {
    "repo": "solo",
-   "Unknown": 4,
+   "Unknown": 3,
    "Good First Issue": 0,
    "Beginner": 0,
    "Intermediate": 0,
    "Advanced": 0
   }
  ],
- "generated_at": "2026-12-17T01:01:44.841243+00:00",
+ "generated_at": "2026-12-18T01:01:39.661831+00:00",
  "stale": false
 }

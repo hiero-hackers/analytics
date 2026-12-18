@@ -424,10 +424,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-17T01:25:43.408495+00:00",
+ "generated_at": "2026-12-18T01:18:17.696578+00:00",
  "provenance": {
   "git_sha": "4430064",
-  "data_as_of": "2026-12-17T01:00:58.512871+00:00"
+  "data_as_of": "2026-12-18T01:01:11.113169+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -459,7 +459,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1558,
+     "row_count": 1560,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -573,7 +573,7 @@
      "id": "hip-evidence",
      "macro": "HIPs",
      "title": "Evidence (per PR)",
-     "row_count": 886,
+     "row_count": 887,
      "path": "hiero-ledger/hip-evidence.json"
     },
     {
@@ -1242,7 +1242,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-17T01:24:16.551060+00:00"
+      "generated_at": "2026-12-18T01:16:42.371902+00:00"
      }
     },
     {
@@ -1318,7 +1318,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-17T01:24:16.547566+00:00"
+      "generated_at": "2026-12-18T01:16:42.368326+00:00"
      }
     },
     {
@@ -1612,7 +1612,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1558,
+      "value": 1560,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1729,7 +1729,7 @@
      },
      {
       "label": "quiet permission-holders (180d+)",
-      "value": 104,
+      "value": 103,
       "note": "People holding a granted role who have had no tracked activity for 180 days or more \u2014 an access-hygiene list, not a judgement about the people on it.",
       "methodology": [
        "Take everyone holding a triage, committer, or maintainer role in any repository.",
@@ -1787,7 +1787,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1558
+     "count": 1560
     }
    }
   },
@@ -2880,13 +2880,6 @@
          "interactive": {
           "kind": "categories",
           "path": "LFDT-CLPR/charts/maintainer_pipeline_by_repo_30d.json"
-         }
-        },
-        {
-         "label": "Week",
-         "interactive": {
-          "kind": "categories",
-          "path": "LFDT-CLPR/charts/maintainer_pipeline_by_repo_7d.json"
          }
         }
        ],

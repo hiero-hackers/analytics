@@ -246,7 +246,7 @@
   }
  ],
  "row_count": 15,
- "generated_at": "2026-12-17T01:24:52.219365+00:00",
+ "generated_at": "2026-12-18T01:17:18.728009+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -261,31 +261,19 @@
     "p90_hours_to_first_review": null,
     "median_hours_to_merge": 48.5,
     "p90_hours_to_merge": null
-   },
-   {
-    "repo": "hiero-hackers/hiero-enterprise-js",
-    "merged_prs": 1,
-    "eligible_prs": 1,
-    "incomplete_prs": 0,
-    "reviewed_prs": 0,
-    "reviewed_share": 0.0,
-    "median_hours_to_first_review": null,
-    "p90_hours_to_first_review": null,
-    "median_hours_to_merge": 11.7,
-    "p90_hours_to_merge": null
    }
   ],
   "30d": [
    {
     "repo": "hiero-hackers/analytics",
-    "merged_prs": 7,
-    "eligible_prs": 7,
+    "merged_prs": 6,
+    "eligible_prs": 6,
     "incomplete_prs": 0,
-    "reviewed_prs": 7,
+    "reviewed_prs": 6,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 23.1,
+    "median_hours_to_first_review": 23.0,
     "p90_hours_to_first_review": null,
-    "median_hours_to_merge": 48.5,
+    "median_hours_to_merge": 35.8,
     "p90_hours_to_merge": null
    },
    {
