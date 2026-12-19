@@ -424,10 +424,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-18T01:18:17.696578+00:00",
+ "generated_at": "2026-12-19T01:22:37.903615+00:00",
  "provenance": {
   "git_sha": "4430064",
-  "data_as_of": "2026-12-18T01:01:11.113169+00:00"
+  "data_as_of": "2026-12-19T01:01:27.705765+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -573,7 +573,7 @@
      "id": "hip-evidence",
      "macro": "HIPs",
      "title": "Evidence (per PR)",
-     "row_count": 887,
+     "row_count": 890,
      "path": "hiero-ledger/hip-evidence.json"
     },
     {
@@ -1242,7 +1242,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-18T01:16:42.371902+00:00"
+      "generated_at": "2026-12-19T01:21:02.310819+00:00"
      }
     },
     {
@@ -1318,7 +1318,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-18T01:16:42.368326+00:00"
+      "generated_at": "2026-12-19T01:21:02.306554+00:00"
      }
     },
     {
@@ -2329,7 +2329,7 @@
      },
      {
       "label": "active last month %",
-      "value": "25%",
+      "value": "22%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -2881,6 +2881,13 @@
           "kind": "categories",
           "path": "LFDT-CLPR/charts/maintainer_pipeline_by_repo_30d.json"
          }
+        },
+        {
+         "label": "Week",
+         "interactive": {
+          "kind": "categories",
+          "path": "LFDT-CLPR/charts/maintainer_pipeline_by_repo_7d.json"
+         }
         }
        ],
        "note": "Each bar is a repository, counting people active there over the selected span (the tabs match the over-time card: all time, 1 year, 1 month, week), grouped by the governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). A person active in several repos is counted in each; smaller repos are pooled into 'Other Repos'.",
@@ -3336,7 +3343,7 @@
      },
      {
       "label": "open PRs %",
-      "value": "65%",
+      "value": "71%",
       "note": "The share of contributors who have authored at least one pull request. Used as the proxy for \u201cwrites code\u201d: commits themselves are not ingested, only PRs.",
       "methodology": [
        "Count contributors whose all-time PRs-opened total is above zero.",

@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-18T01:04:42.357540+00:00"
+  "end": "2026-12-19T01:04:35.768677+00:00"
  },
  "series": [
   {
@@ -56,15 +56,15 @@
  "rows": [
   {
    "repo": "hiero-consensus-node",
-   "general_user": 4,
+   "general_user": 6,
    "triage": 1,
    "committer": 20,
    "maintainer": 9
   },
   {
    "repo": "hiero-sdk-js",
-   "general_user": 19,
-   "triage": 1,
+   "general_user": 16,
+   "triage": 0,
    "committer": 0,
    "maintainer": 2
   },
@@ -76,25 +76,18 @@
    "maintainer": 2
   },
   {
-   "repo": "hiero-cryptography",
-   "general_user": 7,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 2
-  },
-  {
    "repo": "hiero-block-node",
-   "general_user": 2,
+   "general_user": 3,
    "triage": 1,
    "committer": 3,
    "maintainer": 2
   },
   {
-   "repo": "solo",
-   "general_user": 3,
+   "repo": "hiero-cryptography",
+   "general_user": 6,
    "triage": 0,
-   "committer": 2,
-   "maintainer": 3
+   "committer": 0,
+   "maintainer": 2
   },
   {
    "repo": "hiero-sdk-python",
@@ -104,10 +97,17 @@
    "maintainer": 4
   },
   {
-   "repo": "hiero-json-rpc-relay",
-   "general_user": 2,
+   "repo": "solo",
+   "general_user": 3,
    "triage": 0,
-   "committer": 2,
+   "committer": 1,
+   "maintainer": 3
+  },
+  {
+   "repo": "hiero-sdk-go",
+   "general_user": 3,
+   "triage": 0,
+   "committer": 1,
    "maintainer": 1
   },
   {
@@ -118,17 +118,17 @@
    "maintainer": 1
   },
   {
+   "repo": "hiero-json-rpc-relay",
+   "general_user": 2,
+   "triage": 0,
+   "committer": 2,
+   "maintainer": 1
+  },
+  {
    "repo": "hiero-sdk-tck",
    "general_user": 2,
    "triage": 0,
    "committer": 0,
-   "maintainer": 2
-  },
-  {
-   "repo": "hiero-mirror-node-explorer",
-   "general_user": 1,
-   "triage": 0,
-   "committer": 1,
    "maintainer": 2
   },
   {
@@ -139,22 +139,15 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-website",
+   "repo": "hiero-mirror-node-explorer",
    "general_user": 1,
    "triage": 0,
    "committer": 0,
    "maintainer": 2
   },
   {
-   "repo": "hiero-sdk-go",
-   "general_user": 2,
-   "triage": 0,
-   "committer": 1,
-   "maintainer": 0
-  },
-  {
-   "repo": "hiero-enterprise-java",
-   "general_user": 0,
+   "repo": "hiero-website",
+   "general_user": 1,
    "triage": 0,
    "committer": 0,
    "maintainer": 2
@@ -164,6 +157,20 @@
    "general_user": 1,
    "triage": 0,
    "committer": 0,
+   "maintainer": 1
+  },
+  {
+   "repo": "hiero-ethereum-execution-spec-tests",
+   "general_user": 1,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 1
+  },
+  {
+   "repo": "heka-identity-platform",
+   "general_user": 0,
+   "triage": 0,
+   "committer": 1,
    "maintainer": 1
   },
   {
@@ -181,14 +188,14 @@
    "maintainer": 1
   },
   {
-   "repo": "hiero-solo-action",
+   "repo": "hiero-contracts",
    "general_user": 1,
    "triage": 0,
    "committer": 0,
-   "maintainer": 1
+   "maintainer": 0
   },
   {
-   "repo": "heka-identity-platform",
+   "repo": "hiero-consensus-specifications",
    "general_user": 0,
    "triage": 0,
    "committer": 0,
@@ -202,18 +209,11 @@
    "maintainer": 0
   },
   {
-   "repo": "hiero-consensus-specifications",
+   "repo": "hiero-enterprise-java",
    "general_user": 0,
    "triage": 0,
    "committer": 0,
    "maintainer": 1
-  },
-  {
-   "repo": "hiero-contracts",
-   "general_user": 1,
-   "triage": 0,
-   "committer": 0,
-   "maintainer": 0
   },
   {
    "repo": "hiero-sdk-cpp",
@@ -223,7 +223,14 @@
    "maintainer": 0
   },
   {
-   "repo": "hiero-ethereum-execution-spec-tests",
+   "repo": "hiero-solo-action",
+   "general_user": 1,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 0
+  },
+  {
+   "repo": "sdk-collaboration-hub",
    "general_user": 1,
    "triage": 0,
    "committer": 0,
@@ -231,6 +238,6 @@
   }
  ],
  "note": "Each bar is a repository, counting people active there over the selected span, grouped by the current governance role they hold in that repo (general \u2192 triage \u2192 committer \u2192 maintainer). The chart shows the busiest repositories first; the data view lists every repository.",
- "generated_at": "2026-12-18T01:04:42.357540+00:00",
+ "generated_at": "2026-12-19T01:04:35.768677+00:00",
  "stale": false
 }

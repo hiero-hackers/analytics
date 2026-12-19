@@ -1977,6 +1977,20 @@
   {
    "hip": 1299,
    "hip_title": "Node Account ID Refinements for Dynamic Address Book",
+   "repo": "hiero-ledger/hiero-sdk-cpp",
+   "pr_number": 1750,
+   "pr_title": "fix: match address book endpoints on any port when updating node account IDs",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": ". So far, address-book account changes (HIP-1299) were never applied for default clients",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-cpp/pull/1750"
+  },
+  {
+   "hip": 1299,
+   "hip_title": "Node Account ID Refinements for Dynamic Address Book",
    "repo": "hiero-ledger/hiero-sdk-go",
    "pr_number": 1547,
    "pr_title": "HIP-1299: Changing Node Account IDs",
@@ -7157,6 +7171,20 @@
   {
    "hip": 1010,
    "hip_title": "Update Token Custom Fee Schedules via Smart Contracts",
+   "repo": "hiero-ledger/hiero-consensus-node",
+   "pr_number": 28618,
+   "pr_title": "test: Document the denomination precedence of HTS custom fee updates",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2026-12-18 16:51:01+00:00",
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "8 says exactly one value should be set. HIP-1010, which added the update functions, does",
+   "url": "https://github.com/hiero-ledger/hiero-consensus-node/pull/28618"
+  },
+  {
+   "hip": 1010,
+   "hip_title": "Update Token Custom Fee Schedules via Smart Contracts",
    "repo": "hiero-ledger/hiero-mirror-node",
    "pr_number": 9435,
    "pr_title": "Bump com.hedera.hashgraph:app from 0.53.5 to 0.54.0",
@@ -9288,8 +9316,8 @@
    "repo": "hiero-ledger/hiero-consensus-node",
    "pr_number": 27491,
    "pr_title": "fix: reject system updates in atomic batches and keep in-memory system state consistent with committed state",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
+   "pr_state": "MERGED",
+   "pr_merged_at": "2026-12-18 14:36:47+00:00",
    "match_sources": "body",
    "qualifier": null,
    "counted": true,
@@ -11332,8 +11360,8 @@
    "repo": "hiero-ledger/hiero-consensus-node",
    "pr_number": 27491,
    "pr_title": "fix: reject system updates in atomic batches and keep in-memory system state consistent with committed state",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
+   "pr_state": "MERGED",
+   "pr_merged_at": "2026-12-18 14:36:47+00:00",
    "match_sources": "body",
    "qualifier": null,
    "counted": true,
@@ -12419,6 +12447,20 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-js/pull/4393"
   },
   {
+   "hip": 358,
+   "hip_title": "Allow Token Create Through Hedera Token Service Precompiled Contract",
+   "repo": "hiero-ledger/hiero-consensus-node",
+   "pr_number": 28618,
+   "pr_title": "test: Document the denomination precedence of HTS custom fee updates",
+   "pr_state": "MERGED",
+   "pr_merged_at": "2026-12-18 16:51:01+00:00",
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "act rejects these combinations, because HIP-358 says exactly one value should be set. H",
+   "url": "https://github.com/hiero-ledger/hiero-consensus-node/pull/28618"
+  },
+  {
    "hip": 206,
    "hip_title": "Hedera Token Service Precompiled Contract for Hedera SmartContract Service",
    "repo": "hiero-ledger/hiero-consensus-node",
@@ -12489,8 +12531,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 887,
- "generated_at": "2026-12-18T01:16:42.364433+00:00",
+ "row_count": 890,
+ "generated_at": "2026-12-19T01:21:02.301497+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"
