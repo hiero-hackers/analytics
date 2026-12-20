@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-19T01:19:17.440967+00:00",
+ "generated_at": "2026-12-20T01:22:28.870391+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -117,6 +117,13 @@
     "active_maintainers": 0,
     "committers": 0,
     "triage": 15
+   },
+   {
+    "repo": "hiero-solo-action",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 0,
+    "triage": 0
    },
    {
     "repo": "tsc-eligibility-check",
@@ -224,11 +231,11 @@
     "triage": 0
    },
    {
-    "repo": "hiero-solo-action",
+    "repo": "hiero-enterprise-java",
     "maintainers": 3,
     "active_maintainers": 1,
-    "committers": 0,
-    "triage": 0
+    "committers": 2,
+    "triage": 12
    },
    {
     "repo": "hiero-improvement-proposals",

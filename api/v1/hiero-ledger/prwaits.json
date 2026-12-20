@@ -73,46 +73,46 @@
   }
  ],
  "row_count": 1,
- "generated_at": "2026-12-19T01:18:57.428416+00:00",
+ "generated_at": "2026-12-20T01:22:10.535104+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
-    "merged_prs": 221,
-    "eligible_prs": 221,
+    "merged_prs": 219,
+    "eligible_prs": 219,
     "incomplete_prs": 0,
-    "reviewed_prs": 221,
+    "reviewed_prs": 219,
     "reviewed_share": 100.0,
     "median_hours_to_first_review": 12.3,
     "p90_hours_to_first_review": 145.3,
     "median_hours_to_merge": 47.0,
-    "p90_hours_to_merge": 525.7
+    "p90_hours_to_merge": 525.9
    }
   ],
   "30d": [
    {
-    "merged_prs": 640,
-    "eligible_prs": 640,
+    "merged_prs": 599,
+    "eligible_prs": 599,
     "incomplete_prs": 0,
-    "reviewed_prs": 633,
-    "reviewed_share": 98.9,
-    "median_hours_to_first_review": 8.9,
-    "p90_hours_to_first_review": 132.7,
-    "median_hours_to_merge": 37.6,
-    "p90_hours_to_merge": 408.4
+    "reviewed_prs": 592,
+    "reviewed_share": 98.8,
+    "median_hours_to_first_review": 7.9,
+    "p90_hours_to_first_review": 131.3,
+    "median_hours_to_merge": 34.2,
+    "p90_hours_to_merge": 411.9
    }
   ],
   "365d": [
    {
-    "merged_prs": 9207,
-    "eligible_prs": 9207,
+    "merged_prs": 9184,
+    "eligible_prs": 9184,
     "incomplete_prs": 0,
-    "reviewed_prs": 9105,
+    "reviewed_prs": 9082,
     "reviewed_share": 98.9,
     "median_hours_to_first_review": 5.9,
-    "p90_hours_to_first_review": 136.2,
-    "median_hours_to_merge": 27.9,
-    "p90_hours_to_merge": 336.5
+    "p90_hours_to_first_review": 136.3,
+    "median_hours_to_merge": 28.2,
+    "p90_hours_to_merge": 336.7
    }
   ]
  },
