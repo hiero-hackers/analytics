@@ -117,6 +117,7 @@ def _activity(repo: str, actor: str, activity_type: str, days_ago: int, number: 
         target_type="pull_request" if "pull" in activity_type else "issue",
         target_number=number,
         target_author=target_author or actor,
+        detail="APPROVED" if activity_type == "reviewed_pull_request" else None,
     )
 
 
@@ -548,20 +549,26 @@ def test_pr_responsiveness_publishes_real_waits_and_incomplete_counts(outputs_ro
         api = outputs_root / "data" / "api" / "v1" / org
         section = json.loads((api / "prwaits.json").read_text())
         row = section["rows"][0]
-        assert row["eligible_prs"] == row["reviewed_prs"] == 1
-        assert row["incomplete_prs"] == 25
+        assert row["observed_prs"] == 76
+        assert row["eligible_prs"] == 26
+        assert row["reviewed_prs"] == 1
+        assert row["unreviewed_prs"] == 25
+        assert row["incomplete_prs"] == 50
         assert row["merged_prs"] == 26
-        assert row["reviewed_share"] == 100
+        assert row["timed_merged_prs"] == 1
+        assert row["reviewed_share"] == 3.8
         assert row["median_hours_to_first_review"] == 168
         assert row["median_hours_to_merge"] == 192
         assert row["p90_hours_to_merge"] is None
-        assert section["periods"]["7d"][0]["median_hours_to_merge"] == 192
+        assert section["periods"]["7d"][0]["median_hours_to_merge"] is None
+        assert section["periods"]["7d"][0]["reviewed_share"] == 0
+        assert section["periods"]["30d"][0]["median_hours_to_merge"] == 192
 
         repositories = json.loads((api / "prwaitsrepo.json").read_text())
         assert repositories["rows"][0]["repo"] == f"{org}/sdk-python"
         assert repositories["rows"][0]["median_hours_to_merge"] == 192
         monthly = json.loads((api / "prwaitsmonthly.json").read_text())
-        assert sum(row["eligible_prs"] for row in monthly["rows"]) == 1
+        assert sum(row["eligible_prs"] for row in monthly["rows"]) == 26
 
 
 def test_data_api_emits_the_bespoke_views(outputs_root: Path):

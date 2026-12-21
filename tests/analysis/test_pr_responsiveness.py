@@ -51,7 +51,7 @@ def _created(hours=0, **kwargs):
 
 
 def _review(hours=1, **kwargs):
-    return _event("reviewed_pull_request", hours, **{"actor": "bob", **kwargs})
+    return _event("reviewed_pull_request", hours, **{"actor": "bob", "detail": "APPROVED", **kwargs})
 
 
 def _merged(hours=2, **kwargs):
@@ -80,8 +80,8 @@ def test_earliest_qualifying_review_and_automated_merge():
     row = _observations(list(reversed(records))).iloc[0]
     assert row["eligible"]
     assert row["author"] == "alice"
-    assert row["first_review_at"] == START + timedelta(hours=2.25)
-    assert row["hours_to_first_review"] == 2.25
+    assert row["first_review_at"] == START + timedelta(hours=3)
+    assert row["hours_to_first_review"] == 3
     assert row["hours_to_merge"] == 6
 
 
@@ -99,12 +99,58 @@ def test_join_uses_repository_and_pr_number_and_ignores_issue_events():
         _created(number=2),  # unmerged PR
         _review(1, number=3),  # review with no corresponding merge
     ]
-    frame = _observations(records).set_index("repo")
-    assert len(frame) == 2
-    assert frame.loc[REPO, "hours_to_merge"] == 4
-    assert frame.loc[other, "hours_to_merge"] == 6
-    assert frame.loc[REPO, "hours_to_first_review"] == 1
-    assert pd.isna(frame.loc[other, "hours_to_first_review"])
+    frame = _observations(records).set_index(["repo", "pr_number"])
+    assert len(frame) == 4
+    assert frame.loc[(REPO, 1), "hours_to_merge"] == 4
+    assert frame.loc[(other, 1), "hours_to_merge"] == 6
+    assert frame.loc[(REPO, 1), "hours_to_first_review"] == 1
+    assert pd.isna(frame.loc[(other, 1), "hours_to_first_review"])
+    assert frame.loc[(REPO, 2), "eligible"]
+    assert pd.isna(frame.loc[(REPO, 2), "hours_to_merge"])
+    assert not frame.loc[(REPO, 3), "eligible"]
+
+
+def test_unmerged_prs_contribute_to_feedback_latency_and_coverage():
+    """Only substantive human reviews qualify; unmerged PRs remain in the population."""
+    records = [
+        _created(),
+        _review(1, detail="COMMENTED"),
+        _review(2, detail="CHANGES_REQUESTED"),
+        _review(3),
+        _created(number=2),
+        _review(number=2, detail="COMMENTED"),
+        _review(2, number=2, detail="DISMISSED"),
+        _review(3, number=2, detail=None),
+        _review(4, number=2, actor="alice"),
+        _review(5, number=2, actor="dependabot"),
+        _created(number=3),
+        _created(number=4, actor="dependabot"),
+        _created(number=5),
+        _review(4, number=5),
+        _created(number=6),
+        _merged(6, number=6),
+        _review(7, number=6),
+    ]
+    prs = _observations(records)
+    assert prs["pr_number"].tolist() == [1, 2, 3, 5, 6]
+    row = responsiveness_summary(prs).iloc[0]
+    assert row["observed_prs"] == row["eligible_prs"] == 5
+    assert row["reviewed_prs"] == 2
+    assert row["unreviewed_prs"] == 3
+    assert row["reviewed_share"] == 40
+    assert row["merged_prs"] == row["timed_merged_prs"] == 1
+    assert row["median_hours_to_first_review"] == 3
+    assert row["median_hours_to_merge"] == 6
+
+
+def test_no_merge_evidence_is_not_required_for_review_wait():
+    """An entirely unmerged cohort can still have measured feedback."""
+    row = responsiveness_summary(_observations([_created(), _review(), _created(number=2)])).iloc[0]
+    assert row["observed_prs"] == row["eligible_prs"] == 2
+    assert row["merged_prs"] == row["timed_merged_prs"] == 0
+    assert row["reviewed_share"] == 50
+    assert row["median_hours_to_first_review"] == 1
+    assert pd.isna(row["median_hours_to_merge"])
 
 
 def test_identical_lifecycle_evidence_is_not_counted_twice():
@@ -185,8 +231,8 @@ def test_utc_elapsed_time_ignores_local_offset():
     assert row["hours_to_merge"] == 3
 
 
-def test_as_of_and_period_boundaries_use_merge_not_creation():
-    """Keep old creations for new merges; exclude later evidence and include the cutoff itself."""
+def test_as_of_and_period_boundaries_use_creation_not_merge():
+    """Keep later feedback in the creation cohort, but never look past the as-of instant."""
     cutoff = NOW - timedelta(days=7)
     hours = (cutoff - START) / timedelta(hours=1)
     end_hours = (NOW - START) / timedelta(hours=1)
@@ -194,30 +240,39 @@ def test_as_of_and_period_boundaries_use_merge_not_creation():
         _created(),
         _review(),
         _merged(hours),
-        _created(number=2),
-        _merged(hours - 1 / 3600, number=2),
-        _created(number=3),
+        _created(hours - 1 / 3600, number=2),
+        _merged(hours + 1, number=2),
+        _created(hours, number=3),
+        _review(end_hours, number=3),
         _merged(end_hours, number=3),
-        _created(number=4),
+        _created(hours + 1, number=4),
         _merged(end_hours + 1 / 3600, number=4),
-        replace(_merged(number=5), occurred_at=None),
-        _created(number=5),
+        _review(end_hours + 1 / 3600, number=4),
+        _created(end_hours, number=5),
+        _created(end_hours + 1 / 3600, number=6),
+        _review(hours, number=7),
+        _created(hours, number=8),
+        _created(hours + 1, number=8),
     ]
     prs = _observations(records)
-    assert prs["pr_number"].tolist() == [1, 2, 3]
+    assert prs["pr_number"].tolist() == [1, 2, 3, 4, 5, 7, 8]
     summary = responsiveness_summary(prs, cutoff).iloc[0]
-    assert summary["eligible_prs"] == 2
-    assert summary["reviewed_prs"] == 1
-    assert summary["median_hours_to_first_review"] == 1
-    assert summary["median_hours_to_merge"] == (hours + end_hours) / 2
+    assert summary["observed_prs"] == summary["eligible_prs"] == 3
+    assert summary["reviewed_prs"] == summary["merged_prs"] == 1
+    assert summary["unreviewed_prs"] == 2
+    assert summary["median_hours_to_first_review"] == end_hours - hours
+    assert summary["median_hours_to_merge"] == end_hours - hours
+    assert responsiveness_summary(prs).iloc[0]["incomplete_prs"] == 2
+    assert monthly_responsiveness(prs)["observed_prs"].sum() == 5
 
 
-def test_conflicting_merge_is_counted_once_in_earliest_observed_window():
-    """Ambiguous merge evidence affects coverage but not latency or later-window counts."""
-    cutoff = START + timedelta(hours=5)
+def test_conflicting_merge_is_diagnostic_in_creation_cohort():
+    """Conflicting merge evidence is counted once, but cannot be timed."""
     prs = _observations([_created(), _merged(4), _merged(6)])
-    assert responsiveness_summary(prs).iloc[0]["incomplete_prs"] == 1
-    assert responsiveness_summary(prs, cutoff).iloc[0]["merged_prs"] == 0
+    row = responsiveness_summary(prs, START).iloc[0]
+    assert row["observed_prs"] == row["merged_prs"] == row["incomplete_prs"] == 1
+    assert row["timed_merged_prs"] == 0
+    assert responsiveness_summary(prs, START + timedelta(hours=5)).iloc[0]["merged_prs"] == 0
 
 
 def test_percentiles_use_independent_sample_sizes_and_linear_interpolation():
@@ -257,8 +312,8 @@ def test_org_summary_aggregates_prs_not_repository_medians():
     assert responsiveness_summary(prs, NOW, by_repo=True).empty
 
 
-def test_monthly_uses_utc_merge_month_and_omits_empty_months():
-    """Cross-month lifecycles are assigned to the merge month, not creation month."""
+def test_monthly_uses_utc_creation_month_and_omits_empty_months():
+    """Cross-month lifecycles stay in their creation month."""
     records = [
         _created(-24 * 45),
         _merged(1),
@@ -266,7 +321,7 @@ def test_monthly_uses_utc_merge_month_and_omits_empty_months():
         _merged(240, number=2),
     ]
     monthly = monthly_responsiveness(_observations(records))
-    assert monthly["month"].tolist() == ["2026-05", "2026-06"]
+    assert monthly["month"].tolist() == ["2026-04", "2026-05"]
     assert monthly["merged_prs"].tolist() == [1, 1]
     assert monthly["median_hours_to_merge"].tolist() == [1081, 240]
     assert monthly["reviewed_prs"].tolist() == [0, 0]

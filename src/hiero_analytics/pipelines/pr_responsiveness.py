@@ -29,14 +29,14 @@ def main(org: str = ORG, *, now: datetime | None = None) -> None:
     now = now if now is not None else datetime.now(UTC)
     prs = pr_response_times(records, now=now)
     logger.info(
-        "PR responsiveness for %s: %d observed merges, %d eligible for timing",
+        "PR responsiveness for %s: %d observed PRs, %d eligible for timing",
         org,
         len(prs),
         int(prs["eligible"].sum()),
     )
 
-    # Use one end instant and shared activity periods. Select by merge time
-    # after joining the all-time lifecycle, not by cutting off creation/reviews.
+    # Use one end instant and shared activity periods. Select by creation time
+    # after joining the all-time lifecycle, so later feedback is not dropped.
     for filename, by_repo in ((PR_RESPONSIVENESS_FILE, False), (PR_RESPONSIVENESS_BY_REPO_FILE, True)):
         base = responsiveness_summary(prs, by_repo=by_repo)
         save_dataframe(base.assign(window_end=now.isoformat()), org_data_dir / filename)

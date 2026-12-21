@@ -8,40 +8,36 @@ query, API calls beyond the shared dataset loader, or frontend-specific logic.
 
 ## Population and event definitions
 
-A PR is identified by the pair (full repository name, PR number). Only PRs with
-a recorded merge event and usable merge timestamp at or before the run's UTC
-as-of instant are observed. Open PRs and PRs closed without merge are excluded;
-these measurements can therefore understate delays across all PRs.
+A PR is identified by (full repository name, PR number). Every PR with a
+dated creation, review or merge event through the run's UTC as-of instant is
+observed, including PRs that have not merged. The activity store does not
+distinguish open PRs from PRs closed without a merge.
 
-- **Eligible PRs:** observed merged PRs with a known human creation actor, one
-  unique creation timestamp, and one unique merge timestamp no earlier than
-  creation. Duplicate events at the same time do not inflate the counts.
-- **Incomplete PRs:** observed merged PRs without reliable creation or merge
-  evidence (including missing creation, inconsistent dates or conflicting
-  creation authors). These are counted, but never used for durations. A PR with
-  conflicting merge dates is counted in the earliest observed merge's window
-  solely for diagnostics; neither conflicting date is used to compute waits.
-  A missing or unparseable merge time cannot establish a window and is omitted.
-  The historical store may lack events due to cutoffs, old snapshots,
-  unavailable/deleted actors, or ingestion failures; a review or merge time
-  must never be substituted for the creation time.
-- **Bots:** exclude known bot-authored PRs using `domain.bots.is_bot_login`.
-  If creation evidence is missing, a unique merge event's target author can
-  identify a known bot author, but cannot establish eligibility. A human PR
-  merged by a bot or with an unavailable merge actor still counts when the
-  creation and merge evidence is valid. Truly unknown authors remain incomplete;
-  bot identity is retained on merge events only, not on human activity events.
-- **First review:** the earliest recorded submitted, non-pending GitHub
-  pull-request review by someone other than the creation actor, excluding
-  known bots. GitHub logins are matched case-insensitively. Submitted review
-  states, including comment-only reviews, count; standalone issue/PR comments
-  do not. Reviews before creation or after merge do not count.
-- **Time to first review:** first qualifying review timestamp minus creation
-  timestamp in elapsed hours. A PR with no qualifying review *observed* has
-  no value for this metric, not zero.
-- **Time to merge:** merge timestamp minus creation timestamp in elapsed hours.
-  A zero-hour wait is valid when the timestamps match. Both metrics include
-  nights, weekends and holidays; they are not business-hour or SLA measures.
+- **Eligible PRs:** observed PRs with a known human creation actor and one
+  unique creation timestamp. A merge is optional; if observed, it must have a
+  unique timestamp no earlier than creation. Identical events do not inflate
+  counts.
+- **Incomplete PRs:** observations with missing or conflicting creation or
+  merge evidence. They are counted but never timed. Missing or conflicting
+  creation timestamps appear only in all-time counts, not in a dated cohort.
+  Review or merge time is never substituted for creation time.
+- **Bots:** known bot-authored PRs are excluded. If creation evidence is
+  missing, a unique merge target author can identify a bot, but cannot
+  establish eligibility. Automated merges of human-authored PRs count.
+  Unknown authors remain incomplete; the shared activity store may omit bot
+  authors or unavailable actors.
+- **First review:** the earliest recorded approval (APPROVED) or request for
+  changes (CHANGES_REQUESTED) by a human other than the PR author. Comment-only,
+  pending, dismissed and unknown review states do not count. Logins are
+  matched case-insensitively. Reviews before creation, after the as-of instant,
+  or after an observed merge do not count. The stored review state is the
+  state at collection time, not a history of state changes.
+- **Time to first review:** elapsed hours from creation to first qualifying
+  review, only when such a review is observed. No observed feedback is not
+  a zero-hour wait and is not proof that none occurred.
+- **Time to merge:** elapsed hours from creation to merge, only for eligible
+  PRs with a merge. Both waits include nights, weekends and holidays; an
+  actual zero-hour wait is valid.
 
 No first-time/established contributor cohort is advertised. Even the
 all-history activity dataset does not prove an author's first-ever contribution
@@ -77,23 +73,30 @@ Once the refresh succeeds, the same pipeline can run offline.
 ## Aggregation and outputs
 
 The lifecycle join happens before period filtering. Reporting windows use the
-merge timestamp, with inclusive start and end bounds. The Week, 1 month and
-1 year windows are the rolling elapsed-day definitions in `domain/periods.py`;
-all-time means all observed data through the as-of instant. Monthly summaries
-group by UTC merge month; months with no observed merges are omitted and the
-latest month may be partial.
+creation timestamp with inclusive bounds. The Week, 1 month and 1 year
+windows use the rolling elapsed-day definitions in `domain/periods.py`.
+All-time includes incomplete observations with unknown creation dates.
+Monthly summaries group by UTC creation month; months without known creations
+are omitted.
 
 Each row contains:
 
-- Observed merged PRs = eligible + incomplete.
-- Reviewed PRs = eligible PRs with a qualifying review observed; the reviewed
-  share divides this count by eligible PRs (blank for an empty denominator).
-- Median and 90th percentile elapsed hours, computed over valid samples for
-  each duration independently, using linear interpolation. Medians require
-  at least one observation. The 90th percentile requires at least ten
-  observations of its own metric; ten eligible PRs may still have too few
-  qualifying reviews. Read both statistics alongside the sample counts. A
-  blank statistic is unavailable, not a zero wait.
+- Observed PRs = eligible + incomplete.
+- Eligible PRs = reviewed + no feedback observed; reviewed share is reviewed
+  divided by eligible (blank when none are eligible).
+- Observed merged PRs include incomplete merges; timed merged PRs are the
+  sample for merge waits.
+- Median and 90th percentile elapsed hours are calculated independently for
+  review and merge, using linear interpolation. Medians require at least one
+  observation and 90th percentiles require ten observations of that metric.
+  A blank statistic is unavailable, not a zero wait.
+
+Recent creation cohorts have had less time to receive feedback or merge.
+Review waits describe only observed qualifying reviews, not the waiting time
+of the unreviewed population. Read review share and sample counts alongside
+the waits. The new population, review definition and creation-date windows
+differ from the former merged-only metrics; old and new snapshots should not
+be compared as if they measured the same thing.
 
 The organisation summary has a row even for zero observations; repository
 rows only appear for repositories with observations in the requested period.
@@ -121,7 +124,7 @@ uv run hiero-analytics data_api
 ```
 
 Inspect the CSVs under `outputs/data/org/<org>/`. Check observed, eligible,
-incomplete and reviewed counts and compare medians and 90th percentiles for
+incomplete, reviewed, no-feedback and timed-merge counts and compare medians and 90th percentiles for
 each window. The sidecars identify the revision and source dataset freshness.
 An older snapshot can undercount recent periods; do not treat a stale dataset
 or a missing review observation as proof of prompt or delayed feedback.

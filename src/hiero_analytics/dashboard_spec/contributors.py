@@ -114,28 +114,46 @@ CHART_MACRO = {
 # cannot drift between the overall, repository, and monthly views.
 _PR_WAIT_COLUMNS = [
     Column(
+        "observed_prs",
+        "Observed PRs",
+        format="number",
+        description="Distinct PRs with dated activity, excluding known bot authors.",
+    ),
+    Column(
         "merged_prs",
         "Observed merged PRs",
         format="number",
         description="Distinct PRs with recorded merge evidence; known bot authors are excluded.",
     ),
     Column(
+        "timed_merged_prs",
+        "Timed merged PRs",
+        format="number",
+        description="Merged PRs with reliable creation and merge evidence.",
+    ),
+    Column(
         "eligible_prs",
         "Eligible PRs",
         format="number",
-        description="Merged PRs with a human author and reliable creation and merge timestamps.",
+        description="PRs with a known human author and reliable creation evidence; any observed merge must be consistent.",
     ),
     Column(
         "incomplete_prs",
         "Incomplete PRs",
         format="number",
-        description="Observed merged PRs excluded from timing because lifecycle evidence is missing or conflicting.",
+        description="Observed PRs excluded from timing because lifecycle evidence is missing or conflicting.",
     ),
     Column(
         "reviewed_prs",
         "Reviewed PRs",
         format="number",
-        description="Eligible PRs with a submitted non-author, non-bot review observed before or at merge.",
+        description="Eligible PRs with an approval or changes requested by another human before or at merge, if merged.",
+    ),
+    Column(
+        "unreviewed_prs",
+        "No feedback observed",
+        format="number",
+        description="Eligible PRs with no qualifying review observed; includes PRs closed without feedback.",
     ),
     Column(
         "reviewed_share",
@@ -159,21 +177,18 @@ _PR_WAIT_COLUMNS = [
         "median_hours_to_merge",
         "Median time to merge (hours)",
         format="number",
-        description="Median elapsed hours between creation and merge, among eligible PRs.",
+        description="Median elapsed hours between creation and merge, among timed merged PRs.",
     ),
     Column(
         "p90_hours_to_merge",
         "90th percentile time to merge (hours)",
         format="number",
-        description="90th percentile elapsed hours to merge; blank with fewer than 10 eligible PRs.",
+        description="90th percentile elapsed hours to merge; blank with fewer than 10 timed merged PRs.",
     ),
 ]
 _PR_WAIT_NOTE = (
-    "Merged PRs only, grouped by merge date (UTC). Waits use elapsed hours, including weekends. "
-    "Known bot authors, bot reviewers and self-reviews are excluded; automated merges of human-authored PRs count. "
-    "PRs with incomplete lifecycle evidence do not contribute to waits. The first-review statistics use only PRs "
-    "with a qualifying submitted review; a blank is not a zero wait. The 90th percentile requires 10 observations "
-    "for its own metric. Open and abandoned PRs are excluded, so these results may understate contributor wait times."
+    "All observed PRs, grouped by creation date (UTC). Feedback means the first human approval or changes requested. "
+    "Recent PRs may still be waiting; review waits use reviewed PRs only, and merge waits use timed merged PRs."
 )
 
 # Each section: which CSV it reads and how to render it. Sections appear only when
@@ -255,7 +270,7 @@ SECTION_SPECS = [
         "id": "prwaitsmonthly",
         "file": "pr_responsiveness_monthly.csv",
         "title": "Monthly PR responsiveness",
-        "description": "By UTC merge month; the current month may be partial. " + _PR_WAIT_NOTE,
+        "description": _PR_WAIT_NOTE,
         "columns": [Column("month", "Month"), *_PR_WAIT_COLUMNS],
     },
     {
@@ -300,10 +315,13 @@ GLOSSARY = glossary_of(
         "signal matched",
         "last active",
         "login",
+        "observed PRs",
         "observed merged PRs",
+        "timed merged PRs",
         "eligible PRs",
         "incomplete PRs",
         "reviewed PRs",
+        "No feedback observed",
         "reviewed share",
         "median time to first review (hours)",
         "90th percentile time to first review (hours)",

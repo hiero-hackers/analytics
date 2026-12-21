@@ -36,6 +36,7 @@ def _record(activity_type, days, actor, *, number=1):
         target_type="pull_request",
         target_number=number,
         target_author="alice",
+        detail="APPROVED" if activity_type == "reviewed_pull_request" else None,
     )
 
 
@@ -70,6 +71,9 @@ def test_pipeline_exports_each_window_with_sidecar(monkeypatch, stub_pipeline_co
         _record("merged_pull_request", 7, "github-actions"),
         _record("authored_pull_request", 500, "alice", number=2),
         _record("merged_pull_request", 400, "bob", number=2),
+        _record("authored_pull_request", 7, "alice", number=3),
+        _record("reviewed_pull_request", 3, "bob", number=3),
+        _record("authored_pull_request", 2, "alice", number=4),
     ]
     directory = _patch(monkeypatch, stub_pipeline_context, records)
     runner.main("test-org", now=NOW)
@@ -84,12 +88,21 @@ def test_pipeline_exports_each_window_with_sidecar(monkeypatch, stub_pipeline_co
         assert "period" not in rows.columns
 
     all_time = pd.read_csv(directory / runner.PR_RESPONSIVENESS_FILE)
-    assert len(all_time) == 1 and all_time.iloc[0]["eligible_prs"] == 2
+    assert len(all_time) == 1 and all_time.iloc[0]["eligible_prs"] == 4
+    assert all_time.iloc[0]["reviewed_share"] == 50
+    assert all_time.iloc[0]["timed_merged_prs"] == 2
     for period in ACTIVITY_PERIODS:
         row = pd.read_csv(directory / period.filename(Path(runner.PR_RESPONSIVENESS_FILE).stem)).iloc[0]
-        assert row["eligible_prs"] == row["reviewed_prs"] == 1
-        assert row["median_hours_to_first_review"] == 30 * 24
-        assert row["median_hours_to_merge"] == 33 * 24
+        if period.key == "365d":
+            assert row["eligible_prs"] == 3
+            assert row["reviewed_prs"] == 2
+            assert row["median_hours_to_first_review"] == 17 * 24
+            assert row["median_hours_to_merge"] == 33 * 24
+        else:
+            assert row["eligible_prs"] == 2
+            assert row["reviewed_prs"] == row["unreviewed_prs"] == 1
+            assert row["median_hours_to_first_review"] == 4 * 24
+            assert pd.isna(row["median_hours_to_merge"])
 
 
 def test_pipeline_empty_snapshot_writes_all_files(monkeypatch, stub_pipeline_context):
@@ -154,6 +167,8 @@ def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monke
         node(4, "alice", None),
         node(5, "renovate", "github-actions"),
         node(6, "alice", "carol"),
+        {**node(7, "alice", None), "mergedAt": None},
+        {**node(8, "alice", None), "mergedAt": None, "reviews": {"nodes": []}},
     ]
     page_info = {"hasNextPage": False, "endCursor": None}
     client.graphql.side_effect = [
@@ -179,7 +194,7 @@ def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monke
     assert merges[2].target_author == "dependabot[bot]"
     assert merges[3].target_author is None
     assert merges[4].actor is None
-    assert {r.target_number for r in records if r.activity_type == "authored_pull_request"} == {1, 4, 6}
+    assert {r.target_number for r in records if r.activity_type == "authored_pull_request"} == {1, 4, 6, 7, 8}
     reviews = [r for r in records if r.activity_type == "reviewed_pull_request"]
     assert {r.actor for r in reviews} == {"bob"}
     assert all(r.target_author is None for r in reviews if r.target_number in {2, 3, 5})
@@ -195,7 +210,12 @@ def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monke
 
     summary = pd.read_csv(directory / runner.PR_RESPONSIVENESS_FILE).iloc[0]
     assert summary["merged_prs"] == 4
-    assert summary["eligible_prs"] == summary["reviewed_prs"] == 3
+    assert summary["observed_prs"] == 6
+    assert summary["eligible_prs"] == 5
+    assert summary["reviewed_prs"] == 4
+    assert summary["unreviewed_prs"] == 1
+    assert summary["reviewed_share"] == 80
+    assert summary["timed_merged_prs"] == 3
     assert summary["incomplete_prs"] == 1
     assert summary["median_hours_to_first_review"] == 24
     assert summary["median_hours_to_merge"] == 48

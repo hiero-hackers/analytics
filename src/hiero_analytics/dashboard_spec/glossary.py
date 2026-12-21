@@ -129,20 +129,23 @@ TERMS: dict[str, str] = {
     ),
     "organisation mix": "the employers present in the group, largest first.",
     # --- PR responsiveness columns --------------------------------------
+    "observed PRs": "distinct PRs with dated activity, excluding known bot authors.",
+    "timed merged PRs": "merged PRs with reliable creation and merge evidence.",
     "observed merged PRs": "distinct PRs with dated merge evidence, excluding known bot authors.",
-    "eligible PRs": "observed merged PRs with a human author and reliable creation and merge timestamps.",
-    "incomplete PRs": "observed merged PRs not eligible for timing; missing or conflicting lifecycle evidence.",
-    "reviewed PRs": "eligible PRs with a qualifying submitted review observed between creation and merge.",
+    "eligible PRs": "PRs with a human author and reliable creation evidence; any observed merge must be consistent.",
+    "incomplete PRs": "observed PRs not eligible for timing; missing or conflicting lifecycle evidence.",
+    "reviewed PRs": "eligible PRs with a human approval or changes requested before or at merge, if merged.",
+    "No feedback observed": "eligible PRs without a qualifying review observed; not necessarily still open.",
     "reviewed share": "percentage of eligible PRs with a qualifying review; blank if no PRs are eligible.",
     "median time to first review (hours)": "middle elapsed wait from creation to first qualifying review, among reviewed PRs.",
     "90th percentile time to first review (hours)": (
         "the elapsed wait (in hours) at the 90th percentile among reviewed PRs, blank with fewer than 10 reviews of distinct PRs."
     ),
-    "median time to merge (hours)": "middle elapsed wait from creation to merge, among eligible PRs.",
+    "median time to merge (hours)": "middle elapsed wait from creation to merge, among timed merged PRs.",
     "90th percentile time to merge (hours)": (
-        "the elapsed wait (in hours) at the 90th percentile among eligible PRs, blank with fewer than 10 eligible PRs."
+        "the elapsed wait (in hours) at the 90th percentile among timed merged PRs, blank with fewer than 10 timed merged PRs."
     ),
-    "month": "calendar month of the observed PR merge in UTC; the latest month may be partial.",
+    "month": "calendar month of the observed PR creation in UTC; the latest month may be partial.",
     # --- Bot-suspects review columns --------------------------------------
     "login": "the GitHub login flagged for review.",
     "signal matched": (
