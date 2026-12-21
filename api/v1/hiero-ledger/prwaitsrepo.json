@@ -582,7 +582,7 @@
   }
  ],
  "row_count": 43,
- "generated_at": "2026-12-20T01:22:10.593921+00:00",
+ "generated_at": "2026-12-21T01:19:14.649837+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -684,15 +684,15 @@
    },
    {
     "repo": "hiero-ledger/hiero-mirror-node",
-    "merged_prs": 32,
-    "eligible_prs": 32,
+    "merged_prs": 31,
+    "eligible_prs": 31,
     "incomplete_prs": 0,
-    "reviewed_prs": 32,
+    "reviewed_prs": 31,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 0.6,
-    "p90_hours_to_first_review": 62.5,
+    "median_hours_to_first_review": 0.5,
+    "p90_hours_to_first_review": 63.3,
     "median_hours_to_merge": 1.3,
-    "p90_hours_to_merge": 140.6
+    "p90_hours_to_merge": 143.6
    },
    {
     "repo": "hiero-ledger/hiero-mirror-node-explorer",
@@ -720,14 +720,14 @@
    },
    {
     "repo": "hiero-ledger/hiero-sdk-python",
-    "merged_prs": 3,
-    "eligible_prs": 3,
+    "merged_prs": 2,
+    "eligible_prs": 2,
     "incomplete_prs": 0,
-    "reviewed_prs": 3,
+    "reviewed_prs": 2,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 28.1,
+    "median_hours_to_first_review": 14.3,
     "p90_hours_to_first_review": null,
-    "median_hours_to_merge": 72.8,
+    "median_hours_to_merge": 181.0,
     "p90_hours_to_merge": null
    },
    {
@@ -794,15 +794,15 @@
    },
    {
     "repo": "hiero-ledger/heka-identity-platform",
-    "merged_prs": 10,
-    "eligible_prs": 10,
+    "merged_prs": 9,
+    "eligible_prs": 9,
     "incomplete_prs": 0,
-    "reviewed_prs": 10,
+    "reviewed_prs": 9,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 173.9,
-    "p90_hours_to_first_review": 2014.0,
-    "median_hours_to_merge": 198.3,
-    "p90_hours_to_merge": 2016.2
+    "median_hours_to_first_review": 157.6,
+    "p90_hours_to_first_review": null,
+    "median_hours_to_merge": 182.6,
+    "p90_hours_to_merge": null
    },
    {
     "repo": "hiero-ledger/hiero",
@@ -818,15 +818,15 @@
    },
    {
     "repo": "hiero-ledger/hiero-block-node",
-    "merged_prs": 30,
-    "eligible_prs": 30,
+    "merged_prs": 29,
+    "eligible_prs": 29,
     "incomplete_prs": 0,
-    "reviewed_prs": 30,
+    "reviewed_prs": 29,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 18.0,
-    "p90_hours_to_first_review": 96.7,
-    "median_hours_to_merge": 346.7,
-    "p90_hours_to_merge": 873.0
+    "median_hours_to_first_review": 13.8,
+    "p90_hours_to_first_review": 96.9,
+    "median_hours_to_merge": 357.6,
+    "p90_hours_to_merge": 877.3
    },
    {
     "repo": "hiero-ledger/hiero-cli",
@@ -842,15 +842,15 @@
    },
    {
     "repo": "hiero-ledger/hiero-consensus-node",
-    "merged_prs": 192,
-    "eligible_prs": 192,
+    "merged_prs": 182,
+    "eligible_prs": 182,
     "incomplete_prs": 0,
-    "reviewed_prs": 187,
-    "reviewed_share": 97.4,
-    "median_hours_to_first_review": 11.4,
-    "p90_hours_to_first_review": 145.2,
-    "median_hours_to_merge": 77.6,
-    "p90_hours_to_merge": 430.1
+    "reviewed_prs": 178,
+    "reviewed_share": 97.8,
+    "median_hours_to_first_review": 11.1,
+    "p90_hours_to_first_review": 145.4,
+    "median_hours_to_merge": 91.4,
+    "p90_hours_to_merge": 432.1
    },
    {
     "repo": "hiero-ledger/hiero-cryptography",
@@ -878,14 +878,14 @@
    },
    {
     "repo": "hiero-ledger/hiero-ethereum-execution-spec-tests",
-    "merged_prs": 3,
-    "eligible_prs": 3,
+    "merged_prs": 2,
+    "eligible_prs": 2,
     "incomplete_prs": 0,
     "reviewed_prs": 1,
-    "reviewed_share": 33.3,
+    "reviewed_share": 50.0,
     "median_hours_to_first_review": 25.4,
     "p90_hours_to_first_review": null,
-    "median_hours_to_merge": 43.9,
+    "median_hours_to_merge": 537.6,
     "p90_hours_to_merge": null
    },
    {
@@ -902,14 +902,14 @@
    },
    {
     "repo": "hiero-ledger/hiero-hederium",
-    "merged_prs": 3,
-    "eligible_prs": 3,
+    "merged_prs": 2,
+    "eligible_prs": 2,
     "incomplete_prs": 0,
-    "reviewed_prs": 3,
+    "reviewed_prs": 2,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 27.8,
+    "median_hours_to_first_review": 24.9,
     "p90_hours_to_first_review": null,
-    "median_hours_to_merge": 97.8,
+    "median_hours_to_merge": 72.7,
     "p90_hours_to_merge": null
    },
    {
@@ -926,27 +926,27 @@
    },
    {
     "repo": "hiero-ledger/hiero-json-rpc-relay",
-    "merged_prs": 38,
-    "eligible_prs": 38,
+    "merged_prs": 36,
+    "eligible_prs": 36,
     "incomplete_prs": 0,
-    "reviewed_prs": 38,
+    "reviewed_prs": 36,
     "reviewed_share": 100.0,
     "median_hours_to_first_review": 0.2,
-    "p90_hours_to_first_review": 70.8,
-    "median_hours_to_merge": 10.6,
-    "p90_hours_to_merge": 154.5
+    "p90_hours_to_first_review": 70.9,
+    "median_hours_to_merge": 2.8,
+    "p90_hours_to_merge": 157.7
    },
    {
     "repo": "hiero-ledger/hiero-mirror-node",
-    "merged_prs": 111,
-    "eligible_prs": 111,
+    "merged_prs": 108,
+    "eligible_prs": 108,
     "incomplete_prs": 0,
-    "reviewed_prs": 111,
+    "reviewed_prs": 108,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 2.1,
-    "p90_hours_to_first_review": 72.6,
-    "median_hours_to_merge": 4.5,
-    "p90_hours_to_merge": 146.0
+    "median_hours_to_first_review": 2.2,
+    "p90_hours_to_first_review": 73.1,
+    "median_hours_to_merge": 4.8,
+    "p90_hours_to_merge": 147.1
    },
    {
     "repo": "hiero-ledger/hiero-mirror-node-explorer",
@@ -1010,15 +1010,15 @@
    },
    {
     "repo": "hiero-ledger/hiero-sdk-tck",
-    "merged_prs": 15,
-    "eligible_prs": 15,
+    "merged_prs": 10,
+    "eligible_prs": 10,
     "incomplete_prs": 0,
-    "reviewed_prs": 15,
+    "reviewed_prs": 10,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 43.7,
-    "p90_hours_to_first_review": 545.8,
-    "median_hours_to_merge": 139.8,
-    "p90_hours_to_merge": 746.4
+    "median_hours_to_first_review": 39.6,
+    "p90_hours_to_first_review": 206.7,
+    "median_hours_to_merge": 139.3,
+    "p90_hours_to_merge": 388.7
    },
    {
     "repo": "hiero-ledger/hiero-solo-action",
@@ -1180,14 +1180,14 @@
    },
    {
     "repo": "hiero-ledger/hiero-consensus-node",
-    "merged_prs": 2647,
-    "eligible_prs": 2647,
+    "merged_prs": 2646,
+    "eligible_prs": 2646,
     "incomplete_prs": 0,
-    "reviewed_prs": 2624,
+    "reviewed_prs": 2623,
     "reviewed_share": 99.1,
-    "median_hours_to_first_review": 6.9,
-    "p90_hours_to_first_review": 122.5,
-    "median_hours_to_merge": 35.7,
+    "median_hours_to_first_review": 6.8,
+    "p90_hours_to_first_review": 122.6,
+    "median_hours_to_merge": 35.6,
     "p90_hours_to_merge": 286.4
    },
    {
@@ -1420,15 +1420,15 @@
    },
    {
     "repo": "hiero-ledger/hiero-sdk-python",
-    "merged_prs": 559,
-    "eligible_prs": 559,
+    "merged_prs": 556,
+    "eligible_prs": 556,
     "incomplete_prs": 0,
-    "reviewed_prs": 559,
+    "reviewed_prs": 556,
     "reviewed_share": 100.0,
     "median_hours_to_first_review": 4.5,
-    "p90_hours_to_first_review": 73.9,
-    "median_hours_to_merge": 33.6,
-    "p90_hours_to_merge": 330.2
+    "p90_hours_to_first_review": 74.8,
+    "median_hours_to_merge": 35.1,
+    "p90_hours_to_merge": 330.9
    },
    {
     "repo": "hiero-ledger/hiero-sdk-rust",

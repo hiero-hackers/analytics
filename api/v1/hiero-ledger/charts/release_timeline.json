@@ -39,8 +39,8 @@
   }
  ],
  "categories": [
-  "hiero-block-node",
   "hiero-mirror-node",
+  "hiero-block-node",
   "solo",
   "hiero-cryptography",
   "hiero-consensus-node",
@@ -55,9 +55,9 @@
   "hiero-sdk-tck",
   "hiero-sdk-python",
   "hiero-sdk-cpp",
-  "hiero-cli",
   "hiero-sdk-rust",
   "hiero-sdk-swift",
+  "hiero-cli",
   "hiero-did-sdk-js",
   "hiero-local-node",
   "hiero-did-sdk-python",
@@ -69,21 +69,9 @@
  "window": {
   "kind": "trailing",
   "days": 548,
-  "end": "2026-12-20T01:23:37.765808+00:00"
+  "end": "2026-12-21T01:20:22.993359+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-cli",
-   "time": "2025-06-20T11:55:21Z",
-   "tag_name": "v0.6.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-block-node",
-   "time": "2025-06-20T21:47:58Z",
-   "tag_name": "v0.13.0",
-   "type": "release"
-  },
   {
    "repo": "hiero-cli",
    "time": "2025-06-22T12:03:59Z",
@@ -5137,6 +5125,6 @@
    "type": "release"
   }
  ],
- "generated_at": "2026-12-20T01:23:37.765808+00:00",
+ "generated_at": "2026-12-21T01:20:22.993359+00:00",
  "stale": false
 }
