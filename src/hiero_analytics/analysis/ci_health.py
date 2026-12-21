@@ -6,48 +6,91 @@ import re
 from fnmatch import fnmatchcase
 
 import yaml
+from yaml.nodes import MappingNode, Node, ScalarNode, SequenceNode
 
 from hiero_analytics.analysis.ci_health_types import CheckResult, CheckStatus
 
-USES_PATTERN = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)", re.MULTILINE)
 PERMISSIONS_PATTERN = re.compile(r"^\s*permissions\s*:", re.MULTILINE)
+_LOCAL_WORKFLOW = re.compile(r"\./\.github/workflows/[^/@]+\.ya?ml")
+
+
+def _mapping_entry(node: Node | None, name: str) -> tuple[ScalarNode, Node] | None:
+    """Find a direct YAML mapping entry, retaining the source mark on its key."""
+    if not isinstance(node, MappingNode):
+        raise ValueError("Expected a YAML mapping")
+    entries = [(key, value) for key, value in node.value if isinstance(key, ScalarNode) and key.value == name]
+    if len(entries) > 1:
+        raise ValueError(f"Duplicate {name!r} entry")
+    return entries[0] if entries else None
+
+
+def _action_references_with_lines(workflow_text: str) -> list[tuple[str, int, bool]]:
+    """Find job and step uses entries, with source lines and reusable-workflow context."""
+    root = yaml.compose(workflow_text, Loader=yaml.SafeLoader)
+    jobs_entry = _mapping_entry(root, "jobs")
+    if jobs_entry is None or not isinstance(jobs_entry[1], MappingNode):
+        raise ValueError("Expected a jobs mapping")
+
+    references: list[tuple[str, int, bool]] = []
+
+    def add_reference(node: Node, *, reusable_workflow: bool) -> None:
+        entry = _mapping_entry(node, "uses")
+        if entry is None:
+            return
+        key, value = entry
+        if not isinstance(value, ScalarNode) or value.tag != "tag:yaml.org,2002:str" or not value.value:
+            raise ValueError("Expected a non-empty string for uses")
+        references.append((value.value, key.start_mark.line + 1, reusable_workflow))
+
+    for _, job in jobs_entry[1].value:
+        add_reference(job, reusable_workflow=True)
+        steps_entry = _mapping_entry(job, "steps")
+        if steps_entry is None:
+            continue
+        steps = steps_entry[1]
+        if not isinstance(steps, SequenceNode):
+            raise ValueError("Expected a steps sequence")
+        for step in steps.value:
+            add_reference(step, reusable_workflow=False)
+
+    return sorted(references, key=lambda reference: reference[1])
 
 
 def extract_action_references(workflow_text: str) -> list[str]:
-    """Extract GitHub Actions `uses:` references from workflow YAML."""
-    return USES_PATTERN.findall(workflow_text)
+    """Extract actual job and step uses references from workflow YAML."""
+    return [reference for reference, _, _ in _action_references_with_lines(workflow_text)]
 
 
-def is_sha_pinned(reference: str) -> bool:
-    """Return whether an Actions reference is pinned to an immutable revision."""
+def is_sha_pinned(reference: str, *, reusable_workflow: bool = False) -> bool:
+    """Return whether a reference names an immutable revision or the running commit."""
     if reference.startswith("$/"):
-        return True
+        return len(reference) > 2 and "@" not in reference
+    if reference.startswith("./"):
+        # Same-repository reusable workflows run at the caller's commit.
+        # Step-level ./ actions resolve against the checked-out workspace,
+        # so retain the existing conservative policy for those actions.
+        return reusable_workflow and bool(_LOCAL_WORKFLOW.fullmatch(reference))
     if reference.startswith("docker://"):
         _, _, digest = reference.rpartition("@")
         return bool(re.fullmatch(r"sha256:[0-9a-fA-F]{64}", digest))
-    _, _, ref = reference.rpartition("@")
-    return bool(re.fullmatch(r"[0-9a-fA-F]{40}", ref))
+    _, separator, ref = reference.rpartition("@")
+    return bool(separator and re.fullmatch(r"[0-9a-fA-F]{40}", ref))
 
 
 def find_unpinned_actions(workflow_text: str) -> list[str]:
-    """Return GitHub Actions references that are not pinned to a commit SHA."""
-    return [reference for reference in extract_action_references(workflow_text) if not is_sha_pinned(reference)]
+    """Return Actions references that do not resolve to an immutable revision."""
+    return [reference for reference, _ in find_unpinned_actions_with_lines(workflow_text)]
 
 
 def find_unpinned_actions_with_lines(
     workflow_text: str,
 ) -> list[tuple[str, int]]:
-    """Return unpinned GitHub Actions references with their line numbers."""
-    findings: list[tuple[str, int]] = []
-
-    for line_number, line in enumerate(workflow_text.splitlines(), start=1):
-        match = USES_PATTERN.match(line)
-        if match:
-            reference = match.group(1)
-            if not is_sha_pinned(reference):
-                findings.append((reference, line_number))
-
-    return findings
+    """Return unpinned Actions references with their calling line numbers."""
+    return [
+        (reference, line)
+        for reference, line, reusable_workflow in _action_references_with_lines(workflow_text)
+        if not is_sha_pinned(reference, reusable_workflow=reusable_workflow)
+    ]
 
 
 def find_permissions_with_lines(workflow_text: str) -> list[int]:
@@ -85,7 +128,7 @@ def has_explicit_permissions(workflow_text: str) -> bool:
 def check_actions_sha_pinned(
     workflows: list[dict[str, str]],
 ) -> CheckResult:
-    """Check whether GitHub Actions references are pinned to commit SHAs."""
+    """Check whether workflow references resolve to immutable revisions."""
     if not workflows:
         return CheckResult(
             check="actions_sha_pinned",
@@ -95,34 +138,36 @@ def check_actions_sha_pinned(
             location="",
         )
 
-    unpinned_actions: list[str] = []
-    locations: list[str] = []
+    findings: list[tuple[str, str]] = []
+    unreadable: list[str] = []
 
     for workflow in workflows:
-        findings = find_unpinned_actions_with_lines(workflow["text"])
+        path = f".github/workflows/{workflow['name']}"
+        try:
+            references = find_unpinned_actions_with_lines(workflow["text"])
+        except (ValueError, yaml.YAMLError):
+            # An uninspectable workflow must not turn into a false pass.
+            unreadable.append(path)
+            continue
 
-        for reference, line_number in findings:
-            unpinned_actions.append(reference)
-            locations.append(f".github/workflows/{workflow['name']}:{line_number}")
+        findings.extend((reference, f"{path}:{line}") for reference, line in references)
 
-    if not unpinned_actions:
-        return CheckResult(
-            check="actions_sha_pinned",
-            band="actions",
-            status="pass",
-            evidence="All GitHub Actions are pinned to full commit SHAs.",
-            location="",
+    evidence: list[str] = []
+    if findings:
+        evidence.append(
+            f"Found {len(findings)} GitHub Actions reference(s) without an immutable revision: "
+            + "; ".join(f"{reference} ({location})" for reference, location in findings)
         )
+    if unreadable:
+        evidence.append("Could not inspect workflow YAML: " + ", ".join(unreadable) + ".")
 
+    locations = [location for _, location in findings] + unreadable
     return CheckResult(
         check="actions_sha_pinned",
         band="actions",
-        status="fail",
-        evidence=(
-            f"Found {len(unpinned_actions)} GitHub Actions reference(s) "
-            "that are not pinned to a full commit SHA: " + ", ".join(unpinned_actions)
-        ),
-        location="; ".join(locations),
+        status="fail" if findings else "review" if unreadable else "pass",
+        evidence=" ".join(evidence) or "All checked GitHub Actions references use immutable revisions.",
+        location="; ".join(dict.fromkeys(locations)),
     )
 
 
@@ -140,7 +185,7 @@ def check_explicit_permissions(
         )
 
     missing_permissions: list[str] = []
-    locations: list[str] = []
+    passing_locations: list[str] = []
 
     for workflow in workflows:
         workflow_name = workflow["name"]
@@ -149,15 +194,8 @@ def check_explicit_permissions(
 
         if not has_explicit_permissions(workflow_text):
             missing_permissions.append(workflow_name)
-
-            if permission_lines:
-                locations.extend(f".github/workflows/{workflow_name}:{line_number}" for line_number in permission_lines)
-            else:
-                locations.append(f".github/workflows/{workflow_name}")
-
-            continue
-
-        locations.extend(f".github/workflows/{workflow_name}:{line_number}" for line_number in permission_lines)
+        else:
+            passing_locations.extend(f".github/workflows/{workflow_name}:{line}" for line in permission_lines)
 
     if not missing_permissions:
         return CheckResult(
@@ -165,7 +203,7 @@ def check_explicit_permissions(
             band="permissions",
             status="pass",
             evidence=(f"All {len(workflows)} workflow(s) have explicit GitHub Actions permissions coverage."),
-            location="; ".join(locations),
+            location="; ".join(passing_locations),
         )
 
     return CheckResult(
@@ -176,7 +214,7 @@ def check_explicit_permissions(
             f"Found {len(missing_permissions)} workflow(s) without "
             "complete explicit permissions coverage: " + ", ".join(missing_permissions)
         ),
-        location="; ".join(locations),
+        location="; ".join(f".github/workflows/{name}" for name in missing_permissions),
     )
 
 

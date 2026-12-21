@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from hiero_analytics.analysis.ci_health import check_actions_sha_pinned
 from hiero_analytics.export.ci_health_views import build_views, ci_health_matrix
 
 ORG = "test-org"
@@ -285,6 +286,34 @@ def test_evidence_and_location_are_passthrough_and_file_only_locations_stay_vali
 def _cell(matrix: dict, repo: str, key: str) -> dict:
     row = next(row for row in matrix["rows"] if row["label"] == repo)
     return next(cell for cell in row["cells"] if cell["key"] == key)
+
+
+def test_action_findings_keep_caller_reference_pairs_in_matrix(ci_health_data: Path):
+    """The canonical CSV to matrix path preserves paired action evidence and locations."""
+    result = check_actions_sha_pinned(
+        [
+            {
+                "name": "caller.yml",
+                "text": "jobs: {call: {uses: ./.github/workflows/reusable.yml}}",
+            },
+            {
+                "name": "reusable.yml",
+                "text": "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n",
+            },
+        ]
+    )
+    path = ci_health_data / "ci_health_checks.csv"
+    frame = pd.read_csv(path)
+    mask = (frame["repo"] == "repo-alpha") & (frame["check"] == "actions_sha_pinned")
+    frame.loc[mask, ["status", "evidence", "location"]] = [result.status, result.evidence, result.location]
+    frame.to_csv(path, index=False)
+
+    matrix = ci_health_matrix(ORG, ci_health_data)
+    assert matrix is not None
+    cell = _cell(matrix, "repo-alpha", "actions_sha_pinned")
+    assert cell["status"] == "fail"
+    assert "actions/checkout@v4 (.github/workflows/reusable.yml:4)" in cell["evidence"]
+    assert cell["location"] == ".github/workflows/reusable.yml:4"
 
 
 def test_per_ecosystem_rows_collapse_into_one_cell_with_worst_status(ci_health_data: Path):

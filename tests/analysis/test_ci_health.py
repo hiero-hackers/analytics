@@ -29,12 +29,14 @@ def test_extract_action_references() -> None:
           - uses: actions/setup-java@main
         permissions:
           uses: something/example@v1
+      call:
+        uses: org/repo/.github/workflows/reuse.yml@main
     """
 
     assert extract_action_references(workflow) == [
         "actions/checkout@v4",
         "actions/setup-java@main",
-        "something/example@v1",
+        "org/repo/.github/workflows/reuse.yml@main",
     ]
 
 
@@ -49,6 +51,7 @@ def test_is_sha_pinned_rejects_invalid_sha_lengths() -> None:
     """Test that only full-length commit SHAs are accepted."""
     assert not is_sha_pinned("actions/checkout@0123456789abcdef")
     assert not is_sha_pinned("actions/checkout@0123456789abcdef0123456789abcdef012345678")
+    assert not is_sha_pinned("0123456789abcdef0123456789abcdef01234567")
 
 
 def test_is_sha_pinned_accepts_full_commit_sha() -> None:
@@ -59,6 +62,7 @@ def test_is_sha_pinned_accepts_full_commit_sha() -> None:
 def test_is_sha_pinned_accepts_dollar_references() -> None:
     """Accept immutable dollar-prefixed references."""
     assert is_sha_pinned("$/some-reference")
+    assert not is_sha_pinned("$/some-reference@v1")
 
 
 def test_is_sha_pinned_accepts_full_docker_digest() -> None:
@@ -140,7 +144,7 @@ def test_check_actions_sha_pinned_fails_for_unpinned_actions() -> None:
     assert result.check == "actions_sha_pinned"
     assert result.band == "actions"
     assert result.status == "fail"
-    assert "actions/checkout@v4" in result.evidence
+    assert "actions/checkout@v4 (.github/workflows/build.yml:4)" in result.evidence
     assert result.location == ".github/workflows/build.yml:4"
 
 
@@ -173,8 +177,131 @@ def test_check_actions_sha_pinned_passes_when_all_actions_are_pinned() -> None:
     assert result.check == "actions_sha_pinned"
     assert result.band == "actions"
     assert result.status == "pass"
-    assert result.evidence == "All GitHub Actions are pinned to full commit SHAs."
+    assert result.evidence == "All checked GitHub Actions references use immutable revisions."
     assert result.location == ""
+
+
+def test_local_reusable_workflows_use_the_callers_commit() -> None:
+    """Do not report same-commit workflow calls as unpinned external actions."""
+    workflow = """jobs:
+  compile:
+    uses: ./.github/workflows/zxc-compile-code.yaml
+  analysis:
+    uses: './.github/workflows/zxc-code-analysis.yml'
+  self:
+    uses: $/.github/workflows/zxc-compile-code.yaml
+"""
+    result = check_actions_sha_pinned([{"name": "flow-build-application.yaml", "text": workflow}])
+    assert result.status == "pass"
+    assert result.location == ""
+
+
+def test_workflow_and_workspace_action_references_are_distinguished() -> None:
+    """Only job-level local workflow references inherit the caller commit."""
+    workflow = """jobs:
+  call:
+    uses: ./.github/workflows/reusable.yml
+  remote:
+    uses: org/repo/.github/workflows/reusable.yml@v1
+  pinned:
+    uses: org/repo/.github/workflows/reusable.yml@0123456789abcdef0123456789abcdef01234567
+  build:
+    steps:
+      - uses: ./.github/actions/local
+      - uses: $/.github/actions/self
+      - uses: ./.github/workflows/reusable.yml
+"""
+    assert find_unpinned_actions_with_lines(workflow) == [
+        ("org/repo/.github/workflows/reusable.yml@v1", 5),
+        ("./.github/actions/local", 10),
+        ("./.github/workflows/reusable.yml", 12),
+    ]
+    assert not is_sha_pinned("./.github/workflows/reusable.yml@v1", reusable_workflow=True)
+
+
+def test_yaml_uses_extraction_preserves_calling_lines() -> None:
+    """Respect quoted scalars, flow mappings, comments and script bodies."""
+    workflow = """jobs:
+  build:
+    steps:
+      # uses: example/ignored@v1
+      - run: |
+          uses: example/not-an-action@v1
+      - uses: "actions/checkout@0123456789abcdef0123456789abcdef01234567"
+      - 'uses': 'actions/setup-node@v4' # comment
+      - {uses: actions/setup-python@v5}
+      - uses: >-
+          actions/upload-artifact@v4
+"""
+    assert find_unpinned_actions_with_lines(workflow) == [
+        ("actions/setup-node@v4", 8),
+        ("actions/setup-python@v5", 9),
+        ("actions/upload-artifact@v4", 10),
+    ]
+    assert find_unpinned_actions(workflow) == [reference for reference, _ in find_unpinned_actions_with_lines(workflow)]
+
+
+def test_repeated_findings_keep_the_actual_caller_and_line() -> None:
+    """The displayed evidence identifies every reference at its own source location."""
+    workflows = [
+        {
+            "name": "flow-build-application.yaml",
+            "text": "jobs:\n  call:\n    uses: ./.github/workflows/zxc-compile-code.yaml\n",
+        },
+        {
+            "name": "zxc-compile-code.yaml",
+            "text": (
+                "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/checkout@v4\n"
+            ),
+        },
+        {
+            "name": "flow-pull-request-checks.yaml",
+            "text": "jobs:\n  build:\n    steps:\n      - uses: actions/setup-node@v4\n",
+        },
+    ]
+    result = check_actions_sha_pinned(workflows)
+    assert result.status == "fail"
+    pairs = [
+        ("actions/checkout@v4", ".github/workflows/zxc-compile-code.yaml:4"),
+        ("actions/checkout@v4", ".github/workflows/zxc-compile-code.yaml:5"),
+        ("actions/setup-node@v4", ".github/workflows/flow-pull-request-checks.yaml:4"),
+    ]
+    assert result.evidence.startswith("Found 3 GitHub Actions reference(s)")
+    assert all(f"{reference} ({location})" in result.evidence for reference, location in pairs)
+    assert result.location.split("; ") == [location for _, location in pairs]
+    assert "flow-build-application.yaml" not in result.evidence
+
+
+@pytest.mark.parametrize(
+    "workflow",
+    [
+        "jobs: [unclosed",
+        "not a workflow",
+        "jobs: {build: {steps: invalid}}",
+        "jobs: {build: {uses: [invalid]}}",
+        "jobs: {build: {uses: actions/checkout@v4, uses: actions/checkout@v5}}",
+    ],
+)
+def test_uninspectable_workflow_is_not_reported_as_pinned(workflow: str) -> None:
+    """Invalid or ambiguous workflow content cannot establish a passing check."""
+    result = check_actions_sha_pinned([{"name": "invalid.yml", "text": workflow}])
+    assert result.status == "review"
+    assert result.location == ".github/workflows/invalid.yml"
+    assert "Could not inspect workflow YAML" in result.evidence
+
+
+def test_known_unpinned_reference_remains_failure_with_unreadable_workflow() -> None:
+    """Uncertainty in one file does not erase a genuine failure elsewhere."""
+    result = check_actions_sha_pinned(
+        [
+            {"name": "invalid.yml", "text": "jobs: [unclosed"},
+            {"name": "ci.yml", "text": "jobs: {build: {steps: [{uses: actions/checkout@v4}]}}"},
+        ]
+    )
+    assert result.status == "fail"
+    assert result.location == ".github/workflows/ci.yml:1; .github/workflows/invalid.yml"
+    assert "actions/checkout@v4 (.github/workflows/ci.yml:1)" in result.evidence
+    assert "Could not inspect workflow YAML: .github/workflows/invalid.yml" in result.evidence
 
 
 def test_find_workflow_names_containing_ignores_comments() -> None:
@@ -370,7 +497,19 @@ jobs:
     assert result.band == "permissions"
     assert result.status == "fail"
     assert "build.yml" in result.evidence
-    assert result.location == ".github/workflows/build.yml:5"
+    assert result.location == ".github/workflows/build.yml"
+
+
+def test_failed_permissions_check_excludes_passing_workflow_locations() -> None:
+    """Failed evidence only points to workflows with missing permissions."""
+    workflows = [
+        {"name": "secure.yml", "text": "permissions: {}\njobs: {build: {runs-on: ubuntu-latest}}"},
+        {"name": "missing.yml", "text": "jobs: {build: {runs-on: ubuntu-latest}}"},
+    ]
+    result = check_explicit_permissions(workflows)
+    assert result.status == "fail"
+    assert result.location == ".github/workflows/missing.yml"
+    assert "secure.yml" not in result.evidence
 
 
 def test_check_explicit_permissions_passes_with_empty_permissions() -> None:
