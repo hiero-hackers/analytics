@@ -209,7 +209,7 @@ This needs `GITHUB_TOKEN` in your `.env` (GitHub only serves Actions artifact do
 - [**Architecture**](docs/architecture.md) — the layer map, the extensibility registries, the fetch/persistence model, multi-org scheduling, and where new features go. Start here to understand the codebase.
 - [**Adding an organisation**](docs/adding-an-organisation.md) — the one registry entry that adds an org to the dashboard, what each capability gives it, and how to trial-run it first.
 - [**Role-holder affiliations**](docs/affiliations.md) — how each maintainer and committer is mapped to an organisation, how to make manual corrections in `affiliation_overrides.yaml`, and how to resolve the unknowns.
-- [**Snapshot archive**](docs/snapshots.md) — every refresh's data API is archived to the `data/snapshots` branch, so the dashboard's history is queryable and diffable. How to read a past snapshot, and how to build on it.
+- [**Snapshot archive**](docs/snapshots.md) — every refresh's data API is archived to the `data/snapshots` branch, so the dashboard's history is queryable and diffable. [Compare two snapshots offline](docs/snapshots.md#compare-snapshots-offline) with `hiero-analytics compare-snapshots` to review changes to metrics, charts and tables.
 
 ---
 

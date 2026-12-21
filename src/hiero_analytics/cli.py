@@ -21,6 +21,9 @@ from hiero_analytics.data_sources.dataset_store import track_pipeline_datasets
 from hiero_analytics.data_sources.usage import usage_scope
 from hiero_analytics.pipelines import PIPELINES, PIPELINES_BY_NAME, run_all
 from hiero_analytics.pipelines._shared import api_usage_summary, shared_client
+from hiero_analytics.snapshot_compare import compare
+from hiero_analytics.snapshot_compare.reader import InputError
+from hiero_analytics.snapshot_compare.render import render
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +49,13 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="<command>",
     )
     subparsers.add_parser("list", help="List all registered analytics pipelines")
+    description = "Compare two local Data API snapshots offline"
+    comparison = subparsers.add_parser("compare-snapshots", help=description, description=description)
+    comparison.add_argument("baseline", help="baseline directory containing api/v1/manifest.json")
+    comparison.add_argument("candidate", help="candidate directory containing api/v1/manifest.json")
+    comparison.add_argument(
+        "--format", choices=("markdown", "json"), default="markdown", help="report on stdout (default: markdown)"
+    )
     seed_parser = subparsers.add_parser(
         "seed-datasets",
         help="Seed outputs/data/datasets/ from the latest successful nightly snapshot, skipping the slow first fetch",
@@ -103,6 +113,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Entry point for the CLI."""
     args = _build_parser().parse_args(argv)
     command = args.command or "all"
+
+    if command == "compare-snapshots":
+        try:
+            report = compare(args.baseline, args.candidate)
+        except InputError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(render(report, args.format))
+        return 0
 
     if command == "all":
         # Bare `hiero-analytics` has no flags; only the explicit `all` subcommand does.

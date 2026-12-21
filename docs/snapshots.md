@@ -61,6 +61,81 @@ Fetch the branch first if you have not already — it shares no history with
 git fetch origin data/snapshots
 ```
 
+## Compare snapshots offline
+
+Use `compare-snapshots` to review changes in published results. Each argument
+is a local **data root** containing `api/v1/manifest.json`. A root can be an
+extracted archive, `outputs/data` or a preview's `data` directory. The command
+reads no Git history, starts no pipelines and requires no GitHub token.
+
+With two revisions of `origin/data/snapshots` already available locally and
+dependencies installed, run these commands from the project root.
+
+```bash
+work=$(mktemp -d)
+mkdir "$work/baseline" "$work/candidate"
+git archive origin/data/snapshots^ | tar -x -C "$work/baseline"
+git archive origin/data/snapshots  | tar -x -C "$work/candidate"
+uv run --offline hiero-analytics compare-snapshots "$work/baseline" "$work/candidate" > review.md
+uv run --offline hiero-analytics compare-snapshots "$work/baseline" "$work/candidate" --format json > review.json
+```
+
+For a local rebuild and an extracted dashboard preview, substitute the
+directories that contain `api/` on your machine.
+
+```bash
+uv run --offline hiero-analytics compare-snapshots outputs/data preview/data
+```
+
+### Reading the report
+
+The default Markdown report starts with the two inputs, coverage and counts.
+JSON (`report_version: 1`) includes every headline metric, even unchanged ones.
+Both formats use stable key order and omit the comparison time. Counts cover
+every matched or one-sided entry in a valid document. Each chart and table
+period includes at most the first 20 changed or incomparable examples and
+the number omitted. The reader loads one document pair at a time.
+
+- **Headline metrics** match on organisation, tab and exact label. A rename
+  appears as a removal and an addition. Duplicate labels are ambiguous. Notes
+  and methodology changes appear as context. Ordering, styling, generation
+  times and freshness flags do not affect the metric status.
+- **Charts** support schema 1 `timeseries` and `categories`. Match on
+  organisation, chart ID, series key and bucket or category plus optional
+  group. Different metrics, units, populations, axes, frequencies, time zones,
+  window kinds or durations suppress comparisons. Equal-length trailing windows
+  with different or unknown ends carry a warning. Shared partial buckets get
+  no delta. An incoming or outgoing bucket has only one value.
+- **Tables** compare base rows separately from each period. Keys are
+  `contributor` for `profiles`, the pair `repo` and `user` for `repo`, and
+  `login` for `affiliations` and `committeraffiliations`. The reader counts
+  standalone roles once and recognises a committer-only parent by its
+  `committer_affiliations.csv` source. A missing or duplicate row key invalidates
+  that period. Column additions and removals are separate from cell changes.
+- **Coverage** lists unsupported chart kinds, other tables, views and entity
+  details. A listed document that is missing, malformed or incompatible is
+  incomparable. An absent inventory entry is added or removed. A summary marked
+  `partial` has unchanged matches and unresolved points or rows. A modified
+  summary can also contain incomparable entries. Inspect the individual counts.
+
+The signed delta is candidate minus baseline. Relative change is
+`100 × delta / abs(baseline)`. For example, `22%` to `24%` is **+2 percentage
+points** or **+9.09% relative**. At a zero baseline relative change is undefined
+(JSON `null`), even for zero to zero. Missing fields, nulls, booleans and mixed
+types have no numeric delta. Composite values such as `3 of 10` stay text.
+
+Check both code revisions and data timestamps. When present, root-level
+`SNAPSHOT.json` adds run IDs, failed pipelines and dataset fingerprints.
+JSON also preserves dataset watermarks. Missing or unreadable sidecars produce
+warnings. Agreement on a hash only establishes agreement on that recorded file.
+Definitions, populations and exact dates may be absent from v1. To isolate code
+changes, rerun both revisions against identical inputs and reporting periods.
+The command makes no regression judgement.
+
+A report on stdout returns **0**, including changes and coverage gaps.
+Invalid roots, ambiguous versions, malformed manifests or unsafe references
+return **1** with an error on stderr. Invalid arguments return **2**.
+
 ## Reading a snapshot's shape
 
 Snapshots accumulate across API versions. Every one carries its own
@@ -71,7 +146,8 @@ version before parsing anything older than the current release.
 ## Guarantees and non-guarantees
 
 - **Only published data is archived.** The archive job runs after a successful
-  refresh, so a run with failed pipelines never enters the history.
+  refresh. A primary organisation failure prevents archiving. Failures for an
+  extra organisation can appear in `SNAPSHOT.json`. Trial runs never archive.
 - **Re-runs are safe.** A run whose output is byte-identical to the branch tip
   commits nothing, so replays and manual dispatches do not create noise.
 - **Deletions propagate.** The tree is cleared before each snapshot is written,

@@ -220,3 +220,42 @@ def test_seed_datasets_is_not_listed_as_a_pipeline(capsys):
     assert cli.main(["list"]) == 0
 
     assert "seed-datasets" not in capsys.readouterr().out
+
+
+def test_compare_snapshots_runs_offline(monkeypatch, tmp_path, capsys):
+    """A report with changes is a successful read-only command outside the registry."""
+    import json
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("unexpected pipeline or client setup")
+
+    for name in ("setup_logging", "shared_client", "usage_scope", "track_pipeline_datasets", "api_usage_summary"):
+        monkeypatch.setattr(cli, name, forbidden)
+    monkeypatch.setattr(cli.run_all, "main", forbidden)
+    args = ["compare-snapshots"]
+    for number in (1, 2):
+        root = tmp_path / str(number)
+        args.append(str(root))
+        manifest = root / "api/v1/manifest.json"
+        manifest.parent.mkdir(parents=True)
+        entry = {"metrics": {"People": [{"label": "Count", "value": number}]}}
+        manifest.write_text(json.dumps({"version": "v1", "orgs": {"team": entry}}))
+    assert cli.main(args) == 0
+    out, err = capsys.readouterr()
+    assert not err and out.startswith("# Snapshot comparison")
+    assert "1 modified" in out
+    assert cli.main([*args, "--format", "json"]) == 0
+    out, err = capsys.readouterr()
+    assert not err and json.loads(out)["metrics"][0]["delta"] == 1
+    assert "compare-snapshots" not in cli.PIPELINES_BY_NAME
+
+
+def test_compare_snapshots_errors(tmp_path, capsys):
+    """Input errors leave stdout empty and differ from usage errors."""
+    args = ["compare-snapshots", str(tmp_path), str(tmp_path)]
+    assert cli.main(args) == 1
+    out, err = capsys.readouterr()
+    assert not out and err.startswith("error:") and "Traceback" not in err
+    with pytest.raises(SystemExit) as exc:
+        cli.main([*args, "--format", "csv"])
+    assert exc.value.code == 2

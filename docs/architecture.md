@@ -61,6 +61,10 @@ pipelines, cli          orchestration — wire a fetch → analysis → output r
 - **`pipelines` / `cli`** — the orchestration layer. Each pipeline reads a fetch,
   runs analysis, and writes outputs.
 
+The CLI also calls [`snapshot_compare`](snapshots.md#compare-snapshots-offline)
+directly. This read-only consumer of local Data API documents uses the Python
+standard library. It has no dependencies on pipelines, exporters or ingestion.
+
 ## The registries
 
 Extensibility flows through four declarative registries rather than scattered
