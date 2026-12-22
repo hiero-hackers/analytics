@@ -2135,8 +2135,8 @@
     },
     {
      "key": "hiero-ledger/hiero-sdk-go",
-     "merged": 0,
-     "open": 2
+     "merged": 1,
+     "open": 1
     },
     {
      "key": "hiero-ledger/hiero-sdk-js",
@@ -2186,10 +2186,9 @@
    ],
    "note": {
     "kind": "partial",
-    "text": "java \u00b7 go \u00b7 cpp \u00b7 rust \u00b7 swift \u00b7 python",
+    "text": "java \u00b7 cpp \u00b7 rust \u00b7 swift \u00b7 python",
     "items": [
      "java",
-     "go",
      "cpp",
      "rust",
      "swift",
@@ -13818,6 +13817,6 @@
  ],
  "evidence_section": "hip-evidence",
  "macro": "HIPs",
- "generated_at": "2026-12-21T01:21:01.334340+00:00",
+ "generated_at": "2026-12-22T01:12:46.924869+00:00",
  "stale": false
 }

@@ -424,10 +424,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-21T01:22:31.715060+00:00",
+ "generated_at": "2026-12-22T01:14:13.830899+00:00",
  "provenance": {
-  "git_sha": "9b9d924",
-  "data_as_of": "2026-12-21T01:04:59.397284+00:00"
+  "git_sha": "526bc3c",
+  "data_as_of": "2026-12-22T01:01:23.433812+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -459,7 +459,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1560,
+     "row_count": 1563,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -1242,7 +1242,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-21T01:21:01.337686+00:00"
+      "generated_at": "2026-12-22T01:12:46.928095+00:00"
      }
     },
     {
@@ -1318,7 +1318,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-21T01:21:01.334873+00:00"
+      "generated_at": "2026-12-22T01:12:46.925420+00:00"
      }
     },
     {
@@ -1612,7 +1612,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1560,
+      "value": 1563,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1622,7 +1622,7 @@
      },
      {
       "label": "active last month %",
-      "value": "9%",
+      "value": "10%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -1787,7 +1787,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1560
+     "count": 1563
     }
    }
   },
@@ -3266,6 +3266,13 @@
           "kind": "categories",
           "path": "LFDT-CLPR/charts/difficulty_by_repo_30d.json"
          }
+        },
+        {
+         "label": "Week",
+         "interactive": {
+          "kind": "categories",
+          "path": "LFDT-CLPR/charts/difficulty_by_repo_7d.json"
+         }
         }
        ],
        "note": "Open issues per repository, stacked by difficulty level. Each tab limits to issues labelled with a difficulty (or newly created) within its span; 'All time' is the whole open backlog and 'Unknown' = open issues not yet triaged. Wider spans are the closest view of a repo's accumulated triage debt.",
@@ -3350,7 +3357,7 @@
      },
      {
       "label": "open PRs %",
-      "value": "71%",
+      "value": "76%",
       "note": "The share of contributors who have authored at least one pull request. Used as the proxy for \u201cwrites code\u201d: commits themselves are not ingested, only PRs.",
       "methodology": [
        "Count contributors whose all-time PRs-opened total is above zero.",

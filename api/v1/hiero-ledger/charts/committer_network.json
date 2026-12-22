@@ -69,7 +69,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-21T01:19:29.611050+00:00"
+  "end": "2026-12-22T01:11:17.895469+00:00"
  },
  "nodes": [
   {
@@ -77,80 +77,80 @@
    "active": 36,
    "total": 59,
    "category": "Core network",
-   "x": -1.2393,
-   "y": 1.9824
+   "x": -1.2109,
+   "y": 1.9413
+  },
+  {
+   "id": "hiero-mirror-node",
+   "active": 8,
+   "total": 11,
+   "category": "Core network",
+   "x": -1.547,
+   "y": 2.1396
   },
   {
    "id": "hiero-improvement-proposals",
    "active": 7,
    "total": 77,
    "category": "Governance",
-   "x": -1.3645,
-   "y": 1.736
-  },
-  {
-   "id": "hiero-mirror-node",
-   "active": 7,
-   "total": 11,
-   "category": "Core network",
-   "x": -1.5676,
-   "y": 2.1903
+   "x": -1.3197,
+   "y": 1.697
   },
   {
    "id": "governance",
    "active": 6,
    "total": 52,
    "category": "Governance",
-   "x": -0.7258,
-   "y": 1.4306
+   "x": -0.6787,
+   "y": 1.4021
   },
   {
    "id": "hiero-block-node",
    "active": 6,
    "total": 11,
    "category": "Core network",
-   "x": -1.5012,
-   "y": 2.4325
+   "x": -1.4943,
+   "y": 2.3821
   },
   {
    "id": "solo",
    "active": 5,
    "total": 8,
    "category": "Tooling / DevEx",
-   "x": -2.3816,
-   "y": 1.7977
+   "x": -2.3732,
+   "y": 1.6885
+  },
+  {
+   "id": "hiero-json-rpc-relay",
+   "active": 4,
+   "total": 14,
+   "category": "EVM / smart contracts",
+   "x": -1.546,
+   "y": 1.1889
   },
   {
    "id": "hiero-sdk-java",
    "active": 4,
    "total": 5,
    "category": "SDKs",
-   "x": -2.0619,
-   "y": 2.1591
-  },
-  {
-   "id": "hiero-json-rpc-relay",
-   "active": 3,
-   "total": 14,
-   "category": "EVM / smart contracts",
-   "x": -1.6239,
-   "y": 1.239
+   "x": -2.0491,
+   "y": 2.0756
   },
   {
    "id": "hiero-sdk-python",
    "active": 2,
    "total": 6,
    "category": "SDKs",
-   "x": 0.8531,
-   "y": 1.2818
+   "x": 0.9008,
+   "y": 1.3028
   },
   {
    "id": "solo-docs",
    "active": 2,
    "total": 3,
    "category": "Tooling / DevEx",
-   "x": -3.1578,
-   "y": 1.6716
+   "x": -3.2087,
+   "y": 1.7542
   },
   {
    "id": "hiero-sdk-go",
@@ -158,47 +158,47 @@
    "total": 2,
    "category": "SDKs",
    "x": -3.3839,
-   "y": 2.3653
+   "y": 2.2095
   },
   {
    "id": "hiero-contracts",
    "active": 1,
    "total": 30,
    "category": "EVM / smart contracts",
-   "x": -1.5059,
-   "y": 1.5442
+   "x": -1.4502,
+   "y": 1.4945
   },
   {
    "id": "heka-identity-platform",
    "active": 1,
    "total": 3,
    "category": "Identity / DID",
-   "x": 1.9425,
-   "y": 2.2232
+   "x": 1.9589,
+   "y": 2.2751
   },
   {
    "id": "solo-containers",
    "active": 1,
    "total": 3,
    "category": "Tooling / DevEx",
-   "x": -3.0157,
-   "y": 2.141
+   "x": -3.0242,
+   "y": 1.9827
   },
   {
    "id": "hiero-enterprise-java",
    "active": 1,
    "total": 2,
    "category": "Apps / Integrations",
-   "x": 0.9987,
-   "y": -2.8946
+   "x": 1.1756,
+   "y": -2.8564
   },
   {
    "id": "hiero-mirror-node-explorer",
    "active": 1,
    "total": 1,
    "category": "Core network",
-   "x": -0.3813,
-   "y": 2.4981
+   "x": -0.3659,
+   "y": 2.4818
   },
   {
    "id": "hiero-website",
@@ -206,79 +206,79 @@
    "total": 1,
    "category": "Docs / Web",
    "x": -1.35,
-   "y": -4.5146
+   "y": -4.4764
   },
   {
    "id": "hiero-ethereum-execution-spec-tests",
    "active": 0,
    "total": 13,
    "category": "EVM / smart contracts",
-   "x": -1.8187,
-   "y": 1.3388
+   "x": -1.7477,
+   "y": 1.2389
   },
   {
    "id": "hiero-cryptography",
    "active": 0,
    "total": 5,
    "category": "Core network",
-   "x": -1.1024,
-   "y": 2.8946
+   "x": -1.105,
+   "y": 2.8564
   },
   {
    "id": "hiero-sdk-tck",
    "active": 0,
    "total": 5,
    "category": "SDKs",
-   "x": -0.2109,
-   "y": 0.7239
+   "x": -0.1462,
+   "y": 0.7103
   },
   {
    "id": "sdk-collaboration-hub",
    "active": 0,
    "total": 5,
    "category": "SDKs",
-   "x": -0.1875,
-   "y": 0.261
+   "x": -0.1073,
+   "y": 0.252
   },
   {
    "id": "roadmap",
    "active": 0,
    "total": 4,
    "category": "Other",
-   "x": -0.2157,
-   "y": 1.9369
+   "x": -0.1867,
+   "y": 1.9235
   },
   {
    "id": "solo-build-actions",
    "active": 0,
    "total": 4,
    "category": "Tooling / DevEx",
-   "x": -2.6658,
-   "y": 1.6929
+   "x": -2.6447,
+   "y": 1.5614
   },
   {
    "id": "hiero-local-node",
    "active": 0,
    "total": 3,
    "category": "Tooling / DevEx",
-   "x": -0.967,
-   "y": 2.2499
+   "x": -0.9481,
+   "y": 2.2179
   },
   {
    "id": "solo-charts",
    "active": 0,
    "total": 3,
    "category": "Tooling / DevEx",
-   "x": -3.2161,
-   "y": 1.9188
+   "x": -3.1339,
+   "y": 1.5045
   },
   {
    "id": "hiero-agentic-support",
    "active": 0,
    "total": 2,
    "category": "Other",
-   "x": 0.5138,
-   "y": -1.5996
+   "x": 0.6507,
+   "y": -1.5807
   },
   {
    "id": "hiero-cli",
@@ -286,7 +286,7 @@
    "total": 2,
    "category": "Tooling / DevEx",
    "x": -0.45,
-   "y": -4.5146
+   "y": -4.4764
   },
   {
    "id": "hiero-consensus-specifications",
@@ -294,47 +294,47 @@
    "total": 2,
    "category": "Core network",
    "x": 0.45,
-   "y": -4.5146
+   "y": -4.4764
   },
   {
    "id": "hiero-did-sdk-js",
    "active": 0,
    "total": 2,
    "category": "Identity / DID",
-   "x": 2.9473,
-   "y": 2.2751
+   "x": 2.9597,
+   "y": 2.3577
   },
   {
    "id": "hiero-did-sdk-python",
    "active": 0,
    "total": 2,
    "category": "Identity / DID",
-   "x": 2.8133,
-   "y": 2.7258
+   "x": 2.8123,
+   "y": 2.8029
   },
   {
    "id": "hiero-sdk-js",
    "active": 0,
    "total": 2,
    "category": "SDKs",
-   "x": 0.3461,
-   "y": 0.3984
+   "x": 0.4202,
+   "y": 0.403
   },
   {
    "id": "hiero-sdk-rust",
    "active": 0,
    "total": 2,
    "category": "SDKs",
-   "x": -0.6209,
-   "y": 0.3313
+   "x": -0.5446,
+   "y": 0.3033
   },
   {
    "id": "homebrew-tools",
    "active": 0,
    "total": 2,
    "category": "Tooling / DevEx",
-   "x": -2.3233,
-   "y": 1.1227
+   "x": -2.1611,
+   "y": 1.4196
   },
   {
    "id": "hiero-sdk-swift",
@@ -342,7 +342,7 @@
    "total": 1,
    "category": "SDKs",
    "x": 1.35,
-   "y": -4.5146
+   "y": -4.4764
   },
   {
    "id": "identity-collaboration-hub",
@@ -350,7 +350,7 @@
    "total": 1,
    "category": "Identity / DID",
    "x": 3.3839,
-   "y": 2.6502
+   "y": 2.7449
   }
  ],
  "edges": [
@@ -820,6 +820,6 @@
    "shared": 1
   }
  ],
- "generated_at": "2026-12-21T01:19:29.611050+00:00",
+ "generated_at": "2026-12-22T01:11:17.895469+00:00",
  "stale": false
 }
