@@ -229,7 +229,7 @@ describe('Navigation search', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No sections match');
     await userEvent.keyboard('{Escape}');
     expect(trigger).toHaveFocus();
-    await userEvent.keyboard('{Control>}k{/Control}');
+    await userEvent.click(trigger);
     const dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
     const input = within(dialog).getByRole('textbox', {
       name: 'Search pages and sections',
