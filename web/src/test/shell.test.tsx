@@ -209,7 +209,9 @@ describe('Navigation search', () => {
     await screen.findByRole('button', { name: 'Governance' });
     await userEvent.keyboard('{Control>}k{/Control}');
     const dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
-    const input = within(dialog).getByRole('textbox', { name: 'Search pages and sections' });
+    const input = within(dialog).getByRole('textbox', {
+      name: 'Search pages and sections',
+    });
     await userEvent.type(input, 'Governance{Enter}');
     expect(await screen.findByText('Role holders')).toBeInTheDocument();
     await waitFor(() => expect(window.location.hash).toContain('tab=Governance'));
@@ -227,7 +229,42 @@ describe('Navigation search', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No sections match');
     await userEvent.keyboard('{Escape}');
     expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Control>}k{/Control}');
+    const dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
+    const input = within(dialog).getByRole('textbox', {
+      name: 'Search pages and sections',
+    });
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
   });
+
+  it.each(['Control', 'Meta'])(
+    'clears the search when closed and reopened with %s+K',
+    async (modifier) => {
+      render(<App />);
+      await screen.findByRole('button', { name: 'Governance' });
+      await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+      let dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
+      let input = within(dialog).getByRole('textbox', {
+        name: 'Search pages and sections',
+      });
+      expect(input).toHaveFocus();
+      await userEvent.type(input, 'zzzz');
+      expect(within(dialog).getByRole('status')).toHaveTextContent('No sections match');
+      await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+      expect(
+        screen.queryByRole('dialog', { name: 'Explore the dashboard' }),
+      ).not.toBeInTheDocument();
+      await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+      dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
+      input = within(dialog).getByRole('textbox', {
+        name: 'Search pages and sections',
+      });
+      expect(input).toHaveValue('');
+      expect(input).toHaveFocus();
+      expect(within(dialog).getByRole('button', { name: /Governance/ })).toBeInTheDocument();
+    },
+  );
 });
 
 describe('Header status', () => {
