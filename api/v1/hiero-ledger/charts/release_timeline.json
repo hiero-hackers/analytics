@@ -57,8 +57,8 @@
   "hiero-sdk-cpp",
   "hiero-sdk-rust",
   "hiero-sdk-swift",
-  "hiero-cli",
   "hiero-did-sdk-js",
+  "hiero-cli",
   "hiero-local-node",
   "hiero-did-sdk-python",
   "hiero-mirror-node-explorer",
@@ -69,21 +69,9 @@
  "window": {
   "kind": "trailing",
   "days": 548,
-  "end": "2026-12-22T01:12:08.164861+00:00"
+  "end": "2026-12-23T01:12:09.290006+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-cli",
-   "time": "2025-06-22T12:03:59Z",
-   "tag_name": "v0.7.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-cli",
-   "time": "2025-06-22T12:54:18Z",
-   "tag_name": "v0.8.0",
-   "type": "release"
-  },
   {
    "repo": "solo-charts",
    "time": "2025-06-23T13:18:11Z",
@@ -5123,8 +5111,20 @@
    "time": "2026-12-18T00:44:27Z",
    "tag_name": "v0.169.1",
    "type": "release"
+  },
+  {
+   "repo": "hiero-mirror-node-explorer",
+   "time": "2026-12-22T03:29:22Z",
+   "tag_name": "v26.12.0",
+   "type": "release"
+  },
+  {
+   "repo": "hiero-cryptography",
+   "time": "2026-12-22T17:54:18Z",
+   "tag_name": "v3.30.0",
+   "type": "release"
   }
  ],
- "generated_at": "2026-12-22T01:12:08.164861+00:00",
+ "generated_at": "2026-12-23T01:12:09.290006+00:00",
  "stale": false
 }

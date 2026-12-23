@@ -37,7 +37,9 @@
   "hiero-block-node",
   "solo",
   "hiero-consensus-node",
+  "hiero-cryptography",
   "hiero-gradle-conventions",
+  "hiero-mirror-node-explorer",
   "hiero-sdk-js",
   "hiero-sdk-tck",
   "hiero-solo-action",
@@ -46,7 +48,7 @@
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-22T01:12:08.164861+00:00"
+  "end": "2026-12-23T01:12:09.290006+00:00"
  },
  "rows": [
   {
@@ -210,8 +212,20 @@
    "time": "2026-12-18T00:44:27Z",
    "tag_name": "v0.169.1",
    "type": "release"
+  },
+  {
+   "repo": "hiero-mirror-node-explorer",
+   "time": "2026-12-22T03:29:22Z",
+   "tag_name": "v26.12.0",
+   "type": "release"
+  },
+  {
+   "repo": "hiero-cryptography",
+   "time": "2026-12-22T17:54:18Z",
+   "tag_name": "v3.30.0",
+   "type": "release"
   }
  ],
- "generated_at": "2026-12-22T01:12:08.164861+00:00",
+ "generated_at": "2026-12-23T01:12:09.290006+00:00",
  "stale": false
 }

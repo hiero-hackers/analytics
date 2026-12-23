@@ -424,10 +424,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-22T01:14:13.830899+00:00",
+ "generated_at": "2026-12-23T01:14:20.141201+00:00",
  "provenance": {
-  "git_sha": "526bc3c",
-  "data_as_of": "2026-12-22T01:01:23.433812+00:00"
+  "git_sha": "f5845f3",
+  "data_as_of": "2026-12-23T01:01:23.138265+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -459,7 +459,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 1563,
+     "row_count": 1565,
      "path": "hiero-ledger/profiles.json"
     },
     {
@@ -1242,7 +1242,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-22T01:12:46.928095+00:00"
+      "generated_at": "2026-12-23T01:12:52.362522+00:00"
      }
     },
     {
@@ -1318,7 +1318,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-22T01:12:46.925420+00:00"
+      "generated_at": "2026-12-23T01:12:52.357930+00:00"
      }
     },
     {
@@ -1612,7 +1612,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 1563,
+      "value": 1565,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -1760,7 +1760,7 @@
      },
      {
       "label": "released last 90d %",
-      "value": "62%",
+      "value": "65%",
       "note": "Of repos that have ever released (not the full repo universe), the share that shipped a release in the last 90 days.",
       "methodology": [
        "Take repos with at least one release ever.",
@@ -1770,7 +1770,7 @@
      },
      {
       "label": ">3x their own typical gap",
-      "value": 16,
+      "value": 14,
       "note": "Repos currently more than 3x past their own typical release gap \u2014 furthest behind *relative to their own pace*, not by raw days. A repo with a naturally long cadence isn't counted just for having one; only repos with an established cadence (2+ releases) are eligible.",
       "methodology": [
        "For each repo with 2+ releases, compute the median gap between consecutive releases.",
@@ -1787,7 +1787,7 @@
     },
     "contributors": {
      "path": "hiero-ledger/entities/contributors.json",
-     "count": 1563
+     "count": 1565
     }
    }
   },
@@ -1820,7 +1820,7 @@
      "id": "profiles",
      "macro": "Contributors",
      "title": "All contributors",
-     "row_count": 51,
+     "row_count": 52,
      "path": "hiero-hackers/profiles.json"
     },
     {
@@ -2326,7 +2326,7 @@
     "Contributors": [
      {
       "label": "contributors",
-      "value": 51,
+      "value": 52,
       "note": "Distinct people with any tracked activity in the organisation, all-time. The denominator for every percentage tile on this tab.",
       "methodology": [
        "Collect every tracked activity event: PRs opened, reviews, merges, issues opened, labels applied.",
@@ -2336,7 +2336,7 @@
      },
      {
       "label": "active last month %",
-      "value": "24%",
+      "value": "25%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",
@@ -2354,7 +2354,7 @@
      },
      {
       "label": "file issues %",
-      "value": "51%",
+      "value": "50%",
       "note": "The share of contributors who have opened at least one issue.",
       "methodology": [
        "Count contributors whose all-time issues-opened total is above zero.",
@@ -2363,7 +2363,7 @@
      },
      {
       "label": "open PRs %",
-      "value": "80%",
+      "value": "81%",
       "note": "The share of contributors who have authored at least one pull request. Used as the proxy for \u201cwrites code\u201d: commits themselves are not ingested, only PRs.",
       "methodology": [
        "Count contributors whose all-time PRs-opened total is above zero.",
@@ -2372,7 +2372,7 @@
      },
      {
       "label": "give reviews %",
-      "value": "55%",
+      "value": "56%",
       "note": "The share of contributors who have reviewed at least one pull request \u2014 the review load's breadth, not its volume.",
       "methodology": [
        "Count contributors whose all-time reviews-given total is above zero.",
@@ -2381,7 +2381,7 @@
      },
      {
       "label": "completed a GFI %",
-      "value": "35%",
+      "value": "37%",
       "note": "The share of contributors who have merged a PR closing an onboarding (good-first-issue) ticket \u2014 the clearest signal that onboarding paths actually convert.",
       "methodology": [
        "Find merged PRs that closed an issue labelled as onboarding-friendly.",
@@ -2429,7 +2429,7 @@
     },
     "contributors": {
      "path": "hiero-hackers/entities/contributors.json",
-     "count": 51
+     "count": 52
     }
    }
   },

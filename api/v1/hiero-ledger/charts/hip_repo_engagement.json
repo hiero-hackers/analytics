@@ -33,7 +33,7 @@
  "window": {
   "kind": "all",
   "days": null,
-  "end": "2026-12-22T01:12:46.925420+00:00"
+  "end": "2026-12-23T01:12:52.357930+00:00"
  },
  "series": [
   {
@@ -59,49 +59,49 @@
    "repo": "hiero-consensus-node",
    "distinct_hips_merged": 40,
    "matched_prs": 236,
-   "total_prs": 5792
+   "total_prs": 5797
   },
   {
    "repo": "hiero-mirror-node",
    "distinct_hips_merged": 38,
    "matched_prs": 203,
-   "total_prs": 4022
+   "total_prs": 4030
   },
   {
    "repo": "hiero-sdk-js",
    "distinct_hips_merged": 15,
    "matched_prs": 41,
-   "total_prs": 1331
+   "total_prs": 1333
   },
   {
    "repo": "hiero-sdk-go",
    "distinct_hips_merged": 15,
    "matched_prs": 26,
-   "total_prs": 539
+   "total_prs": 540
   },
   {
    "repo": "solo",
    "distinct_hips_merged": 14,
    "matched_prs": 14,
-   "total_prs": 2636
+   "total_prs": 2642
   },
   {
    "repo": "hiero-json-rpc-relay",
    "distinct_hips_merged": 14,
    "matched_prs": 17,
-   "total_prs": 1377
+   "total_prs": 1381
   },
   {
    "repo": "hiero-mirror-node-explorer",
    "distinct_hips_merged": 13,
    "matched_prs": 18,
-   "total_prs": 1198
+   "total_prs": 1205
   },
   {
    "repo": "hiero-sdk-java",
    "distinct_hips_merged": 13,
    "matched_prs": 28,
-   "total_prs": 717
+   "total_prs": 718
   },
   {
    "repo": "hiero-sdk-cpp",
@@ -128,22 +128,22 @@
    "total_prs": 279
   },
   {
+   "repo": "hiero-sdk-tck",
+   "distinct_hips_merged": 7,
+   "matched_prs": 4,
+   "total_prs": 381
+  },
+  {
    "repo": "hiero-block-node",
    "distinct_hips_merged": 5,
    "matched_prs": 13,
-   "total_prs": 1796
+   "total_prs": 1798
   },
   {
    "repo": "hiero-sdk-python",
    "distinct_hips_merged": 5,
    "matched_prs": 5,
-   "total_prs": 1133
-  },
-  {
-   "repo": "hiero-sdk-tck",
-   "distinct_hips_merged": 5,
-   "matched_prs": 3,
-   "total_prs": 380
+   "total_prs": 1135
   },
   {
    "repo": "hiero-website",
@@ -155,7 +155,7 @@
    "repo": "hiero-contracts",
    "distinct_hips_merged": 4,
    "matched_prs": 4,
-   "total_prs": 89
+   "total_prs": 91
   },
   {
    "repo": "governance",
@@ -185,7 +185,7 @@
    "repo": "solo-charts",
    "distinct_hips_merged": 1,
    "matched_prs": 1,
-   "total_prs": 219
+   "total_prs": 220
   },
   {
    "repo": "hiero-docs",
@@ -194,16 +194,16 @@
    "total_prs": 72
   },
   {
-   "repo": "hiero-gradle-conventions",
+   "repo": "hiero-cryptography",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
    "total_prs": 423
   },
   {
-   "repo": "hiero-cryptography",
+   "repo": "hiero-gradle-conventions",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
-   "total_prs": 422
+   "total_prs": 423
   },
   {
    "repo": "hiero-enterprise-java",
@@ -221,7 +221,7 @@
    "repo": "solo-containers",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
-   "total_prs": 184
+   "total_prs": 183
   },
   {
    "repo": "heka-identity-platform",
@@ -308,6 +308,6 @@
    "total_prs": 4
   }
  ],
- "generated_at": "2026-12-22T01:12:46.925420+00:00",
+ "generated_at": "2026-12-23T01:12:52.357930+00:00",
  "stale": false
 }

@@ -33,29 +33,17 @@
  ],
  "categories": [
   "hiero-mirror-node",
+  "hiero-cryptography",
   "hiero-json-rpc-relay",
-  "hiero-sdk-js",
-  "hiero-sdk-tck",
-  "solo"
+  "hiero-mirror-node-explorer",
+  "hiero-sdk-tck"
  ],
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-22T01:12:08.164861+00:00"
+  "end": "2026-12-23T01:12:09.290006+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-sdk-js",
-   "time": "2026-12-15T12:44:48Z",
-   "tag_name": "v2.92.0-beta.1",
-   "type": "prerelease"
-  },
-  {
-   "repo": "solo",
-   "time": "2026-12-15T14:54:55Z",
-   "tag_name": "v0.101.0",
-   "type": "release"
-  },
   {
    "repo": "hiero-sdk-tck",
    "time": "2026-12-16T13:07:12Z",
@@ -85,8 +73,20 @@
    "time": "2026-12-18T00:44:27Z",
    "tag_name": "v0.169.1",
    "type": "release"
+  },
+  {
+   "repo": "hiero-mirror-node-explorer",
+   "time": "2026-12-22T03:29:22Z",
+   "tag_name": "v26.12.0",
+   "type": "release"
+  },
+  {
+   "repo": "hiero-cryptography",
+   "time": "2026-12-22T17:54:18Z",
+   "tag_name": "v3.30.0",
+   "type": "release"
   }
  ],
- "generated_at": "2026-12-22T01:12:08.164861+00:00",
+ "generated_at": "2026-12-23T01:12:09.290006+00:00",
  "stale": false
 }
