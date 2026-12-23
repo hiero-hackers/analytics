@@ -80,7 +80,11 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     for pipeline in PIPELINES:
-        subparser = subparsers.add_parser(pipeline.name, help=pipeline.description)
+        subparser = subparsers.add_parser(
+            pipeline.name,
+            help=pipeline.description,
+            description=pipeline.description,
+        )
         for option in pipeline.args:
             subparser.add_argument(f"--{option}", help=_OPTION_HELP.get(option, f"value for --{option}"))
 
