@@ -62,7 +62,7 @@ export function DataTable({
   printRowLimit?: number;
 }) {
   const printing = usePrintMode();
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);  const searchRef = useRef<HTMLInputElement>(null);  const clearFilter = () => {    table.setGlobalFilter('');    searchRef.current?.focus();  };
   const rows = table.getRowModel().rows;
   const globalFilter = (table.state.globalFilter as string) ?? '';
   // Paper gets real rows, never a virtual window.
@@ -121,7 +121,7 @@ export function DataTable({
             className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground"
           />
           <Input
-            placeholder="Search this table…"
+            ref={searchRef}            placeholder="Search this table…"
             aria-label="Filter rows"
             value={globalFilter}
             onChange={(event) => table.setGlobalFilter(event.target.value)}
@@ -133,7 +133,7 @@ export function DataTable({
               size="icon-xs"
               aria-label="Clear filter"
               className="absolute top-1.5 right-1.5"
-              onClick={() => table.setGlobalFilter('')}
+              onClick={clearFilter}
             >
               <XIcon />
             </Button>
@@ -240,7 +240,7 @@ export function DataTable({
                       hidden={printing}
                       data-print-hide
                       className="px-0"
-                      onClick={() => table.setGlobalFilter('')}
+                      onClick={clearFilter}
                     >
                       clear the filter?
                     </Button>
