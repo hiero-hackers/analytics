@@ -146,8 +146,9 @@ def test_contributor_activity_record_cache_round_trip(_temp_cache_dir):
     assert loaded == records
 
 
-def test_repo_contributor_activity_ignores_legacy_cache(_temp_cache_dir, monkeypatch):
-    """Cached v1 activity omitted automated merges, so it cannot satisfy the new fetch."""
+@pytest.mark.parametrize("legacy_schema", [None, 2])
+def test_repo_contributor_activity_ignores_legacy_cache(_temp_cache_dir, monkeypatch, legacy_schema):
+    """Older cached activity lacks necessary PR lifecycle evidence."""
     now = datetime.now(UTC)
     event = ContributorActivityRecord(
         repo="org/repo",
@@ -164,6 +165,8 @@ def test_repo_contributor_activity_ignores_legacy_cache(_temp_cache_dir, monkeyp
         "lookback_days": 30,
         "activity_types": ingest.contributors._CONTRIBUTOR_ACTIVITY_TYPES,
     }
+    if legacy_schema is not None:
+        old_parameters["schema_version"] = legacy_schema
     cache.save_records_cache(
         "repo_contributor_activity",
         "org_repo",

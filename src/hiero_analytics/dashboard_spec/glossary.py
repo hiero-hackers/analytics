@@ -134,7 +134,10 @@ TERMS: dict[str, str] = {
     "observed merged PRs": "distinct PRs with dated merge evidence, excluding known bot authors.",
     "eligible PRs": "PRs with a human author and reliable creation evidence; any observed merge must be consistent.",
     "incomplete PRs": "observed PRs not eligible for timing; missing or conflicting lifecycle evidence.",
-    "reviewed PRs": "eligible PRs with a human approval or changes requested before or at merge, if merged.",
+    "reviewed PRs": (
+        "eligible PRs with a human approval or changes requested (including later-dismissed reviews) "
+        "before or at merge, if merged."
+    ),
     "No feedback observed": "eligible PRs without a qualifying review observed; not necessarily still open.",
     "reviewed share": "percentage of eligible PRs with a qualifying review; blank if no PRs are eligible.",
     "median time to first review (hours)": "middle elapsed wait from creation to first qualifying review, among reviewed PRs.",

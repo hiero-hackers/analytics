@@ -24,14 +24,18 @@ distinguish open PRs from PRs closed without a merge.
 - **Bots:** known bot-authored PRs are excluded. If creation evidence is
   missing, a unique merge target author can identify a bot, but cannot
   establish eligibility. Automated merges of human-authored PRs count.
-  Unknown authors remain incomplete; the shared activity store may omit bot
-  authors or unavailable actors.
+  Unknown authors remain incomplete; PR creation and merge events preserve
+  known bot identities, but GitHub may not expose an author's identity.
 - **First review:** the earliest recorded approval (APPROVED) or request for
-  changes (CHANGES_REQUESTED) by a human other than the PR author. Comment-only,
-  pending, dismissed and unknown review states do not count. Logins are
-  matched case-insensitively. Reviews before creation, after the as-of instant,
-  or after an observed merge do not count. The stored review state is the
-  state at collection time, not a history of state changes.
+  changes (CHANGES_REQUESTED) by a human other than the PR author, including
+  reviews subsequently dismissed (DISMISSED). A dismissal does not undo
+  feedback already received: use the original submission timestamp, not the
+  dismissal time. This also keeps first-review timing consistent when an
+  incremental snapshot still holds the pre-dismissal state. Comment-only,
+  pending and unknown review states do not count. Logins are matched
+  case-insensitively. Reviews before creation, after the as-of instant, or
+  after an observed merge do not count. The stored review state is the state
+  at collection time, not a history of state changes.
 - **Time to first review:** elapsed hours from creation to first qualifying
   review, only when such a review is observed. No observed feedback is not
   a zero-hour wait and is not proof that none occurred.
@@ -48,18 +52,20 @@ revisited if reliable historical scope is established.
 
 ## Dataset compatibility
 
-Contributor activity schema version 2 retains merge timestamps even when
-the actor is a bot or unavailable, and retains the unfiltered target author
-on merge events. Other activity events still use the existing bot filter;
-human-activity views exclude bot/unattributed actors and hide bot target
-authors. The per-repository TTL cache key also includes the schema version.
+Contributor activity schema version 3 retains known bot authors on PR
+creation events, even when a PR never merges. It also retains the version 2
+merge timestamps when the merger is a bot or unavailable, and unfiltered
+target authors on merge events. Issue and review actors retain their existing
+bot filter; human-activity views exclude bot/unattributed actors and hide bot
+target authors. The per-repository TTL cache key includes the schema version.
 
-Version 1 snapshots cannot distinguish filtered bot authors from genuinely
-unknown authors and lack automation merge events entirely. They are rejected
-by the existing schema check: the next online run performs a full refresh of
-the contributor-activity resource, not of unrelated datasets. Offline mode
-requires a version 2 snapshot; seeding an old version 1 snapshot does not
-recover the missing evidence.
+Version 1 snapshots lack automated/unattributed merge evidence. Version 2
+snapshots also cannot distinguish unmerged bot PRs from unknown-author PRs
+because bot creation events were omitted. Both are rejected by the existing
+schema check: the next online run performs a full refresh of the
+contributor-activity resource, not of unrelated datasets. Offline mode
+requires a version 3 snapshot; seeding an older snapshot does not recover
+the missing evidence.
 
 To regenerate the contributor-activity dataset, run with a configured
 GitHub token and offline mode disabled:
@@ -114,8 +120,9 @@ percentage column. No PR-level author or reviewer ranking is published.
 ## Verify with a real snapshot
 
 Use a configured local `GITHUB_TOKEN` for the authenticated dataset seed (see
-[contributing](../CONTRIBUTING.md)). In a checkout with no existing datasets, seed a version 2 snapshot (or run
-the online command above if the available snapshot is still version 1):
+[contributing](../CONTRIBUTING.md)). In a checkout with no existing datasets,
+seed a version 3 snapshot (or run the online command above if the available
+snapshot is older):
 
 ```sh
 uv run hiero-analytics seed-datasets

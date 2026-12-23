@@ -147,7 +147,10 @@ _PR_WAIT_COLUMNS = [
         "reviewed_prs",
         "Reviewed PRs",
         format="number",
-        description="Eligible PRs with an approval or changes requested by another human before or at merge, if merged.",
+        description=(
+            "Eligible PRs with a human approval or changes requested (including later-dismissed reviews) "
+            "before or at merge, if merged."
+        ),
     ),
     Column(
         "unreviewed_prs",
@@ -187,7 +190,8 @@ _PR_WAIT_COLUMNS = [
     ),
 ]
 _PR_WAIT_NOTE = (
-    "All observed PRs, grouped by creation date (UTC). Feedback means the first human approval or changes requested. "
+    "PRs grouped by creation date (UTC). Feedback means a human approval or changes requested, "
+    "even if later dismissed. "
     "Recent PRs may still be waiting; review waits use reviewed PRs only, and merge waits use timed merged PRs."
 )
 

@@ -8,6 +8,16 @@ from datetime import UTC, datetime, timedelta, timezone
 import pandas as pd
 import pytest
 
+from hiero_analytics.analysis.bot_suspects import build_bot_suspects
+from hiero_analytics.analysis.contributor_activity_profile import (
+    combined_activity_events,
+    contributor_activity_to_dataframe,
+    latest_activity_by_account,
+    latest_activity_by_repo_account,
+)
+from hiero_analytics.analysis.contributor_heatmap import build_activity_heatmap_dataframe, build_repo_activity_heatmap
+from hiero_analytics.analysis.maintainer_pipeline import activity_to_role_dataframe
+from hiero_analytics.analysis.org_overview_analysis import build_contributor_counts
 from hiero_analytics.analysis.pr_responsiveness import (
     MONTHLY_COLUMNS,
     PR_RESPONSE_COLUMNS,
@@ -119,7 +129,7 @@ def test_unmerged_prs_contribute_to_feedback_latency_and_coverage():
         _review(3),
         _created(number=2),
         _review(number=2, detail="COMMENTED"),
-        _review(2, number=2, detail="DISMISSED"),
+        _review(2, number=2, detail="PENDING"),
         _review(3, number=2, detail=None),
         _review(4, number=2, actor="alice"),
         _review(5, number=2, actor="dependabot"),
@@ -141,6 +151,109 @@ def test_unmerged_prs_contribute_to_feedback_latency_and_coverage():
     assert row["merged_prs"] == row["timed_merged_prs"] == 1
     assert row["median_hours_to_first_review"] == 3
     assert row["median_hours_to_merge"] == 6
+
+
+@pytest.mark.parametrize("initial_state", ["APPROVED", "CHANGES_REQUESTED"])
+@pytest.mark.parametrize("later_feedback", [False, True])
+def test_dismissed_feedback_survives_incremental_and_full_refresh(initial_state, later_feedback):
+    """Dismissal cannot erase genuine feedback or move the first review later."""
+    context = {"owner": "test-org", "repo": "sdk"}
+    first_review = {
+        "author": {"login": "bob"},
+        "state": initial_state,
+        "submittedAt": (START + timedelta(hours=24)).isoformat(),
+    }
+    node = {
+        "number": 1,
+        "author": {"login": "alice"},
+        "createdAt": START.isoformat(),
+        "reviews": {"nodes": [first_review]},
+    }
+    stored = ContributorActivityRecord.from_github_node(node, context)
+    current_reviews = [{**first_review, "state": "DISMISSED"}]
+    if later_feedback:
+        current_reviews.append(
+            {
+                "author": {"login": "carol"},
+                "state": "APPROVED",
+                "submittedAt": (START + timedelta(hours=72)).isoformat(),
+            }
+        )
+    current = {**node, "reviews": {"nodes": current_reviews}}
+    delta = ContributorActivityRecord.from_github_node(current, {**context, "cutoff": START + timedelta(hours=48)})
+    # The old submission falls outside the incremental cutoff, even after
+    # dismissal. A full refresh sees the dismissed state instead.
+    assert len(delta) == int(later_feedback)
+    assert all(event.detail == "APPROVED" for event in delta)
+    full = ContributorActivityRecord.from_github_node(current, context)
+    assert any(event.detail == "DISMISSED" for event in full)
+
+    incremental = _observations(stored + delta)
+    refreshed = _observations(full)
+    pd.testing.assert_frame_equal(incremental, refreshed)
+    assert refreshed.iloc[0]["hours_to_first_review"] == 24
+    summary = responsiveness_summary(refreshed).iloc[0]
+    assert summary["reviewed_prs"] == 1
+    assert summary["unreviewed_prs"] == 0
+    assert summary["reviewed_share"] == 100
+    assert summary["median_hours_to_first_review"] == 24
+    pd.testing.assert_frame_equal(monthly_responsiveness(incremental), monthly_responsiveness(refreshed))
+
+
+def test_unmerged_bot_pr_is_excluded_after_real_normalization():
+    """Known bot creation evidence survives ingestion; unknown authors do not become bots."""
+    context = {"owner": "test-org", "repo": "sdk"}
+    node = {
+        "number": 1,
+        "createdAt": START.isoformat(),
+        "author": {"login": "dependabot[bot]"},
+        "reviews": {
+            "nodes": [
+                {
+                    "author": {"login": "bob"},
+                    "state": "APPROVED",
+                    "submittedAt": (START + timedelta(hours=1)).isoformat(),
+                }
+            ]
+        },
+    }
+    bot = ContributorActivityRecord.from_github_node(node, context)
+    assert [(event.activity_type, event.actor, event.target_author) for event in bot] == [
+        ("authored_pull_request", "dependabot[bot]", "dependabot[bot]"),
+        ("reviewed_pull_request", "bob", None),
+    ]
+    unknown = ContributorActivityRecord.from_github_node({**node, "number": 2, "author": None}, context)
+    human = ContributorActivityRecord.from_github_node({**node, "number": 3, "author": {"login": "alice"}}, context)
+    assert _observations(bot).empty
+    observations = _observations(bot + unknown + human).set_index("pr_number")
+    assert observations.index.tolist() == [2, 3]
+    assert not observations.loc[2, "eligible"]
+    assert observations.loc[3, "eligible"]
+    assert observations.loc[3, "hours_to_first_review"] == 1
+    summary = responsiveness_summary(observations).iloc[0]
+    assert summary["observed_prs"] == 2
+    assert summary["incomplete_prs"] == 1
+    assert summary["reviewed_prs"] == 1
+
+    # All people-oriented consumers must behave exactly as before when raw
+    # bot creation evidence is present. The human review remains visible.
+    before = bot[1:] + unknown + human
+    after = bot + unknown + human
+    for projection in (
+        contributor_activity_to_dataframe,
+        build_contributor_counts,
+        lambda records: combined_activity_events(records, []),
+        lambda records: activity_to_role_dataframe(records, {}),
+        lambda records: build_activity_heatmap_dataframe(records, {}),
+        build_repo_activity_heatmap,
+        lambda records: build_bot_suspects(records, dismissed=set()),
+    ):
+        pd.testing.assert_frame_equal(projection(before), projection(after))
+    assert latest_activity_by_account(before) == latest_activity_by_account(after)
+    assert latest_activity_by_repo_account(before) == latest_activity_by_repo_account(after)
+
+    # The issue ingestion policy must not change along with PR creation.
+    assert ContributorActivityRecord.from_github_node(node, {**context, "activity_source": "issue"}) == []
 
 
 def test_no_merge_evidence_is_not_required_for_review_wait():

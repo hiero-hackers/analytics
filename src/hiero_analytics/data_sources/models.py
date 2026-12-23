@@ -33,7 +33,7 @@ def _extract_login(container: Mapping | None, key: str = "author", *, include_bo
     Returns ``None`` when the key is missing, the actor node is malformed (GitHub
     can return a null actor, e.g. a deleted user), or the login is an automation
     account per the canonical :func:`hiero_analytics.domain.bots.is_bot_login`
-    policy. Merge lifecycle evidence can opt in to retaining automation logins;
+    policy. PR lifecycle evidence can opt in to retaining automation logins;
     people-activity ingestion keeps the default filter.
     """
     actor = container.get(key) if isinstance(container, Mapping) else None
@@ -390,8 +390,10 @@ class ContributorActivityRecord(BaseRecord):
 
     Merge events preserve lifecycle evidence irrespective of who merged:
     actor may be a known automation account or None (unavailable identity),
-    and target_author may be a bot login. Other events retain their human-only
-    ingestion policy. People metrics must filter unattributed/bot actors.
+    and target_author may be a bot login. PR creation events also retain bot
+    authors so unmerged bot PRs can be identified. Issue and review events
+    retain their human-only actor policy. People metrics must filter
+    unattributed/bot actors.
     """
 
     repo: str
@@ -432,17 +434,20 @@ class ContributorActivityRecord(BaseRecord):
             return records
 
         pr_number = node["number"]
+        # Retain known bot authors as lifecycle evidence, even for unmerged PRs.
+        # Review target authors still use the existing human-only projection.
+        raw_pr_author = _extract_login(node, include_bots=True)
         pr_created_at = _parse_dt(node.get("createdAt"))
-        if pr_created_at and (cutoff is None or pr_created_at >= cutoff) and pr_author:
+        if pr_created_at and (cutoff is None or pr_created_at >= cutoff) and raw_pr_author:
             records.append(
                 cls(
                     repo=repo_name,
                     activity_type="authored_pull_request",
-                    actor=pr_author,
+                    actor=raw_pr_author,
                     occurred_at=pr_created_at,
                     target_type="pull_request",
                     target_number=pr_number,
-                    target_author=pr_author,
+                    target_author=raw_pr_author,
                 )
             )
 
@@ -487,7 +492,7 @@ class ContributorActivityRecord(BaseRecord):
                     occurred_at=merged_at,
                     target_type="pull_request",
                     target_number=pr_number,
-                    target_author=_extract_login(node, include_bots=True),
+                    target_author=raw_pr_author,
                 )
             )
         return records

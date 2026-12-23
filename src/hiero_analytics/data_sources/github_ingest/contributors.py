@@ -27,8 +27,8 @@ from .incremental import OrgIncrementalResource, fetch_org_incremental
 CONTRIBUTOR_ACTIVITY_RESOURCE = OrgIncrementalResource(
     name="contributor_activity",
     model_class=ContributorActivityRecord,
-    # Events are immutable, so identity is the full event tuple and the
-    # watermark advances on the event time itself.
+    # Event identity is the full event tuple and the watermark advances on
+    # the event time itself (review state may change after submission).
     key_of=lambda event: (
         event.repo,
         event.activity_type,
@@ -40,9 +40,10 @@ CONTRIBUTOR_ACTIVITY_RESOURCE = OrgIncrementalResource(
     updated_at_of=lambda event: event.occurred_at,
     task_desc="contributor activity",
     refresh_phase=0.6,  # see ORG_INCREMENTAL_RESOURCES
-    # Version 1 omitted automated/unattributed merges and erased bot target
-    # authors. Missing historical evidence cannot be restored by a delta.
-    schema_version=2,
+    # Version 1 omitted automated/unattributed merges and bot target authors;
+    # version 2 still omitted bot PR creation events. A delta cannot restore
+    # historical evidence, so both older schemas require a full refresh.
+    schema_version=3,
 )
 
 _CONTRIBUTOR_ACTIVITY_TYPES = [

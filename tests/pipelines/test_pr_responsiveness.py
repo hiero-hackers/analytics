@@ -123,7 +123,8 @@ def test_pipeline_empty_snapshot_writes_all_files(monkeypatch, stub_pipeline_con
         assert meta["record_count"] == len(rows)
 
 
-def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monkeypatch, stub_pipeline_context):
+@pytest.mark.parametrize("legacy_schema", [1, 2])
+def test_legacy_snapshot_backfills_pr_lifecycle(monkeypatch, stub_pipeline_context, legacy_schema):
     """Exercise GraphQL normalization, schema migration, persistence and the actual CSV pipeline."""
     client, directory = stub_pipeline_context(runner)
     org = "test-org"
@@ -132,7 +133,19 @@ def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monke
         _record("authored_pull_request", 5, "alice"),
         _record("merged_pull_request", 3, "carol", number=2),
     ]
-    dataset_store.save_dataset(path, legacy, NOW, schema_version=1)
+    # Older schemas can contain a review of an unmerged bot PR but no creation event.
+    legacy.append(
+        ContributorActivityRecord(
+            repo=f"{org}/sdk",
+            activity_type="reviewed_pull_request",
+            actor="bob",
+            occurred_at=NOW - timedelta(days=4),
+            target_type="pull_request",
+            target_number=9,
+            detail="APPROVED",
+        )
+    )
+    dataset_store.save_dataset(path, legacy, NOW, schema_version=legacy_schema)
 
     # A recent legacy snapshot must not be silently reused, even offline.
     monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
@@ -169,6 +182,8 @@ def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monke
         node(6, "alice", "carol"),
         {**node(7, "alice", None), "mergedAt": None},
         {**node(8, "alice", None), "mergedAt": None, "reviews": {"nodes": []}},
+        {**node(9, "dependabot[bot]", None), "mergedAt": None},
+        {**node(10, None, None), "mergedAt": None},
     ]
     page_info = {"hasNextPage": False, "endCursor": None}
     client.graphql.side_effect = [
@@ -186,22 +201,26 @@ def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monke
     runner.main(org, now=NOW)
     assert client.graphql.call_count == 2
     payload = json.loads(path.read_text())
-    assert payload["schema"] == 2
-    records, _ = dataset_store.load_dataset(path, ContributorActivityRecord, schema_version=2)
+    assert payload["schema"] == 3
+    records, _ = dataset_store.load_dataset(path, ContributorActivityRecord, schema_version=3)
     merges = {r.target_number: r for r in records if r.activity_type == "merged_pull_request"}
     assert len(merges) == 6
     assert merges[1].actor == "github-actions"
     assert merges[2].target_author == "dependabot[bot]"
     assert merges[3].target_author is None
     assert merges[4].actor is None
-    assert {r.target_number for r in records if r.activity_type == "authored_pull_request"} == {1, 4, 6, 7, 8}
+    creations = {r.target_number: r for r in records if r.activity_type == "authored_pull_request"}
+    assert set(creations) == {1, 2, 4, 5, 6, 7, 8, 9}
+    assert creations[9].actor == creations[9].target_author == "dependabot[bot]"
     reviews = [r for r in records if r.activity_type == "reviewed_pull_request"]
     assert {r.actor for r in reviews} == {"bob"}
-    assert all(r.target_author is None for r in reviews if r.target_number in {2, 3, 5})
+    assert all(r.target_author is None for r in reviews if r.target_number in {2, 3, 5, 9, 10})
 
     # Existing people metrics must retain exactly their human-activity policy.
     frame = contributor_activity_to_dataframe(records)
     assert set(frame["contributor"]) == {"alice", "bob", "carol"}
+    human_creations = frame.loc[frame["activity_type"] == "authored_pull_request"]
+    assert set(human_creations["target_number"]) == {1, 4, 6, 7, 8}
     human_merges = frame.loc[frame["activity_type"] == "merged_pull_request"]
     assert set(human_merges["target_number"]) == {2, 3, 6}
     assert pd.isna(human_merges.loc[human_merges["target_number"] == 2, "target_author"].iloc[0])
@@ -210,13 +229,13 @@ def test_legacy_snapshot_backfills_automated_merges_through_real_ingestion(monke
 
     summary = pd.read_csv(directory / runner.PR_RESPONSIVENESS_FILE).iloc[0]
     assert summary["merged_prs"] == 4
-    assert summary["observed_prs"] == 6
+    assert summary["observed_prs"] == 7
     assert summary["eligible_prs"] == 5
     assert summary["reviewed_prs"] == 4
     assert summary["unreviewed_prs"] == 1
     assert summary["reviewed_share"] == 80
     assert summary["timed_merged_prs"] == 3
-    assert summary["incomplete_prs"] == 1
+    assert summary["incomplete_prs"] == 2
     assert summary["median_hours_to_first_review"] == 24
     assert summary["median_hours_to_merge"] == 48
 

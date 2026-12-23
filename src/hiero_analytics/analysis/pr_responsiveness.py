@@ -26,7 +26,10 @@ from hiero_analytics.domain.bots import is_bot_login
 
 _PR_KEY = ["repo", "target_number"]
 _PR_EVENTS = {"authored_pull_request", "reviewed_pull_request", "merged_pull_request"}
-_FEEDBACK_STATES = {"APPROVED", "CHANGES_REQUESTED"}
+# Dismissal invalidates a review's current approval status, not the fact that
+# feedback was submitted. Count it at submission time so historical waits
+# agree whether an incremental snapshot has seen the dismissal or not.
+_FEEDBACK_STATES = {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}
 _EVENT_COLUMNS = [*_PR_KEY, "activity_type", "actor", "target_author", "occurred_at", "detail"]
 
 PR_RESPONSE_COLUMNS = [
@@ -89,7 +92,7 @@ def _events(records: Sequence[ContributorActivityRecord], now: datetime) -> pd.D
 
 
 def _first_reviews(frame: pd.DataFrame, prs: pd.DataFrame) -> pd.DataFrame:
-    """Find the earliest approval or changes-requested review by another human."""
+    """Find the earliest qualifying human feedback, including dismissed reviews."""
     reviews = frame.loc[
         (frame["activity_type"] == "reviewed_pull_request")
         & frame["actor"].notna()
