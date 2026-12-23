@@ -15,14 +15,57 @@ only the rendering.
 
 ## Develop
 
+Run all commands from the repository root. Requires Node.js 24 (the
+version used in CI).
+
+Install frontend dependencies once:
+
 ```bash
-uv run hiero-analytics data_api        # re-emit the API from existing outputs
-python3 -m http.server 8642 -d outputs # serve the data API (dev proxy target)
-npm run dev                            # the app, on http://localhost:5173
+npm ci --prefix web
 ```
 
-`npm run lint` (oxlint), `npm test` (Vitest + Testing Library), and
-`npm run build` (tsc + vite) are the CI gates — all three run on every PR.
+The dashboard uses the generated data API. On a fresh checkout, follow
+the root README's [Running the Analytics](../README.md#running-the-analytics)
+instructions to generate the datasets.
+
+If the datasets already exist, rebuild the API:
+
+```bash
+uv run hiero-analytics data_api
+```
+
+This command re-emits the API from existing outputs; it does not generate
+the analytics datasets from scratch.
+
+Start the following commands from the repository root, using two separate
+terminals.
+
+**Terminal 1 — serve the generated data:**
+
+```bash
+python3 -m http.server 8642 -d outputs
+```
+
+Keep this server running.
+
+**Terminal 2 — start the dashboard:**
+
+```bash
+npm run dev --prefix web
+```
+
+Open the local URL printed by Vite (normally `http://localhost:5173`).
+
+Run frontend checks from the repository root:
+
+```bash
+npm run lint --prefix web
+npm test --prefix web
+npm run build --prefix web
+```
+
+These are the CI gates: oxlint, Vitest + Testing Library, and the
+TypeScript + Vite build.
 
 ## Styling conventions
 

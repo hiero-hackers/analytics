@@ -88,14 +88,46 @@ The dashboard is a static Vite + React app in `web/` that renders the versioned
 JSON data API (`outputs/data/api/v1/`) — it is **built from the generated
 data**, so generate the data first or the dashboard will be empty.
 `uv run hiero-analytics` already emits the API as its **last** step, so on a
-fresh checkout that one command gives you data *and* a populated dashboard. To
-develop locally:
+fresh checkout that one command gives you data *and* a populated dashboard.
+To develop locally:
+
+**Prerequisites:** Node.js 24 (the version used in CI). From the
+repository root, install the frontend dependencies once:
 
 ```bash
-uv run hiero-analytics data_api        # re-emit the API from existing outputs
-python3 -m http.server 8642 -d outputs # serve the data API (dev proxy target)
-npm run dev --prefix web               # the app, on http://localhost:5173
+npm ci --prefix web
 ```
+
+On a fresh checkout, first follow the [Running the Analytics](#running-the-analytics)
+instructions above to generate the datasets.
+
+If the datasets already exist, rebuild the API from those outputs:
+
+```bash
+uv run hiero-analytics data_api
+```
+
+This command re-emits the API from existing outputs; it does not generate
+the analytics datasets from scratch.
+
+Start the following commands from the repository root, using two separate
+terminals.
+
+**Terminal 1 — serve the generated data:**
+
+```bash
+python3 -m http.server 8642 -d outputs
+```
+
+Keep this server running.
+
+**Terminal 2 — start the dashboard:**
+
+```bash
+npm run dev --prefix web
+```
+
+Open the local URL printed by Vite (normally `http://localhost:5173`).
 
 New sections, charts, and orgs appear in the app automatically — it renders
 whatever the API manifest lists (one tab per organization that has data), so
