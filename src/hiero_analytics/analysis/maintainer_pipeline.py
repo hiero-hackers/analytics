@@ -14,6 +14,7 @@ question from "how has this moved".
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import pandas as pd
@@ -86,9 +87,8 @@ def _counts_by_bucket(labelled: pd.DataFrame, bucket_col: str) -> pd.DataFrame:
 
     ``labelled`` must carry a ``_bucket`` column holding each row's
     chronologically-sortable period label. Each person is counted once per bucket,
-    under the highest role they hold (per the current governance config) in the
-    repos they were active in during that period, so the stacked bands are
-    mutually exclusive and a bucket's total is the number of distinct active
+    under their highest role among repos where they were active. The bands
+    are mutually exclusive and a bucket's total is the number of distinct active
     people.
     """
     highest = (
@@ -110,11 +110,42 @@ def _counts_by_bucket(labelled: pd.DataFrame, bucket_col: str) -> pd.DataFrame:
     return counts.astype({column: int for column in STAGE_COLUMNS})
 
 
-def build_maintainer_monthly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
+RoleLookup = Callable[[datetime, bool], dict[str, dict[str, str]]]
+
+
+def _historical_stages(
+    labelled: pd.DataFrame, frequency: str, lookup: RoleLookup | None, now: datetime | None
+) -> pd.DataFrame:
+    if lookup is None:
+        return labelled
+    now = now or datetime.now(UTC)
+    result = labelled.copy()
+    for bucket, group in result.groupby("_bucket"):
+        if frequency == "year":
+            end = datetime(int(bucket) + 1, 1, 1, tzinfo=UTC)
+        elif frequency == "month":
+            year, month = map(int, bucket.split("-"))
+            end = datetime(year + (month == 12), month % 12 + 1, 1, tzinfo=UTC)
+        elif frequency == "week":
+            year, week = map(int, bucket.split("-W"))
+            end = datetime.fromisocalendar(year, week, 1).replace(tzinfo=UTC) + timedelta(days=7)
+        else:
+            end = datetime.fromisoformat(bucket).replace(tzinfo=UTC) + timedelta(days=1)
+        roles = lookup(min(end, now), now < end)
+        result.loc[group.index, "stage"] = [
+            roles.get(repo, {}).get(actor.strip().lower(), "general_user")
+            for repo, actor in zip(group["repo"], group["actor"], strict=True)
+        ]
+    return result
+
+
+def build_maintainer_monthly_pipeline(
+    stage_df: pd.DataFrame, *, role_lookup: RoleLookup | None = None, now: datetime | None = None
+) -> pd.DataFrame:
     """Build monthly counts of distinct active people by their highest governance role.
 
-    Each person is counted once per calendar month, under the highest role they hold
-    (per the current governance config) in the repos they were active in that month. Counts are strictly per-month (not a trailing window):
+    Each person counts once at their highest role among repositories where they
+    were active that month. Counts are strictly per calendar month:
     someone active one month but not the next appears only in the month they were
     active, and the current, in-progress month reflects activity month-to-date.
     """
@@ -123,14 +154,16 @@ def build_maintainer_monthly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
 
     # Vectorized 'YYYY-MM' label (occurred_at is UTC-normalized upstream).
     labelled = stage_df.assign(_bucket=stage_df["occurred_at"].dt.strftime("%Y-%m"))
-    return _counts_by_bucket(labelled, "month")
+    return _counts_by_bucket(_historical_stages(labelled, "month", role_lookup, now), "month")
 
 
-def build_maintainer_weekly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
+def build_maintainer_weekly_pipeline(
+    stage_df: pd.DataFrame, *, role_lookup: RoleLookup | None = None, now: datetime | None = None
+) -> pd.DataFrame:
     """Build weekly counts of distinct active people by their highest governance role.
 
-    Each person is counted once per ISO week (Mon–Sun), under the highest role they
-    hold (per the current governance config) in the repos they were active in that week. Counts are strictly per-week (not a trailing window),
+    Each person counts once per ISO week (Mon–Sun) at their highest role among
+    repositories where they were active that week. Counts are weekly,
     and the current, in-progress week reflects activity week-to-date.
     """
     if stage_df.empty:
@@ -140,10 +173,12 @@ def build_maintainer_weekly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
     iso = stage_df["occurred_at"].dt.isocalendar()
     week_label = iso["year"].astype(str).str.zfill(4) + "-W" + iso["week"].astype(str).str.zfill(2)
     labelled = stage_df.assign(_bucket=week_label)
-    return _counts_by_bucket(labelled, "week")
+    return _counts_by_bucket(_historical_stages(labelled, "week", role_lookup, now), "week")
 
 
-def build_maintainer_daily_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
+def build_maintainer_daily_pipeline(
+    stage_df: pd.DataFrame, *, role_lookup: RoleLookup | None = None, now: datetime | None = None
+) -> pd.DataFrame:
     """Build daily counts of distinct active people by their highest governance role.
 
     The finest bucket the tab row offers: the last week, one bar per day. Counts
@@ -153,31 +188,28 @@ def build_maintainer_daily_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=["day", *STAGE_COLUMNS])
 
     labelled = stage_df.assign(_bucket=stage_df["occurred_at"].dt.strftime("%Y-%m-%d"))
-    return _counts_by_bucket(labelled, "day")
+    return _counts_by_bucket(_historical_stages(labelled, "day", role_lookup, now), "day")
 
 
-def build_maintainer_yearly_pipeline(stage_df: pd.DataFrame) -> pd.DataFrame:
+def build_maintainer_yearly_pipeline(
+    stage_df: pd.DataFrame, *, role_lookup: RoleLookup | None = None, now: datetime | None = None
+) -> pd.DataFrame:
     """Build calendar-year counts of distinct active people by their highest role.
 
     Anyone active at any point in the year counts for that year — the same
     whole-bucket rule the daily, weekly, and monthly builders use, so every tab
     answers one question at a different resolution.
 
-    Each person is counted once per year, under the highest role they hold
-    (per the current governance config) in the repos they were active in that year, so the stacked bands stay mutually exclusive and a year's total is the
-    number of distinct active people.
-
-    Roles are not historical. Every event is classified by the governance config
-    as it stands on the run, so someone promoted in 2025 is counted at that role
-    for earlier years too. Past-year bars are independent of the run date. A
-    year's total (distinct active people) stays the same when only the
-    governance config changes, but how that total splits across roles can shift.
+    Count each person once at their highest role among repositories where they
+    were active that year. With a historical lookup, roles are evaluated at
+    year end or at run time for the open year. Otherwise use the supplied
+    event stages. Changing only roles preserves the distinct contributor total.
     """
     if stage_df.empty:
         return pd.DataFrame(columns=["year", *STAGE_COLUMNS])
 
     labelled = stage_df.assign(_bucket=stage_df["year"])
-    return _counts_by_bucket(labelled, "year")
+    return _counts_by_bucket(_historical_stages(labelled, "year", role_lookup, now), "year")
 
 
 def build_maintainer_repo_pipeline(

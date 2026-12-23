@@ -9,6 +9,7 @@ __init__ for assembly.
 
 from __future__ import annotations
 
+from hiero_analytics.dashboard_spec.columns import Column
 from hiero_analytics.dashboard_spec.constants import PROJECT_ISSUES_URL
 from hiero_analytics.dashboard_spec.glossary import GLOSSARY_NOTE, glossary_of
 from hiero_analytics.dashboard_spec.interactive import (
@@ -23,7 +24,7 @@ from hiero_analytics.dashboard_spec.interactive import (
 
 # "Suggest a correction" target for the affiliations reference table. That table
 # earns a contextual link because its data is hand-curated: a correction is either
-# a one-line edit to data/affiliations.yaml (append '# manual') or an issue. Tables
+# a row in data/affiliation_overrides.yaml or an issue. Tables
 # of computed counts get no such link — the footer's general report link covers
 # "this looks wrong" everywhere else.
 AFFILIATION_ISSUE_URL = PROJECT_ISSUES_URL
@@ -35,15 +36,15 @@ SUMMARY = "Understand project stewardship, role coverage, and the people guiding
 # macro_absent_notes): say *why*, so absence reads as a property of the data,
 # not a bug.
 ABSENT_NOTE = (
-    "Governance analytics are derived from the org's published governance config "
-    "(team → permission grants). This org doesn't publish one, so roles, coverage, "
-    "teams, and organisation diversity can't be inferred."
+    "Governance analytics are derived from an org's governance config (team → permission "
+    "grants). None is configured for this org, so roles, coverage, teams, and organisation "
+    "diversity can't be inferred."
 )
 
 CHART_MACRO = {
     "name": "Governance",
     "charts": {
-        "hiero-ledger": [
+        "@governed": [
             {
                 "id": "maintainer-pipeline",
                 # Same windows as the span tabs: all years, 12 months, 5 ISO weeks, 7 days.
@@ -223,6 +224,18 @@ CHART_MACRO = {
 # Each section: which CSV it reads and how to render it. Sections appear only when
 # their CSV exists and is non-empty, so governance-only tables are simply absent
 # for orgs without a governance config.
+# Shared column descriptions (deduplicated).
+REPO_NAME_DESC = "The repository name."
+TOTAL_COMMITTERS_DESC = "Total committers with write access to this repository."
+TOTAL_TRIAGE_DESC = "Total users granted the triage role on this repository."
+GOVERNANCE_TEAM_DESC = "The governance team name."
+TEAM_PRS_OPENED_DESC = "Pull requests opened by active team members in the selected period."
+TEAM_REVIEWS_DESC = "Pull request reviews submitted by active team members in the selected period."
+TEAM_MERGES_DESC = "Pull requests merged by active team members in the selected period."
+TEAM_ISSUES_DESC = "Issues opened by active team members in the selected period."
+TEAM_LABELS_DESC = "Labels applied by active team members in the selected period."
+
+
 SECTION_SPECS = [
     {
         "id": "repoactivity",
@@ -235,16 +248,61 @@ SECTION_SPECS = [
             "within that period. 'actions' = PRs + reviews + merges + issues + labels, summed."
         ),
         "columns": [
-            ("repo", "repo"),
-            ("maintainers", "maintainers", "number"),
-            ("committers", "committers", "number"),
-            ("triage", "triage", "number"),
-            ("active_recent", "active", "number"),
-            ("maintainer_actions_recent", "maint. actions", "number"),
-            ("committer_actions_recent", "comm. actions", "number"),
-            ("triage_actions_recent", "triage actions", "number"),
-            ("actions_recent", "actions", "number"),
-            ("last_active", "last active", "date"),
+            Column("repo", "repo", description="The repository name, as known to the governance config."),
+            Column(
+                "maintainers",
+                "maintainers",
+                format="number",
+                description="Total maintainers with access to this repository, regardless of recent activity.",
+            ),
+            Column(
+                "committers",
+                "committers",
+                format="number",
+                description=TOTAL_COMMITTERS_DESC,
+            ),
+            Column(
+                "triage",
+                "triage",
+                format="number",
+                description=TOTAL_TRIAGE_DESC,
+            ),
+            Column(
+                "active_recent",
+                "active",
+                format="number",
+                description="Permission-holders active in this repository within the selected period.",
+            ),
+            Column(
+                "maintainer_actions_recent",
+                "maint. actions",
+                format="number",
+                description="Tracked actions (PRs, reviews, merges, issues, labels) by active maintainers in the selected period.",
+            ),
+            Column(
+                "committer_actions_recent",
+                "comm. actions",
+                format="number",
+                description="Tracked actions (PRs, reviews, merges, issues, labels) by active committers in the selected period.",
+            ),
+            Column(
+                "triage_actions_recent",
+                "triage actions",
+                format="number",
+                description="Tracked actions (PRs, reviews, merges, issues, labels) by active triage holders in the selected period.",
+            ),
+            Column(
+                "actions_recent",
+                "actions",
+                format="number",
+                description="All tracked actions in this repository within the selected period, summed across roles.",
+            ),
+            Column(
+                "last_active",
+                "last active",
+                format="date",
+                description="The most recent date any permission-holder had activity in this repository.",
+            ),
         ],
     },
     {
@@ -258,11 +316,31 @@ SECTION_SPECS = [
             "active maintainers first."
         ),
         "columns": [
-            ("repo", "repo"),
-            ("maintainers", "maintainers", "number"),
-            ("active_maintainers", "active maintainers", "number"),
-            ("committers", "committers", "number"),
-            ("triage", "triage", "number"),
+            Column("repo", "repo", description=REPO_NAME_DESC),
+            Column(
+                "maintainers",
+                "maintainers",
+                format="number",
+                description="Total maintainers with access to this repository.",
+            ),
+            Column(
+                "active_maintainers",
+                "active maintainers",
+                format="number",
+                description="Maintainers with activity in this repository within the selected period.",
+            ),
+            Column(
+                "committers",
+                "committers",
+                format="number",
+                description=TOTAL_COMMITTERS_DESC,
+            ),
+            Column(
+                "triage",
+                "triage",
+                format="number",
+                description=TOTAL_TRIAGE_DESC,
+            ),
         ],
     },
     {
@@ -274,14 +352,28 @@ SECTION_SPECS = [
             "For each repo, the share of review+merge work in the selected period done by the single busiest "
             "person who can merge — committer or maintainer. 'top role' is whether the busiest is a "
             "committer or maintainer; 'top %' is their share, 'top-2 %' the top two combined. Highest "
-            "concentration first; repos with under 20 recent review+merge actions are omitted."
+            "concentration first; repos with under 20 review+merge actions in the selected period are omitted."
         ),
         "columns": [
-            ("repo", "repo"),
-            ("top_carrier", "top carrier"),
-            ("top_role", "top role"),
-            ("top_pct", "top %", "percent"),
-            ("top2_pct", "top-2 %", "percent"),
+            Column("repo", "repo", description=REPO_NAME_DESC),
+            Column(
+                "top_carrier",
+                "top carrier",
+                description="The user carrying the most review+merge work in this repository within the selected period.",
+            ),
+            Column("top_role", "top role", description="Whether the busiest carrier is a maintainer or committer."),
+            Column(
+                "top_pct",
+                "top %",
+                format="percent",
+                description="Share of review+merge work in this repository within the selected period done by the busiest person.",
+            ),
+            Column(
+                "top2_pct",
+                "top-2 %",
+                format="percent",
+                description="Combined share of review+merge work done by the two busiest carriers in this repository.",
+            ),
         ],
     },
     {
@@ -297,12 +389,31 @@ SECTION_SPECS = [
             "180-day threshold regardless of the tab."
         ),
         "columns": [
-            ("user", "user"),
-            ("highest_role", "highest role"),
-            ("roles", "roles held"),
-            ("repos_held", "repos", "number"),
-            ("days_since_active", "days since active", "number"),
-            ("last_active", "last active", "date"),
+            Column("user", "user", description="The permission-holder's GitHub login."),
+            Column(
+                "highest_role",
+                "highest role",
+                description="The most senior governance role this user holds anywhere: maintainer, committer, triage, or general.",
+            ),
+            Column("roles", "roles held", description="All governance roles this user holds, across repositories."),
+            Column(
+                "repos_held",
+                "repos",
+                format="number",
+                description="Number of repositories where this user holds a governance role.",
+            ),
+            Column(
+                "days_since_active",
+                "days since active",
+                format="number",
+                description="Days since this user's last recorded activity. Blank means no recorded activity yet.",
+            ),
+            Column(
+                "last_active",
+                "last active",
+                format="date",
+                description="The most recent date this user had any tracked activity, across all repositories.",
+            ),
         ],
     },
     {
@@ -316,16 +427,50 @@ SECTION_SPECS = [
             "Days since active always refers to the latest recorded activity."
         ),
         "columns": [
-            ("repo", "repo"),
-            ("user", "user"),
-            ("granted_role", "role"),
-            ("status", "status"),
-            ("days_since_active", "days since active", "number"),
-            ("prs_recent", "PRs", "number"),
-            ("reviews_recent", "reviews", "number"),
-            ("merges_recent", "merges", "number"),
-            ("issues_recent", "issues", "number"),
-            ("labels_recent", "labels", "number"),
+            Column("repo", "repo", description=REPO_NAME_DESC),
+            Column("user", "user", description="A permission-holder's GitHub login."),
+            Column("granted_role", "role", description="The governance role this user holds in this repository."),
+            Column(
+                "status",
+                "status",
+                description="Whether this user has activity in this repository within the selected period.",
+            ),
+            Column(
+                "days_since_active",
+                "days since active",
+                format="number",
+                description="Days since this user's last activity in this repository.",
+            ),
+            Column(
+                "prs_recent",
+                "PRs",
+                format="number",
+                description="Pull requests opened by this user in this repository within the selected period.",
+            ),
+            Column(
+                "reviews_recent",
+                "reviews",
+                format="number",
+                description="Pull request reviews submitted by this user in this repository within the selected period.",
+            ),
+            Column(
+                "merges_recent",
+                "merges",
+                format="number",
+                description="Pull requests merged by this user in this repository within the selected period.",
+            ),
+            Column(
+                "issues_recent",
+                "issues",
+                format="number",
+                description="Issues opened by this user in this repository within the selected period.",
+            ),
+            Column(
+                "labels_recent",
+                "labels",
+                format="number",
+                description="Labels applied by this user in this repository within the selected period.",
+            ),
         ],
     },
     {
@@ -338,16 +483,29 @@ SECTION_SPECS = [
             "and its active or quiet status. Teams with no activity in that period are listed first."
         ),
         "columns": [
-            ("team", "team"),
-            ("members", "members"),
-            ("active_members", "active"),
-            ("status", "status"),
-            ("days_since_active", "days since active"),
-            ("prs_opened", "PRs"),
-            ("reviews_given", "reviews"),
-            ("merges_done", "merges"),
-            ("issues_opened", "issues"),
-            ("labels_applied", "labels"),
+            Column("team", "team", description=GOVERNANCE_TEAM_DESC),
+            Column("members", "members", description="Total members of this team."),
+            Column("active_members", "active", description="Members with activity within the selected period."),
+            Column("status", "status", description="Whether this team is active or quiet in the selected period."),
+            Column(
+                "days_since_active",
+                "days since active",
+                format="number",
+                description="Days since this team's last recorded activity.",
+            ),
+            Column("prs_opened", "PRs", description=TEAM_PRS_OPENED_DESC),
+            Column(
+                "reviews_given",
+                "reviews",
+                description=TEAM_REVIEWS_DESC,
+            ),
+            Column(
+                "merges_done",
+                "merges",
+                description=TEAM_MERGES_DESC,
+            ),
+            Column("issues_opened", "issues", description=TEAM_ISSUES_DESC),
+            Column("labels_applied", "labels", description=TEAM_LABELS_DESC),
         ],
     },
     {
@@ -361,15 +519,23 @@ SECTION_SPECS = [
             "'Roles and recent activity by repo' table, and for individual TSC members, see the TSC table."
         ),
         "columns": [
-            ("team", "team"),
-            ("repo", "repo"),
-            ("members_active", "members active"),
-            ("prs_opened", "PRs"),
-            ("reviews_given", "reviews"),
-            ("merges_done", "merges"),
-            ("issues_opened", "issues"),
-            ("labels_applied", "labels"),
-            ("last_active", "last active"),
+            Column("team", "team", description=GOVERNANCE_TEAM_DESC),
+            Column("repo", "repo", description=REPO_NAME_DESC),
+            Column(
+                "members_active",
+                "members active",
+                description="The number of active team members in the selected period.",
+            ),
+            Column("prs_opened", "PRs", description=TEAM_PRS_OPENED_DESC),
+            Column("reviews_given", "reviews", description=TEAM_REVIEWS_DESC),
+            Column("merges_done", "merges", description=TEAM_MERGES_DESC),
+            Column("issues_opened", "issues", description=TEAM_ISSUES_DESC),
+            Column("labels_applied", "labels", description=TEAM_LABELS_DESC),
+            Column(
+                "last_active",
+                "last active",
+                description="The most recent date this team had activity in the selected period.",
+            ),
         ],
     },
     {
@@ -379,15 +545,23 @@ SECTION_SPECS = [
         "title": "TSC activity by repo",
         "description": "For TSC members with activity, which repos they work in and the role they hold there.",
         "columns": [
-            ("account", "member"),
-            ("repo", "repo"),
-            ("repo_role", "role here"),
-            ("prs_opened", "PRs"),
-            ("reviews_given", "reviews"),
-            ("merges_done", "merges"),
-            ("issues_opened", "issues"),
-            ("labels_applied", "labels"),
-            ("last_active", "last active"),
+            Column("account", "member", description="The TSC member's GitHub login."),
+            Column("repo", "repo", description=REPO_NAME_DESC),
+            Column("repo_role", "role here", description="The governance role this member holds in this repository."),
+            Column("prs_opened", "PRs", description="Pull requests opened by this member in this repository."),
+            Column(
+                "reviews_given",
+                "reviews",
+                description="Pull request reviews submitted by this member in this repository.",
+            ),
+            Column("merges_done", "merges", description="Pull requests merged by this member in this repository."),
+            Column("issues_opened", "issues", description="Issues opened by this member in this repository."),
+            Column("labels_applied", "labels", description="Labels applied by this member in this repository."),
+            Column(
+                "last_active",
+                "last active",
+                description="The most recent date this member had activity in this repository.",
+            ),
         ],
     },
     {
@@ -398,17 +572,17 @@ SECTION_SPECS = [
             "Reference: each maintainer, the organisation they were mapped to, and how it was decided — "
             "'automated' (the resolver placed them from public signals) or 'manual' (a hand-correction). "
             "Status is 'affiliated' (named employer), 'independent' (solo / personal-email only), or "
-            "'unknown' (no public signal). To fix a mapping or resolve an unknown, edit its row in "
-            "data/affiliations.yaml and append '# manual: reason' (it then survives regeneration and reads "
-            "'manual' here), or use 'Suggest a correction' to open an issue on the analytics repo."
+            "'unknown' (no public signal). To fix a mapping or resolve an unknown, add a row for the login "
+            "to data/affiliation_overrides.yaml with the reason as a comment (it then survives regeneration "
+            "and reads 'manual' here), or use 'Suggest a correction' to open an issue on the analytics repo."
         ),
         "action_url": AFFILIATION_ISSUE_URL,
         "action_label": "Suggest a correction",
         "columns": [
-            ("login", "maintainer"),
-            ("organisation", "organisation"),
-            ("status", "status"),
-            ("method", "method"),
+            Column("login", "maintainer", description="The maintainer's GitHub login."),
+            Column("organisation", "organisation", description="The organisation the maintainer is affiliated with."),
+            Column("status", "status", description="The status of the maintainer's affiliation."),
+            Column("method", "method", description="The method used to determine the maintainer's affiliation."),
         ],
         # Role tabs, not two stacked cards: the populations are disjoint views
         # of one reference table and are read against each other. Both variants
@@ -426,15 +600,17 @@ SECTION_SPECS = [
                     "committer — write access, but no maintainer seat in any repository. The two populations "
                     "are disjoint, so nobody appears in both. Curation coverage is thinner here than for "
                     "maintainers, so expect more 'unknown' rows; each one resolved makes the committer "
-                    "diversity chart sharper. To fix a mapping or resolve an unknown, edit its row in "
-                    "data/affiliations.yaml and append '# manual: reason', or use 'Suggest a correction' to "
-                    "open an issue on the analytics repo."
+                    "diversity chart sharper. To fix a mapping or resolve an unknown, add a row for the login "
+                    "to data/affiliation_overrides.yaml with the reason as a comment, or use 'Suggest a "
+                    "correction' to open an issue on the analytics repo."
                 ),
                 "columns": [
-                    ("login", "committer"),
-                    ("organisation", "organisation"),
-                    ("status", "status"),
-                    ("method", "method"),
+                    Column("login", "committer", description="The committer's GitHub login."),
+                    Column(
+                        "organisation", "organisation", description="The organisation the committer is affiliated with."
+                    ),
+                    Column("status", "status", description="The status of the committer's affiliation."),
+                    Column("method", "method", description="The method used to determine the committer's affiliation."),
                 ],
             },
         ],
@@ -452,14 +628,39 @@ SECTION_SPECS = [
             "seat ('distinct orgs' = 1) are an organisational bus-factor. Single-employer repos first."
         ),
         "columns": [
-            ("repo", "repo"),
-            ("maintainers", "maintainers", "number"),
-            ("distinct_orgs", "distinct orgs", "number"),
-            ("top_org", "largest org"),
-            ("top_org_pct", "largest org %", "percent"),
-            ("independent", "independent"),
-            ("unknown", "unknown"),
-            ("organisations", "organisations"),
+            Column("repo", "repo", description=REPO_NAME_DESC),
+            Column(
+                "maintainers",
+                "maintainers",
+                format="number",
+                description="Number of maintainers active in this repository.",
+            ),
+            Column(
+                "distinct_orgs",
+                "distinct orgs",
+                format="number",
+                description="Number of distinct organisations these maintainers span.",
+            ),
+            Column(
+                "top_org", "largest org", description="The organisation with the most maintainers in this repository."
+            ),
+            Column(
+                "top_org_pct",
+                "largest org %",
+                format="percent",
+                description="Share of maintainers in this repository belonging to the largest organisation.",
+            ),
+            Column(
+                "independent",
+                "independent",
+                description="Maintainers with no curated employer affiliation, counted separately.",
+            ),
+            Column("unknown", "unknown", description="Maintainers whose employer could not be determined."),
+            Column(
+                "organisations",
+                "organisations",
+                description="Organisation mix - full list of organisations with mapped maintainers in this repository.",
+            ),
         ],
         # Same role tabs as the affiliations table above. Here the two variants
         # genuinely differ in shape: the count column is named for the role it
@@ -482,14 +683,41 @@ SECTION_SPECS = [
                     "single-employer reading against it."
                 ),
                 "columns": [
-                    ("repo", "repo"),
-                    ("committers", "committers", "number"),
-                    ("distinct_orgs", "distinct orgs", "number"),
-                    ("top_org", "largest org"),
-                    ("top_org_pct", "largest org %", "percent"),
-                    ("independent", "independent"),
-                    ("unknown", "unknown"),
-                    ("organisations", "organisations"),
+                    Column("repo", "repo", description=REPO_NAME_DESC),
+                    Column(
+                        "committers",
+                        "committers",
+                        format="number",
+                        description="Number of committers active in this repository.",
+                    ),
+                    Column(
+                        "distinct_orgs",
+                        "distinct orgs",
+                        format="number",
+                        description="Number of distinct organisations these committers span.",
+                    ),
+                    Column(
+                        "top_org",
+                        "largest org",
+                        description="The organisation with the most committers in this repository.",
+                    ),
+                    Column(
+                        "top_org_pct",
+                        "largest org %",
+                        format="percent",
+                        description="Share of committers in this repository belonging to the largest organisation.",
+                    ),
+                    Column(
+                        "independent",
+                        "independent",
+                        description="Committers with no curated employer affiliation, counted separately.",
+                    ),
+                    Column("unknown", "unknown", description="Committers whose employer could not be determined."),
+                    Column(
+                        "organisations",
+                        "organisations",
+                        description="Organisation mix - full list of organisations with mapped committers in this repository.",
+                    ),
                 ],
             },
         ],
@@ -509,16 +737,33 @@ SECTION_SPECS = [
             "on a mostly-unknown team with caution. Most concentrated first."
         ),
         "columns": [
-            ("team", "team"),
-            ("members", "members"),
-            ("resolved", "resolved"),
-            ("distinct_orgs", "distinct orgs"),
-            ("top_org", "largest org"),
-            ("top_org_pct", "largest org %", "percent"),
-            ("hhi", "HHI"),
-            ("unknown", "unknown"),
-            ("single_employer", "single employer"),
-            ("organisations", "organisation mix"),
+            Column("team", "team", description="The governance team."),
+            Column("members", "members", description="The total number of members in the team."),
+            Column("resolved", "resolved", description="The number of members whose employer has been resolved."),
+            Column(
+                "distinct_orgs",
+                "distinct orgs",
+                description="The number of distinct organisations the members are affiliated with.",
+            ),
+            Column("top_org", "largest org", description="The organisation with the most members in the team."),
+            Column(
+                "top_org_pct",
+                "largest org %",
+                format="percent",
+                description="The percentage of members in the team belonging to the largest organisation.",
+            ),
+            Column("hhi", "HHI", description="The Herfindahl-Hirschman Index for organisation concentration."),
+            Column("unknown", "unknown", description="The number of members whose employer could not be determined."),
+            Column(
+                "single_employer",
+                "single employer",
+                description="The number of teams where one employer holds all resolved seats.",
+            ),
+            Column(
+                "organisations",
+                "organisation mix",
+                description="A list of organisations with mapped members in the team.",
+            ),
         ],
     },
 ]
@@ -616,22 +861,19 @@ FULL_ROW_CHARTS = {
 # accurate across every refresh. A chart with no entry here simply shows no note.
 CHART_NOTES = {
     "maintainer_pipeline_yearly": "The widest view: one bar per calendar year, all the way back, counting everyone active at "
-    "any point in that year. Each person is counted once, under the highest governance role they hold "
-    "in the repos they were active in that year (general → triage → committer → maintainer), so a bar's total is the distinct people "
-    "active. The narrower tabs beside it apply the same rule to shorter spans — this one is the whole "
-    "history. Roles come from the current governance config, so a past bar's total doesn't change with the "
-    "config but its split across roles can; the current year is partial by definition.",
+    "any point in that year. Each person counts once at their highest role among repositories where "
+    "they were active that year. Roles are evaluated at year end or at run time for the current year. "
+    "The shorter periods follow the same rule. The current year is partial.",
     "maintainer_pipeline_daily": "The narrowest view: the last seven days, one bar per day, same counting rule as the wider "
     "tabs. Useful for spotting whether a quiet week is quiet everywhere or just in one role; too "
     "short to read a trend from, which is what the 1 month and 1 year views are for. Today's bar "
     "covers activity so far today.",
     "maintainer_pipeline_monthly": "Each bar is a calendar month, counting the distinct people active that month — once each, under "
-    "the highest governance role they hold in the repos they were active in (general → triage → committer → maintainer). "
+    "their highest role among repositories where they were active that month. "
     "Counts are strictly per-month (not a trailing window), so the current month is month-to-date. "
     "Only the most recent 12 months are charted — the '1 year' span; full history stays in the CSV.",
     "maintainer_pipeline_weekly": "Each bar is an ISO week (Mon–Sun), counting the distinct people active that week — once each, "
-    "under the highest governance role they hold in the repos they were active in (general → triage → committer → "
-    "maintainer). Counts are strictly per-week (not a trailing window), so the current week is "
+    "under their highest role among repositories where they were active that week. Counts are strictly per-week (not a trailing window), so the current week is "
     "week-to-date. Only the most recent 5 weeks are charted — the '1 month' span; full history stays in the CSV.",
     "maintainer_pipeline_by_repo": "Each bar is a repository, counting people active there over the selected span (the tabs match "
     "the over-time card: all time, 1 year, 1 month, week), grouped by the governance role they hold "
@@ -697,29 +939,32 @@ CHART_NOTES = {
 CHART_METHODOLOGY = {
     "maintainer_pipeline_yearly": [
         (
-            "Take every tracked activity event (issues and PRs opened, PRs reviewed, PRs merged) and attach "
-            "the governance role its actor holds in the current governance config: maintainer, committer, "
-            "triage, or general user. Roles are not looked up as of the event date."
+            "Take every tracked activity event (issues and PRs opened, PRs reviewed, PRs merged) "
+            "and bucket events by calendar period (year, month, ISO week, or day)."
         ),
         (
-            "Bucket events by period (year, month, or week — the variant tabs) and count *distinct* "
-            "people active in each role per bucket, so one very busy person does not inflate a tier."
+            "Resolve each active person's governance role in the repositories where they were "
+            "active using the historical governance configuration at period close, or at run "
+            "time for an open period."
         ),
         (
-            "Stack the tiers to show whether the bench below maintainers is developing; the by-repo "
-            "variant does the same across repositories instead of time."
+            "Count each distinct person once per bucket under their highest applicable role: "
+            "maintainer, committer, triage, or general user. Stack the tiers to show whether "
+            "the bench below maintainers is developing."
         ),
         (
-            "Membership in a bucket is whole-bucket: one tracked event anywhere in the year (or month, "
-            "or week) counts. No recency window is applied here — that is what separates this view "
-            "from the 'active at year end' variant, and from the per-repo activity tables, which use "
-            "their own recent-activity window."
+            "Membership in a bucket is whole-bucket: one tracked event anywhere in the period "
+            "counts. No trailing recency window is applied to the calendar buckets."
         ),
     ],
     "maintainer_pipeline_by_repo": [
         (
-            "Take the same role-attached activity events as the over-time card, filtered to the "
-            "selected span: everything, the last year, the last month, or the last week."
+            "Take the tracked activity events filtered to the selected span: everything, "
+            "the last year, the last month, or the last week."
+        ),
+        (
+            "Unlike the calendar views, classify contributors using their current governance "
+            "roles in each repository, regardless of when the activity occurred."
         ),
         (
             "Count distinct people per repository at the highest role they hold in that repo — a "

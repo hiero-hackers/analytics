@@ -33,6 +33,12 @@ export interface ColumnSpec {
    * an unformatted column.
    */
   format?: ColumnFormat;
+  /**
+   * Optional prose explaining what the column holds — the unit, the scope, how
+   * the period behaves. The dashboard renders it as a help control beside the
+   * column's label; a column without one shows no control at all.
+   */
+  description?: string;
 }
 
 export interface SectionRef {
@@ -280,7 +286,8 @@ export interface CIHealthMatrixView {
   badge: string;
   source: string;
   row_header: string;
-  columns: { key: string; label: string }[];
+  bands?: { label: string; span: number }[];
+  columns: { key: string; label: string; band?: string }[];
   rows: CIHealthRow[];
   filters: string[];
   generated_at?: string;
@@ -362,6 +369,12 @@ export interface MetricTile {
 }
 
 export interface OrgEntry {
+  /** How to label the org (its profile's display name); absent in older manifests: use the login. */
+  display_name?: string;
+  /** The org on GitHub. */
+  github_url?: string;
+  /** The org's logo set under public/brand/<brand>/; the Hiero mark when absent. */
+  brand?: string;
   sections: SectionRef[];
   chart_sections: ChartSection[];
   views?: ViewRef[];

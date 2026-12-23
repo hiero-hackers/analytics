@@ -430,36 +430,15 @@ def test_every_time_view_agrees_on_one_day_of_activity():
     assert set(counts.values()) == {2}, counts
 
 
-def test_role_change_between_runs_reclassifies_past_years_but_not_totals():
-    """Roles come from the current config, so a promotion rewrites earlier years' role split."""
-    records = [
-        _record("authored_pull_request", "alice", "org/repo-a", 2019),
-        _record("authored_pull_request", "alice", "org/repo-a", 2024),
-        _record("authored_pull_request", "bob", "org/repo-a", 2024),
-    ]
-    before = {"repo-a": {"alice": "committer"}}
-    after = {"repo-a": {"alice": "maintainer"}}  # alice promoted in 2025
+def test_yearly_roles_only_consider_repositories_with_activity():
+    """An unrelated maintainer role does not override a role in an active repo."""
+    records = [_record("authored_pull_request", "alice", "repo-a", 2024)]
+    stages = activity_to_role_dataframe(records, {})
 
-    old = build_maintainer_yearly_pipeline(activity_to_role_dataframe(records, before)).set_index("year")
-    new = build_maintainer_yearly_pipeline(activity_to_role_dataframe(records, after)).set_index("year")
+    def lookup(at, open_period):
+        assert at == datetime(2025, 1, 1, tzinfo=UTC)
+        assert not open_period
+        return {"repo-a": {"alice": "triage"}, "repo-b": {"alice": "maintainer"}}
 
-    # 2019 predates the promotion, yet alice now shows up as a maintainer there.
-    assert old.loc[2019, "committer"] == 1
-    assert new.loc[2019, "maintainer"] == 1
-    assert new.loc[2019, "committer"] == 0
-    assert new.loc[2024, "maintainer"] == 1
-    assert new.loc[2024, "general_user"] == 1
-
-    # The number of distinct active people per year is unchanged.
-    assert new.sum(axis=1).equals(old.sum(axis=1))
-
-
-def test_role_is_resolved_per_repo_among_repos_the_person_was_active_in():
-    """A maintainer of repo-b who was only active in repo-a is bucketed as a general user."""
-    records = [_record("authored_pull_request", "alice", "org/repo-a", 2024)]
-    lookup = {"repo-a": {}, "repo-b": {"alice": "maintainer"}}
-
-    yearly = build_maintainer_yearly_pipeline(activity_to_role_dataframe(records, lookup)).set_index("year")
-
-    assert yearly.loc[2024, "general_user"] == 1
-    assert yearly.loc[2024, "maintainer"] == 0
+    yearly = build_maintainer_yearly_pipeline(stages, role_lookup=lookup, now=datetime(2026, 1, 1, tzinfo=UTC))
+    assert yearly[["general_user", "triage", "committer", "maintainer"]].values.tolist() == [[0, 1, 0, 0]]

@@ -8,6 +8,7 @@ the package __init__ for assembly.
 
 from __future__ import annotations
 
+from hiero_analytics.dashboard_spec.columns import Column
 from hiero_analytics.dashboard_spec.glossary import glossary_of
 from hiero_analytics.dashboard_spec.interactive import (
     ACTIVITY_HEATMAP_SOURCES,
@@ -41,68 +42,6 @@ CHART_MACRO = {
             },
             {
                 "id": "activity-heatmap",
-                "title": "Activity heatmaps",
-                "group": "Activity & networks",
-                "slideshow": True,
-                "description": (
-                    "Weighted monthly activity over the last six months (stronger colour = more active). Slide "
-                    "through the same activity zooming steadily out — from each individual contributor, "
-                    "to their governance team, to their employer, and finally to the repositories the "
-                    "work lands in. For employer concentration and authority risk, see the Governance tab."
-                ),
-                "variants": [
-                    ("By contributor", "contributor_activity_heatmap"),
-                    ("By team", "team_activity_heatmap"),
-                    ("By organisation", "org_activity_heatmap"),
-                    ("By repository", "repo_activity_heatmap"),
-                ],
-                "sources": ACTIVITY_HEATMAP_SOURCES,
-            },
-            {
-                "id": "repo-growth",
-                "title": "Repository growth",
-                "group": "Activity & networks",
-                "description": (
-                    "How quickly the organisation is creating new repositories. The monthly view shows "
-                    "new repos per month; the cumulative view shows the total repo count over time. Data "
-                    "comes from each repository's createdAt timestamp."
-                ),
-                "variants": [
-                    ("New repos per month", "repos_created_per_month"),
-                    ("Cumulative repo count", "cumulative_repo_count"),
-                ],
-                "sources": REPO_GROWTH_SOURCES,
-            },
-        ],
-        "hiero-hackers": [
-            {
-                "id": "org-overview",
-                "sources": OVERVIEW_SOURCES,
-                "title": "Organization overview (org-wide)",
-                "group": "Org overview",
-                "description": (
-                    "Org-wide view of hiero-hackers: repositories ranked by contributor count, "
-                    "the language mix across repos, and how many repos pushed in the last 30 days."
-                ),
-                "variants": [
-                    ("Top repositories by contributors", "contributor_counts"),
-                    ("Programming languages", "language_distribution"),
-                    ("Repository push activity (30d)", "push_activity"),
-                ],
-            },
-            {
-                "id": "contributor-network",
-                "title": "Contributor network",
-                "group": "Activity & networks",
-                "description": (
-                    "Each bubble is a repository, sized by its active contributors; two repos are "
-                    "linked when they share contributors. Colour = repository type. Click to enlarge."
-                ),
-                "variants": [("Repositories linked by shared contributors", "all_network")],
-                "sources": {"all_network": CONTRIBUTOR_NETWORK},
-            },
-            {
-                "id": "activity-heatmap",
                 "title": "Contributor activity heatmap",
                 "group": "Activity & networks",
                 "description": (
@@ -128,8 +67,114 @@ CHART_MACRO = {
                 "sources": REPO_GROWTH_SOURCES,
             },
         ],
+        # "@governed": governed orgs run the affiliation pipeline.
+        "@governed": [
+            {
+                "id": "activity-heatmap",
+                "title": "Activity heatmaps",
+                "group": "Activity & networks",
+                "slideshow": True,
+                "description": (
+                    "Weighted monthly activity over the last six months (stronger colour = more active). Slide "
+                    "through the same activity zooming steadily out — from each individual contributor, "
+                    "to their governance team, to their employer, and finally to the repositories the "
+                    "work lands in. For employer concentration and authority risk, see the Governance tab."
+                ),
+                "variants": [
+                    ("By contributor", "contributor_activity_heatmap"),
+                    ("By team", "team_activity_heatmap"),
+                    ("By organisation", "org_activity_heatmap"),
+                    ("By repository", "repo_activity_heatmap"),
+                ],
+                "sources": ACTIVITY_HEATMAP_SOURCES,
+            },
+        ],
+        # "@org_overview": the orgs whose composition is worth a card of its own.
+        "@org_overview": [
+            {
+                "id": "org-overview",
+                "sources": OVERVIEW_SOURCES,
+                "title": "Organization overview (org-wide)",
+                "group": "Org overview",
+                "description": (
+                    "Org-wide view: repositories ranked by contributor count, "
+                    "the language mix across repos, and how many repos pushed in the last 30 days."
+                ),
+                "variants": [
+                    ("Top repositories by contributors", "contributor_counts"),
+                    ("Programming languages", "language_distribution"),
+                    ("Repository push activity (30d)", "push_activity"),
+                ],
+            },
+        ],
     },
 }
+
+# Shared across all three responsiveness tables so the units and denominators
+# cannot drift between the overall, repository, and monthly views.
+_PR_WAIT_COLUMNS = [
+    Column(
+        "merged_prs",
+        "Observed merged PRs",
+        format="number",
+        description="Distinct PRs with recorded merge evidence; known bot authors are excluded.",
+    ),
+    Column(
+        "eligible_prs",
+        "Eligible PRs",
+        format="number",
+        description="Merged PRs with a human author and reliable creation and merge timestamps.",
+    ),
+    Column(
+        "incomplete_prs",
+        "Incomplete PRs",
+        format="number",
+        description="Observed merged PRs excluded from timing because lifecycle evidence is missing or conflicting.",
+    ),
+    Column(
+        "reviewed_prs",
+        "Reviewed PRs",
+        format="number",
+        description="Eligible PRs with a submitted non-author, non-bot review observed before or at merge.",
+    ),
+    Column(
+        "reviewed_share",
+        "Reviewed share",
+        format="percent",
+        description="Reviewed PRs divided by eligible PRs; blank if none are eligible.",
+    ),
+    Column(
+        "median_hours_to_first_review",
+        "Median time to first review (hours)",
+        format="number",
+        description="Median elapsed hours from creation to first qualifying review, among reviewed PRs.",
+    ),
+    Column(
+        "p90_hours_to_first_review",
+        "90th percentile time to first review (hours)",
+        format="number",
+        description="90th percentile elapsed hours to first qualifying review; blank with fewer than 10 reviewed PRs.",
+    ),
+    Column(
+        "median_hours_to_merge",
+        "Median time to merge (hours)",
+        format="number",
+        description="Median elapsed hours between creation and merge, among eligible PRs.",
+    ),
+    Column(
+        "p90_hours_to_merge",
+        "90th percentile time to merge (hours)",
+        format="number",
+        description="90th percentile elapsed hours to merge; blank with fewer than 10 eligible PRs.",
+    ),
+]
+_PR_WAIT_NOTE = (
+    "Merged PRs only, grouped by merge date (UTC). Waits use elapsed hours, including weekends. "
+    "Known bot authors, bot reviewers and self-reviews are excluded; automated merges of human-authored PRs count. "
+    "PRs with incomplete lifecycle evidence do not contribute to waits. The first-review statistics use only PRs "
+    "with a qualifying submitted review; a blank is not a zero wait. The 90th percentile requires 10 observations "
+    "for its own metric. Open and abandoned PRs are excluded, so these results may understate contributor wait times."
+)
 
 # Each section: which CSV it reads and how to render it. Sections appear only when
 # their CSV exists and is non-empty.
@@ -141,15 +186,77 @@ SECTION_SPECS = [
         "title": "All contributors",
         "description": "Every contributor's org-wide activity in the selected period, most recently active first.",
         "columns": [
-            ("contributor", "contributor"),
-            ("prs_opened", "PRs", "number"),
-            ("reviews_given", "reviews", "number"),
-            ("merges_done", "merges", "number"),
-            ("issues_opened", "issues", "number"),
-            ("labels_applied", "labels", "number"),
-            ("repos_touched", "repos", "number"),
-            ("last_active", "last active", "date"),
+            Column(
+                "contributor",
+                "Contributor",
+                description="The unique identifier for each person tracked on this dashboard, usually their GitHub login.",
+            ),
+            Column(
+                "prs_opened",
+                "PRs opened",
+                format="number",
+                description="Pull requests opened by this contributor. Used to measure contribution volume.",
+            ),
+            Column(
+                "reviews_given",
+                "Reviews",
+                format="number",
+                description="Pull request reviews submitted by this contributor. Highlights code review activity.",
+            ),
+            Column(
+                "merges_done",
+                "Merges",
+                format="number",
+                description="Merged pull requests by this contributor. Tracks contribution volume through merged work.",
+            ),
+            Column(
+                "issues_opened",
+                "Issues opened",
+                format="number",
+                description="Issues opened by this contributor. Shows how actively they file and track bugs or feature requests.",
+            ),
+            Column(
+                "labels_applied",
+                "Labels applied",
+                format="number",
+                description="Labels applied by this contributor across repositories. Indicates their involvement in code ownership or triage.",
+            ),
+            Column(
+                "repos_touched",
+                "Repositories touched",
+                format="number",
+                description="Distinct repositories this contributor has committed to. Shows the breadth of their impact across the codebase.",
+            ),
+            Column(
+                "last_active",
+                "Last active",
+                format="date",
+                description="The most recent date this contributor had any tracked activity. Used to measure ongoing engagement.",
+            ),
         ],
+    },
+    {
+        "id": "prwaits",
+        "file": "pr_responsiveness.csv",
+        "periods": True,
+        "title": "PR responsiveness (organisation)",
+        "description": _PR_WAIT_NOTE,
+        "columns": _PR_WAIT_COLUMNS,
+    },
+    {
+        "id": "prwaitsrepo",
+        "file": "pr_responsiveness_by_repo.csv",
+        "periods": True,
+        "title": "PR responsiveness by repository",
+        "description": "Compare repositories using the sample counts alongside the timing estimates. " + _PR_WAIT_NOTE,
+        "columns": [Column("repo", "Repo"), *_PR_WAIT_COLUMNS],
+    },
+    {
+        "id": "prwaitsmonthly",
+        "file": "pr_responsiveness_monthly.csv",
+        "title": "Monthly PR responsiveness",
+        "description": "By UTC merge month; the current month may be partial. " + _PR_WAIT_NOTE,
+        "columns": [Column("month", "Month"), *_PR_WAIT_COLUMNS],
     },
     {
         "id": "bot-suspects",
@@ -166,8 +273,16 @@ SECTION_SPECS = [
             "should be rare."
         ),
         "columns": [
-            ("login", "login"),
-            ("signal", "signal matched"),
+            Column(
+                "login",
+                "Login",
+                description="The unique GitHub login identifying a contributor. Used to track all activity attributed to this person.",
+            ),
+            Column(
+                "signal",
+                "Signal matched",
+                description="A weak automation signal found in the login. Triggers bot suspects review: matches patterns like 'automation', 'actions', 'service', 'auto', 'svc', 'ci', or 'bot' as a whole segment.",
+            ),
         ],
     },
 ]
@@ -176,22 +291,31 @@ SECTION_SPECS = [
 GLOSSARY = glossary_of(
     (
         "contributor / account / member / user",
-        "PRs",
+        "issues opened / issues",
+        "labels applied / labels",
+        "PRs opened / PRs",
+        "repositories touched / repos",
         "reviews",
         "merges",
-        "issues",
-        "labels",
-        "actions",
-        "repos",
-        "last active",
-        "period tabs",
-        "login",
         "signal matched",
+        "last active",
+        "login",
+        "observed merged PRs",
+        "eligible PRs",
+        "incomplete PRs",
+        "reviewed PRs",
+        "reviewed share",
+        "median time to first review (hours)",
+        "90th percentile time to first review (hours)",
+        "median time to merge (hours)",
+        "90th percentile time to merge (hours)",
+        "month",
     ),
     note=(
         "Tabbed activity tables use the selected period; the all-time columns are cumulative. Tracked "
         "activities are opening PRs/issues, reviewing, merging, and labeling — comments and reactions "
-        "are not counted."
+        "are not counted. " + _PR_WAIT_NOTE + " First-time contributor cohorts are not reported because "
+        "the activity history cannot establish them reliably."
     ),
 )
 
@@ -200,6 +324,7 @@ SECTION_GROUPS = [
     # the network and heatmap cards; the per-person table closes the tab.
     ("Org overview", []),
     ("Activity & networks", []),
+    ("PR review responsiveness", ["prwaits", "prwaitsrepo", "prwaitsmonthly"]),
     # The full per-person list.
     ("All contributors", ["profiles"]),
     ("Bot suspects (review)", ["bot-suspects"]),
@@ -269,7 +394,7 @@ CHART_METHODOLOGY = {
         ),
     ],
     "contributor_counts": [
-        "Take the org-wide contributor activity records for the Hiero Hackers organisation.",
+        "Take the organisation's contributor activity records.",
         "Count the distinct contributors active in each repository.",
         "Rank the repositories by that count; the chart and the CSV keep them all.",
     ],

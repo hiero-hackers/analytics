@@ -51,7 +51,18 @@ def api_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def _write_widgets(org_data: Path, frame: pd.DataFrame) -> None:
     frame.to_csv(org_data / "widgets.csv", index=False)
     Path(f"{org_data / 'widgets.csv'}.meta.json").write_text(
-        json.dumps({"generated_at": "2026-07-25T10:00:00+00:00", "record_count": len(frame)})
+        json.dumps(
+            {
+                "generated_at": "2026-07-25T10:00:00+00:00",
+                "record_count": len(frame),
+                "source_datasets": [
+                    {
+                        "name": "issues_test-org_all.json",
+                        "fetched_at": datetime.now(UTC).isoformat(),
+                    }
+                ],
+            }
+        )
     )
 
 
@@ -123,12 +134,18 @@ def test_section_action_link_is_shipped(api_env: Path, tmp_path: Path, monkeypat
 
 def test_data_within_stale_after_is_not_stale(api_env: Path, tmp_path: Path):
     """Boundary check: STALE_AFTER minus a few minutes stays fresh."""
-    assert timedelta(hours=132) == data_api.STALE_AFTER
+    assert timedelta(hours=36) == data_api.STALE_AFTER
     generated_at = datetime.now(UTC) - data_api.STALE_AFTER + timedelta(minutes=5)
     frame = pd.DataFrame({"name": ["a"], "count": [3], "last_seen": ["2026-07-01"]})
     frame.to_csv(api_env / "widgets.csv", index=False)
     Path(f"{api_env / 'widgets.csv'}.meta.json").write_text(
-        json.dumps({"generated_at": generated_at.isoformat(), "record_count": len(frame)})
+        json.dumps(
+            {
+                "generated_at": generated_at.isoformat(),
+                "record_count": len(frame),
+                "source_datasets": [{"name": "issues_test-org_all.json", "fetched_at": generated_at.isoformat()}],
+            }
+        )
     )
 
     emit_data_api()
@@ -143,13 +160,124 @@ def test_data_past_stale_after_is_stale(api_env: Path, tmp_path: Path):
     frame = pd.DataFrame({"name": ["a"], "count": [3], "last_seen": ["2026-07-01"]})
     frame.to_csv(api_env / "widgets.csv", index=False)
     Path(f"{api_env / 'widgets.csv'}.meta.json").write_text(
-        json.dumps({"generated_at": generated_at.isoformat(), "record_count": len(frame)})
+        json.dumps(
+            {
+                "generated_at": generated_at.isoformat(),
+                "record_count": len(frame),
+                "source_datasets": [{"name": "issues_test-org_all.json", "fetched_at": generated_at.isoformat()}],
+            }
+        )
     )
 
     emit_data_api()
 
     document = json.loads((tmp_path / "data" / "api" / API_VERSION / ORG / "widgets.json").read_text())
     assert document["stale"] is True
+
+
+def test_freshness_uses_oldest_source_fetch_not_output_generation(tmp_path: Path):
+    """Recently generated output stays stale when its oldest source fetch is old."""
+    csv_path = tmp_path / "widgets.csv"
+    generated_at = datetime.now(UTC).isoformat()
+    old_fetch = (datetime.now(UTC) - timedelta(days=8)).isoformat()
+    Path(f"{csv_path}.meta.json").write_text(
+        json.dumps(
+            {
+                "generated_at": generated_at,
+                "source_datasets": [
+                    {"name": "fresh.json", "fetched_at": datetime.now(UTC).isoformat()},
+                    {"name": "old.json", "fetched_at": old_fetch},
+                ],
+            }
+        )
+    )
+
+    freshness = data_api._freshness(csv_path)
+
+    assert freshness["generated_at"] == generated_at
+    assert freshness["stale"] is True
+
+
+def test_freshness_falls_back_to_generated_at_for_empty_sources(tmp_path: Path):
+    """An output with no tracked sources uses its generation timestamp."""
+    csv_path = tmp_path / "widgets.csv"
+    generated_at = (datetime.now(UTC) - timedelta(days=10)).isoformat()
+
+    Path(f"{csv_path}.meta.json").write_text(
+        json.dumps(
+            {
+                "generated_at": generated_at,
+                "source_datasets": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    freshness = data_api._freshness(csv_path)
+
+    assert freshness["generated_at"] == generated_at
+    assert freshness["stale"] is True
+
+
+def test_freshness_falls_back_to_generated_at_for_legacy_sidecar(tmp_path: Path):
+    """A legacy sidecar without source_datasets uses generated_at."""
+    csv_path = tmp_path / "widgets.csv"
+    generated_at = (datetime.now(UTC) - timedelta(days=10)).isoformat()
+
+    Path(f"{csv_path}.meta.json").write_text(
+        json.dumps({"generated_at": generated_at}),
+        encoding="utf-8",
+    )
+
+    freshness = data_api._freshness(csv_path)
+
+    assert freshness["generated_at"] == generated_at
+    assert freshness["stale"] is True
+
+
+def test_freshness_uses_fetched_at_even_when_content_watermark_does_not_advance(tmp_path: Path):
+    """Freshness is based on fetch time, not on whether source content changed."""
+    csv_path = tmp_path / "widgets.csv"
+    fetched_at = datetime.now(UTC).isoformat()
+    Path(f"{csv_path}.meta.json").write_text(
+        json.dumps(
+            {
+                "generated_at": (datetime.now(UTC) - timedelta(days=2)).isoformat(),
+                "source_datasets": [{"name": "issues.json", "fetched_at": fetched_at}],
+            }
+        )
+    )
+
+    assert data_api._freshness(csv_path)["stale"] is False
+
+
+@pytest.mark.parametrize(
+    ("source_datasets", "expected_stale"),
+    [
+        (None, False),
+        ([], False),
+        ([{"name": "issues.json", "fetched_at": None}], True),
+        ([{"name": "issues.json", "fetched_at": "not-a-timestamp"}], True),
+    ],
+)
+def test_unknown_source_freshness_is_not_reported_as_fresh(tmp_path: Path, source_datasets, expected_stale: bool):
+    """Missing sources use generated_at; incomplete source metadata is stale."""
+    csv_path = tmp_path / "widgets.csv"
+    generated_at = datetime.now(UTC).isoformat()
+    meta = {"generated_at": generated_at}
+
+    if source_datasets is not None:
+        meta["source_datasets"] = source_datasets
+
+    Path(f"{csv_path}.meta.json").write_text(
+        json.dumps(meta),
+        encoding="utf-8",
+    )
+
+    freshness = data_api._freshness(csv_path)
+
+    assert freshness["generated_at"] == generated_at
+    assert freshness["stale"] is expected_stale
 
 
 def test_missing_declared_column_fails_loudly(api_env: Path):
@@ -605,3 +733,61 @@ def test_manifest_carries_the_wip_flag_and_issues_url(api_env: Path, tmp_path: P
 
     assert manifest["wip"] is True
     assert manifest["issues_url"].startswith("https://github.com/")
+
+
+def test_publishes_the_rendered_orgs_in_run_order(api_env: Path, tmp_path: Path, monkeypatch):
+    """Primary first, then registry extras in registry order, then trial orgs."""
+    from hiero_analytics.config import orgs
+    from hiero_analytics.config.orgs import OrgProfile
+
+    monkeypatch.setattr(
+        orgs, "ORGS", (OrgProfile(name="zeta-org", extra=True), OrgProfile(name="alpha-org", extra=True))
+    )
+    monkeypatch.setenv("HIERO_ANALYTICS_TRIAL_ORGS", "LFDT-X")
+    for org in ("alpha-org", "zeta-org", "LFDT-X"):
+        (tmp_path / "data" / "org" / org).mkdir()
+
+    assert data_api._orgs_with_data() == [ORG, "zeta-org", "alpha-org", "LFDT-X"]
+
+
+def test_leftover_org_outputs_are_not_published(api_env: Path, tmp_path: Path, monkeypatch, caplog):
+    """A local output dir for an org this run does not render (a past trial) stays unpublished."""
+    import logging
+
+    from hiero_analytics.config import orgs
+
+    monkeypatch.setattr(orgs, "ORGS", ())
+    (tmp_path / "data" / "org" / "old-trial-org").mkdir()
+
+    with caplog.at_level(logging.INFO, logger=data_api.logger.name):
+        assert data_api._orgs_with_data() == [ORG]
+
+    assert any("old-trial-org" in record.getMessage() for record in caplog.records)
+
+
+def test_org_metadata_comes_from_the_registry(monkeypatch):
+    """Display name, GitHub link and brand travel with each org; brand only when set."""
+    from hiero_analytics.config import orgs
+    from hiero_analytics.config.orgs import OrgProfile
+
+    monkeypatch.setattr(orgs, "ORGS", (OrgProfile(name="LFDT-X", display_name="LF X", brand="lfdt-x"),))
+
+    assert data_api._org_metadata("LFDT-X") == {
+        "display_name": "LF X",
+        "github_url": "https://github.com/LFDT-X",
+        "brand": "lfdt-x",
+    }
+    assert data_api._org_metadata("unregistered") == {
+        "display_name": "unregistered",
+        "github_url": "https://github.com/unregistered",
+    }
+
+
+def test_manifest_org_entries_carry_the_metadata(api_env: Path):
+    """An emitted org entry includes its display name and GitHub link next to its sections."""
+    _write_widgets(api_env, pd.DataFrame({"name": ["a"], "count": [3], "last_seen": ["2026-07-01"]}))
+
+    manifest = json.loads(emit_data_api().read_text())
+
+    assert manifest["orgs"][ORG]["display_name"] == ORG
+    assert manifest["orgs"][ORG]["github_url"] == f"https://github.com/{ORG}"

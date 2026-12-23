@@ -43,9 +43,9 @@ ROLE_ACTIVITY = {
     "metric": "active_contributors_by_role",
     "unit": "Unique active contributors",
     "population": (
-        "Each person is counted once per bucket under the highest governance role they hold, per the "
-        "current governance config, in the repositories they were active in during that period. Bots are excluded. "
-        "Counts across periods must not be added to obtain unique people."
+        "Each person is counted once per bucket under their highest governance role in the repositories "
+        "where they were active, evaluated at period close or run time for an open period. Bots are "
+        "excluded. Counts across periods must not be added to obtain unique people."
     ),
 }
 
@@ -61,13 +61,13 @@ ROLE_BY_REPO = {
     "metric": "active_contributors_by_role",
     "unit": "Unique active contributors",
     "population": (
-        "Each person is counted once per repository under the role they hold there. Someone active in "
+        "Each person is counted once per repository under their current governance role there. Someone active in "
         "several repositories is counted in each, so repository counts must not be added to obtain "
         "unique people. Bots are excluded."
     ),
     "note": (
         "Each bar is a repository, counting people active there over the selected span, grouped by the "
-        "governance role they hold in that repo (general → triage → committer → maintainer). The chart "
+        "current governance role they hold in that repo (general → triage → committer → maintainer). The chart "
         "shows the busiest repositories first; the data view lists every repository."
     ),
 }

@@ -14,6 +14,8 @@ from hiero_analytics.config.paths import ensure_org_dirs, ensure_repo_dirs
 from hiero_analytics.data_sources.dataset_store import load_or_fetch
 from hiero_analytics.data_sources.github_client import GitHubClient
 from hiero_analytics.data_sources.github_ingest import (
+    CONTRIBUTOR_ACTIVITY_RESOURCE,
+    ISSUE_LABEL_EVENTS_RESOURCE,
     fetch_org_contributor_activity_graphql,
     fetch_org_issue_label_events_graphql,
 )
@@ -77,19 +79,39 @@ def load_contributor_activity(client: GitHubClient, org: str) -> list[Contributo
     Shared across pipelines within a run: whichever pipeline needs it first
     fetches and persists it; the rest read it from disk.
     """
+    # Name and schema come from the resource that writes the file, so a schema
+    # bump there cannot leave this reader missing on every call.
     return load_or_fetch(
-        "contributor_activity",
+        CONTRIBUTOR_ACTIVITY_RESOURCE.name,
         org,
         ContributorActivityRecord,
         lambda: fetch_org_contributor_activity_graphql(client, org=org, lookback_days=None),
+        schema_version=CONTRIBUTOR_ACTIVITY_RESOURCE.schema_version,
     )
 
 
-def load_issue_label_events(client: GitHubClient, org: str) -> list[IssueTimelineEventRecord]:
-    """The persisted org-wide issue label-event dataset, fetched on a cold start."""
+def load_issue_label_events(
+    client: GitHubClient,
+    org: str,
+    *,
+    max_workers: int | None = None,
+) -> list[IssueTimelineEventRecord]:
+    """The persisted org-wide issue label-event dataset, fetched on a cold start.
+
+    Shared across pipelines within a run: whichever pipeline needs it first
+    fetches and persists it; the rest read it from disk. Every caller reads the
+    *same* all-states dataset (``fingerprint="all"``), so customizing to open
+    issues only is the caller's own issue-set join, not a separate fetch.
+
+    ``max_workers`` throttles the underlying fetch and only has an effect on the
+    run that triggers the cold fetch — pass ``TIMELINE_MAX_WORKERS`` from the
+    event-heavy pipelines.
+    """
+    kwargs = {} if max_workers is None else {"max_workers": max_workers}
     return load_or_fetch(
-        "issue_label_events",
+        ISSUE_LABEL_EVENTS_RESOURCE.name,
         org,
         IssueTimelineEventRecord,
-        lambda: fetch_org_issue_label_events_graphql(client, org=org),
+        lambda: fetch_org_issue_label_events_graphql(client, org=org, **kwargs),
+        schema_version=ISSUE_LABEL_EVENTS_RESOURCE.schema_version,
     )

@@ -85,7 +85,9 @@ def contributor_activity_to_dataframe(
 ) -> pd.DataFrame:
     """Flatten activity records into one row per event, tagged with its family.
 
-    Automation accounts (bots) are dropped — they aren't contributors.
+    Automation accounts and unattributed merge events are dropped — they
+    aren't contributors. Bot target authors on merge evidence are projected
+    to None, preserving the people-activity view's previous target policy.
     """
     return records_to_dataframe(
         records,
@@ -97,7 +99,7 @@ def contributor_activity_to_dataframe(
                 "activity_type": r.activity_type,
                 "family": ACTIVITY_FAMILY.get(r.activity_type, "other"),
                 "repo": r.repo,
-                "target_author": r.target_author,
+                "target_author": (None if r.target_author and is_bot_login(r.target_author) else r.target_author),
                 "review_state": r.detail,
                 "occurred_at": r.occurred_at,
                 "target_number": r.target_number,
@@ -340,9 +342,9 @@ def build_account_activity_by_repo(
 
 
 def _dated_actor_events(records, label_events):
-    """Yield ``(repo, actor, occurred_at)`` for every attributed, dated event."""
+    """Yield ``(repo, actor, occurred_at)`` for dated human activity events."""
     for record in records:
-        if record.actor and record.occurred_at is not None:
+        if record.actor and not is_bot_login(record.actor) and record.occurred_at is not None:
             yield record.repo, record.actor, record.occurred_at
     for event in label_events or []:
         if event.actor and event.occurred_at is not None:

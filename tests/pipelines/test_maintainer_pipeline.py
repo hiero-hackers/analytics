@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, Mock
 
 import pandas as pd
 import pytest
@@ -80,6 +80,9 @@ def _patch_pipeline(
         lambda _org: (mock_client, tmp_path / "data"),
     )
     monkeypatch.setattr(
+        "hiero_analytics.pipelines.maintainer_pipeline.fetch_governance_history", lambda *_a, **_k: None
+    )
+    monkeypatch.setattr(
         "hiero_analytics.pipelines.maintainer_pipeline.fetch_governance_config",
         lambda *_a, **_k: config,
     )
@@ -144,30 +147,15 @@ def test_main_handles_empty_activity(
     assert (data_dir / "maintainer_pipeline_by_repo.csv").exists()
 
 
-def test_main_applies_the_current_governance_config_to_past_years(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    mock_github_client,
-    governance_config,
-):
-    """A person's role comes from the config on the run, so their old activity moves with it."""
-    old_activity = [_test_activity("hiero-ledger/repo-one", "authored_pull_request", "alice", days_ago=2000)]
-    demoted = {
-        "teams": [{"name": "repo-one-triage", "maintainers": [], "members": ["alice"]}],
-        "repositories": [{"name": "repo-one", "teams": {"repo-one-triage": "triage"}}],
-    }
+def test_yearly_output_uses_period_roles(tmp_path, monkeypatch, mock_github_client, governance_config):
+    """A current maintainer who was a committer at year end counts as a committer."""
+    activity = [_test_activity("hiero-ledger/repo-one", "authored_pull_request", "alice", days_ago=400)]
+    _patch_pipeline(monkeypatch, tmp_path, mock_github_client, governance_config, activity)
+    history = Mock()
+    history.lookup.return_value = {"repo-one": {"alice": "committer"}}
+    monkeypatch.setattr(runner, "fetch_governance_history", Mock(return_value=history))
 
-    yearly_csv = tmp_path / "data" / "maintainer_pipeline_yearly.csv"
-
-    _patch_pipeline(monkeypatch, tmp_path, mock_github_client, governance_config, old_activity)
     runner.main()
-    before = pd.read_csv(yearly_csv).iloc[0]
 
-    _patch_pipeline(monkeypatch, tmp_path, mock_github_client, demoted, old_activity)
-    runner.main()
-    after = pd.read_csv(yearly_csv).iloc[0]
-
-    assert before["year"] == after["year"]
-    assert before["maintainer"] == 1
-    assert after["triage"] == 1 and after["maintainer"] == 0
-    assert before.drop("year").sum() == after.drop("year").sum() == 1
+    yearly = pd.read_csv(tmp_path / "data" / "maintainer_pipeline_yearly.csv")
+    assert yearly[["general_user", "triage", "committer", "maintainer"]].values.tolist() == [[0, 0, 1, 0]]

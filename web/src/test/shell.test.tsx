@@ -209,7 +209,9 @@ describe('Navigation search', () => {
     await screen.findByRole('button', { name: 'Governance' });
     await userEvent.keyboard('{Control>}k{/Control}');
     const dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
-    const input = within(dialog).getByRole('textbox', { name: 'Search pages and sections' });
+    const input = within(dialog).getByRole('textbox', {
+      name: 'Search pages and sections',
+    });
     await userEvent.type(input, 'Governance{Enter}');
     expect(await screen.findByText('Role holders')).toBeInTheDocument();
     await waitFor(() => expect(window.location.hash).toContain('tab=Governance'));
@@ -227,19 +229,56 @@ describe('Navigation search', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No sections match');
     await userEvent.keyboard('{Escape}');
     expect(trigger).toHaveFocus();
+    await userEvent.click(trigger);
+    const dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
+    const input = within(dialog).getByRole('textbox', {
+      name: 'Search pages and sections',
+    });
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
   });
+
+  it.each(['Control', 'Meta'])(
+    'clears the search when closed and reopened with %s+K',
+    async (modifier) => {
+      render(<App />);
+      await screen.findByRole('button', { name: 'Governance' });
+      await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+      let dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
+      let input = within(dialog).getByRole('textbox', {
+        name: 'Search pages and sections',
+      });
+      expect(input).toHaveFocus();
+      await userEvent.type(input, 'zzzz');
+      expect(within(dialog).getByRole('status')).toHaveTextContent('No sections match');
+      await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+      expect(
+        screen.queryByRole('dialog', { name: 'Explore the dashboard' }),
+      ).not.toBeInTheDocument();
+      await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+      dialog = screen.getByRole('dialog', { name: 'Explore the dashboard' });
+      input = within(dialog).getByRole('textbox', {
+        name: 'Search pages and sections',
+      });
+      expect(input).toHaveValue('');
+      expect(input).toHaveFocus();
+      expect(within(dialog).getByRole('button', { name: /Governance/ })).toBeInTheDocument();
+    },
+  );
 });
 
 describe('Header status', () => {
-  it('states the data age in words and flags it past the weekly refresh', async () => {
+  it('states the data age in words and flags it past the daily refresh', async () => {
     const { FreshnessStatus } = await import('../components/AppHeader');
     const asOf = '2026-07-19T00:00:00Z';
     const at = (hours: number) => Date.parse(asOf) + hours * 3_600_000;
     const { rerender } = render(<FreshnessStatus dataAsOf={asOf} now={at(5)} />);
     expect(screen.getByText('Updated 5 hours ago')).toBeInTheDocument();
-    rerender(<FreshnessStatus dataAsOf={asOf} now={at(100)} />);
-    expect(screen.getByText('Updated 4 days ago')).toBeInTheDocument();
-    // 132 h mirrors the exporter's STALE_AFTER.
+    rerender(<FreshnessStatus dataAsOf={asOf} now={at(30)} />);
+    expect(screen.getByText('Updated 30 hours ago')).toBeInTheDocument();
+    // 36 h mirrors the exporter's STALE_AFTER.
+    rerender(<FreshnessStatus dataAsOf={asOf} now={at(37)} />);
+    expect(screen.getByText('2 days old, refresh overdue')).toHaveClass('text-warn-ink');
     rerender(<FreshnessStatus dataAsOf={asOf} now={at(24 * 71)} />);
     expect(screen.getByText('71 days old, refresh overdue')).toHaveClass('text-warn-ink');
     expect(screen.getByText('2026-07-19 00:00 UTC').closest('p')).toHaveTextContent(
@@ -267,5 +306,79 @@ describe('Header status', () => {
       'L',
       'H',
     ]);
+  });
+});
+
+describe('Organisation names and brands from the manifest', () => {
+  /** The fixture manifest, with hiero-hackers given a display name and a brand key. */
+  const branded = (brand: string) => ({
+    ...MANIFEST,
+    orgs: {
+      ...MANIFEST.orgs,
+      'hiero-hackers': { ...MANIFEST.orgs['hiero-hackers'], display_name: 'Hiero Hackers', brand },
+    },
+  });
+
+  const serve = (manifest: unknown) =>
+    stubApi({ 'manifest.json': () => new Response(JSON.stringify(manifest)) });
+
+  const bannerLogos = () =>
+    [...screen.getByRole('banner').querySelectorAll('img')]
+      .map((img) => img.getAttribute('src'))
+      .filter((src) => src?.includes('brand/'));
+
+  it('labels each organisation by its display name, keeping the login as the value', async () => {
+    serve(branded('hackers'));
+    render(<App />);
+
+    const option = await screen.findByRole('option', { name: 'Hiero Hackers' });
+    expect(option).toHaveValue('hiero-hackers');
+    // An org without a display name is labelled by its login, as before.
+    expect(screen.getByRole('option', { name: 'hiero-ledger' })).toBeInTheDocument();
+  });
+
+  it('shows the selected organisation’s logo and returns to Hiero when switching back', async () => {
+    window.location.hash = 'org=hiero-hackers';
+    serve(branded('hackers'));
+    render(<App />);
+
+    expect(
+      await within(screen.getByRole('banner')).findByText('Hiero Hackers analytics'),
+    ).toBeInTheDocument();
+    expect(bannerLogos()).toEqual(['/brand/hackers/logo.svg', '/brand/hackers/logo-dark.svg']);
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Organisation' }),
+      'hiero-ledger',
+    );
+    expect(within(screen.getByRole('banner')).getByText('Hiero analytics')).toBeInTheDocument();
+    expect(bannerLogos()).toEqual(['/brand/hiero-logo.svg', '/brand/hiero-logo-dark.svg']);
+  });
+
+  it('falls back to the Hiero mark when an organisation’s logo fails to load', async () => {
+    window.location.hash = 'org=hiero-hackers';
+    serve(branded('hackers'));
+    render(<App />);
+    await within(screen.getByRole('banner')).findByText('Hiero Hackers analytics');
+
+    fireEvent.error(
+      screen.getByRole('banner').querySelector('img[src="/brand/hackers/logo.svg"]')!,
+    );
+
+    expect(within(screen.getByRole('banner')).getByText('Hiero analytics')).toBeInTheDocument();
+    expect(bannerLogos()).toEqual(['/brand/hiero-logo.svg', '/brand/hiero-logo-dark.svg']);
+  });
+
+  it('ignores a brand key that is not a plain slug', async () => {
+    const { brandLogo } = await import('../brand');
+
+    expect(brandLogo('../../evil', '/')).toBeNull();
+    expect(brandLogo('Hackers', '/')).toBeNull();
+    expect(brandLogo('hiero', '/')).toBeNull();
+    expect(brandLogo(undefined, '/')).toBeNull();
+    expect(brandLogo('lfdt-clpr', '/base/')).toEqual({
+      light: '/base/brand/lfdt-clpr/logo.svg',
+      dark: '/base/brand/lfdt-clpr/logo-dark.svg',
+    });
   });
 });

@@ -1,25 +1,27 @@
-"""Run every analytics pipeline in a single process.
+"""Run every analytics pipeline, for every organisation, in a single process.
 
-Sequentially invokes each default-run pipeline from the registry in
-``hiero_analytics.pipelines``. Running them in one process means:
+Running everything in one process means one Python start-up instead of one
+cold process per pipeline, and a run that reuses the on-disk fetch cache
+between pipelines, so org-wide data fetched by one pipeline is reused by the
+others. (Pipelines obtain their ``GitHubClient`` through ``pipelines._shared``,
+which hands every pipeline in the process the same client.)
 
-- one Python start-up instead of one cold process per pipeline, and
-- a single run that reuses the on-disk fetch cache between pipelines, so org-wide
-  data fetched by one pipeline is reused by the others within the run.
+Multi-org: the run renders every org ``config.orgs.rendered_orgs()`` lists —
+the primary org, the registry's extra orgs, and any trial orgs — and for each
+one executes every default-run pipeline whose ``requires`` the org's profile
+satisfies (``config.orgs.capabilities_of``). A governed extra org therefore
+gets the governance pipelines; an ungoverned one gets the org-independent set.
+Repo-scoped pipelines run for the primary org only. The org-aware data API then
+runs once and emits a per-org entry for every org with data.
 
-(Pipelines obtain their ``GitHubClient`` through ``pipelines._shared``, which
-hands every pipeline in the process the same client — one HTTP session and
-connection pool on top of the client module's already-shared rate limiter.)
-
-Each pipeline is isolated: a failure is logged and the remaining pipelines still
-run, and the process exits non-zero if any pipeline failed so CI surfaces it.
-
-Multi-org: the full pipeline set runs for the primary org (``GITHUB_ORG``). Any
-``GITHUB_EXTRA_ORGS`` (comma-separated) additionally run every org-independent
-pipeline (the registry's ``extra_orgs`` flag: contributor activity, difficulty,
-scorecards, codeowners) — the governance pipelines stay tied to the primary
-org's config.yaml. The org-aware data API then runs once and emits a per-org
-entry for every org with data, which the web dashboard renders.
+Failure policy: each pipeline is isolated, so a failure is logged and the rest
+still run. The process exits non-zero when anything in the *primary* org fails,
+or the snapshot manifest or the data API fails — the scheduled workflow then
+keeps the last good deploy. A failure confined to an extra or trial org is
+recorded in ``SNAPSHOT.json`` and the Actions job summary, and does not fail
+the run: one small org's outage must not hold every org's dashboard back.
+``strict=True`` (``hiero-analytics all --strict``, used by PR previews) fails
+on any failure instead.
 """
 
 from __future__ import annotations
@@ -29,20 +31,24 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
+from hiero_analytics.config import orgs as org_registry
+from hiero_analytics.config import paths
 from hiero_analytics.config.logging_config import setup_logging
-from hiero_analytics.config.paths import DATASETS_DIR, EXTRA_ORGS, ORG
-from hiero_analytics.data_sources.dataset_store import offline_mode_enabled, prune_untouched_datasets
+from hiero_analytics.data_sources import dataset_health
+from hiero_analytics.data_sources.dataset_store import (
+    offline_mode_enabled,
+    prune_untouched_datasets,
+    start_run,
+    track_pipeline_datasets,
+)
+from hiero_analytics.data_sources.github_ingest import fetch_org_login
 from hiero_analytics.data_sources.usage import render_usage_markdown, usage_scope
-from hiero_analytics.pipelines import PIPELINES, PIPELINES_BY_NAME, default_run_pipelines
-from hiero_analytics.pipelines._shared import api_usage_summary, reset_api_usage
+from hiero_analytics.pipelines import PIPELINES_BY_NAME, default_run_pipelines
+from hiero_analytics.pipelines._registry import Pipeline
+from hiero_analytics.pipelines._shared import api_usage_summary, reset_api_usage, shared_client
 from hiero_analytics.provenance import SNAPSHOT_MANIFEST_NAME, write_snapshot_manifest
 
 logger = logging.getLogger(__name__)
-
-# Extra orgs (config.paths.EXTRA_ORGS) run only the org-independent pipelines
-# (registry ``extra_orgs`` flag) — running the governance pipelines for an
-# ungoverned org would produce empty role/team data. The data API (run once at
-# the end) is org-aware and picks up every org that has data.
 
 
 def _resolve(name: str) -> Callable[..., None]:
@@ -50,85 +56,137 @@ def _resolve(name: str) -> Callable[..., None]:
     return PIPELINES_BY_NAME[name].resolve()
 
 
-def default_pipelines() -> list[tuple[str, Callable[[], None]]]:
-    """(name, entry-point) pairs for the default run, resolved from the registry."""
-    return [(pipeline.name, pipeline.resolve()) for pipeline in default_run_pipelines()]
+def _rendered_orgs() -> list[str]:
+    """The orgs this run renders, primary first (indirection for tests)."""
+    return org_registry.rendered_orgs()
 
 
-def run_pipelines(
-    pipelines: list[tuple[str, Callable[[], None]]],
-    *,
-    fail_fast: bool = False,
-) -> list[str]:
-    """Run each pipeline, isolating failures. Returns the names that failed.
+def failure_label(pipeline: str, org: str, *, primary: bool) -> str:
+    """How a failure is named: bare for the primary org, ``name[org]`` otherwise."""
+    return pipeline if primary else f"{pipeline}[{org}]"
 
-    With ``fail_fast=True``, stop after the first failure instead of continuing.
+
+def is_org_scoped_failure(label: str) -> bool:
+    """Whether a failure label belongs to an extra or trial org (``name[org]``)."""
+    return label.endswith("]") and "[" in label
+
+
+def failed_orgs(failures: list[str]) -> set[str]:
+    """The extra or trial orgs named in ``name[org]`` failure labels."""
+    return {label[label.index("[") + 1 : -1] for label in failures if is_org_scoped_failure(label)}
+
+
+def _belongs_to_any(orgs: set[str]) -> Callable[[Path], bool]:
+    """A predicate: is this dataset file one of these orgs' (``<resource>_<org>_<fingerprint>.json``)?"""
+    slugs = [f"_{org.replace('/', '_')}_" for org in orgs]
+    return lambda path: any(slug in path.name for slug in slugs)
+
+
+def pipelines_for(org: str, *, primary: bool) -> list[Pipeline]:
+    """The default-run pipelines that apply to ``org``, in registry order.
+
+    A pipeline applies when the org's profile has every capability it
+    requires; repo-scoped pipelines apply to the primary org only; offline
+    runs keep only pipelines that can rebuild from durable datasets.
     """
-    failures: list[str] = []
-    for name, pipeline in pipelines:
-        logger.info("=== Running pipeline: %s ===", name)
-        try:
-            # Requests a pipeline makes outside a persisted dataset fetch are
-            # attributed to the pipeline itself; dataset fetches narrow this.
-            with usage_scope(org=ORG, dataset=name):
-                pipeline()
-        except Exception:
-            if fail_fast:
-                logger.exception("Pipeline %s failed; stopping due to --fail-fast", name)
-                failures.append(name)
-                return failures
-            logger.exception("Pipeline %s failed; continuing with the rest", name)
-            failures.append(name)
-    return failures
-
-
-def pipelines_for_current_mode(
-    pipelines: list[tuple[str, Callable[[], None]]] | None = None,
-) -> list[tuple[str, Callable[[], None]]]:
-    """Return the full pipeline list, or only durable-data pipelines offline.
-
-    Offline capability comes from each pipeline's registry entry; names not in
-    the registry are treated as network-only.
-    """
-    available = default_pipelines() if pipelines is None else pipelines
-    if not offline_mode_enabled():
-        return available
-
-    def offline_capable(name: str) -> bool:
-        pipeline = PIPELINES_BY_NAME.get(name)
-        return pipeline is not None and pipeline.offline
-
-    selected = [(name, pipeline) for name, pipeline in available if offline_capable(name)]
-    skipped = [name for name, _ in available if not offline_capable(name)]
-    logger.info("Offline mode: skipping network-only pipelines: %s", ", ".join(skipped))
+    capabilities = org_registry.capabilities_of(org)
+    offline = offline_mode_enabled()
+    selected: list[Pipeline] = []
+    skipped_offline: list[str] = []
+    for pipeline in default_run_pipelines():
+        if pipeline.repo_scoped and not primary:
+            continue
+        if not pipeline.requires <= capabilities:
+            continue
+        if offline and not pipeline.offline:
+            skipped_offline.append(pipeline.name)
+            continue
+        selected.append(pipeline)
+    if skipped_offline:
+        logger.info("Offline mode: skipping network-only pipelines for %s: %s", org, ", ".join(skipped_offline))
     return selected
 
 
-def _run_extra_org(org: str) -> list[str]:
-    """Run every org-independent pipeline for an extra org in-process.
+def _has_cached_datasets(org: str) -> bool:
+    """Whether any persisted dataset exists for ``org`` (read at call time for tests)."""
+    directory = paths.DATASETS_DIR
+    if not directory.is_dir():
+        return False
+    slug = org.replace("/", "_")
+    return any(directory.glob(f"*_{slug}_*.json"))
 
-    Each runner takes the org as an explicit argument, so no environment
-    mutation (or subprocess) is needed and the extra org shares this process's
-    fetch cache. Failures are isolated per pipeline, like the primary run;
-    returns the ``name[org]`` labels of the pipelines that failed.
+
+def preflight_org(org: str) -> str | None:
+    """Check ``org`` exists on GitHub under exactly this spelling; a problem description or None.
+
+    Costs one GraphQL point. Skipped offline. Every output path and every
+    ``owner/repo`` join is keyed on the exact login, while GitHub matches logins
+    case-insensitively and returns its own casing in repository names — so a
+    registry entry spelt ``lfdt-clpr`` for ``LFDT-CLPR`` would fetch fine and
+    then silently fail to join. Better to stop that org before it fetches.
+
+    Only a definite answer stops an org: GitHub says it does not exist, or
+    spells it differently. A lookup that itself fails (a network blip, a 5xx)
+    is logged and the org runs anyway, since skipping it would drop it from that
+    night's dashboard over an error its own pipelines may well ride out.
     """
-    failures: list[str] = []
-    offline = offline_mode_enabled()
-    for pipeline in PIPELINES:
-        if not pipeline.extra_orgs or (offline and not pipeline.offline):
-            continue
-        logger.info("=== Extra org %s: %s ===", org, pipeline.name)
+    if offline_mode_enabled():
+        return None
+    with usage_scope(org=org, dataset="preflight"):
         try:
-            with usage_scope(org=org, dataset=pipeline.name):
-                pipeline.resolve()(org=org)
+            login = fetch_org_login(shared_client(), org)
+        except Exception as exc:  # a failed lookup is not evidence about the org
+            logger.warning("Could not check organisation %r on GitHub (%s); running it anyway", org, exc)
+            return None
+    if login is None:
+        return f"organisation {org!r} does not exist on GitHub (or the token cannot see it)"
+    if login != org:
+        return (
+            f"organisation {org!r} is spelt {login!r} on GitHub; paths and joins are case-sensitive, "
+            "so register it with GitHub's spelling"
+        )
+    return None
+
+
+def run_org(org: str, *, primary: bool, fail_fast: bool = False) -> list[str]:
+    """Run every applicable pipeline for ``org``, isolating failures; the failed labels.
+
+    Each pipeline receives the org explicitly (no environment mutation), runs
+    under the ``(org, pipeline)`` usage scope, and shares this process's client
+    and fetch cache. With ``fail_fast``, stops at the first failure.
+    """
+    if not primary and offline_mode_enabled() and not _has_cached_datasets(org):
+        logger.warning("Offline mode: no cached datasets for %s yet; skipping it (a live run will fetch them)", org)
+        return []
+
+    if problem := preflight_org(org):
+        logger.error("Skipping %s: %s", org, problem)
+        return [failure_label("preflight", org, primary=primary)]
+
+    failures: list[str] = []
+    for pipeline in pipelines_for(org, primary=primary):
+        logger.info("=== %s: %s ===", org, pipeline.name)
+        try:
+            # Requests a pipeline makes outside a persisted dataset fetch are
+            # attributed to the pipeline itself; dataset fetches narrow this.
+            with usage_scope(org=org, dataset=pipeline.name), track_pipeline_datasets():
+                entry = pipeline.resolve()
+                if "org" in pipeline.args:
+                    entry(org=org)
+                else:
+                    entry()
         except Exception:
-            logger.exception("Extra-org pipeline %s failed for %s", pipeline.name, org)
-            failures.append(f"{pipeline.name}[{org}]")
+            label = failure_label(pipeline.name, org, primary=primary)
+            failures.append(label)
+            if fail_fast:
+                logger.exception("Pipeline %s failed; stopping due to --fail-fast", label)
+                return failures
+            logger.exception("Pipeline %s failed; continuing with the rest", label)
     return failures
 
 
-def _write_usage_step_summary(api_usage: dict) -> None:
-    """Append the usage table to the Actions job summary, when running in Actions.
+def _append_step_summary(markdown: str) -> None:
+    """Append to the Actions job summary, when running in Actions.
 
     ``GITHUB_STEP_SUMMARY`` names a file Actions renders on the run page; outside
     Actions it is unset and this does nothing. A summary is a convenience, so a
@@ -139,47 +197,145 @@ def _write_usage_step_summary(api_usage: dict) -> None:
         return
     try:
         with Path(target).open("a", encoding="utf-8") as handle:
-            handle.write(render_usage_markdown(api_usage))
+            handle.write(markdown)
     except OSError:
         logger.warning("Could not write the job summary to %s", target, exc_info=True)
 
 
-def main(*, fail_fast: bool = False) -> None:
-    """Run the primary-org pipelines, extra-org activity, then the data API once.
+def _set_step_output(name: str, value: str) -> None:
+    """Set an output of the current Actions step, when running in Actions.
 
-    Exits non-zero if any pipeline (or the API emit) failed. With
-    ``fail_fast=True``, stop after the first primary-org pipeline failure and
-    skip the remaining work (extra orgs, snapshot manifest, data API).
+    ``GITHUB_OUTPUT`` names the file Actions reads step outputs from; outside
+    Actions it is unset and this does nothing.
+    """
+    target = os.getenv("GITHUB_OUTPUT", "").strip()
+    if not target:
+        return
+    try:
+        with Path(target).open("a", encoding="utf-8") as handle:
+            handle.write(f"{name}={value}\n")
+    except OSError:
+        logger.warning("Could not write the step output %s to %s", name, target, exc_info=True)
+
+
+def _report_dataset_health(dataset_refresh: dict) -> None:
+    """Log the dataset health verdict and hand it to the workflow's health-check job.
+
+    Deliberately not a failure of this run: failing here would skip the
+    workflow's "Save incremental datasets" and throw away the night's progress,
+    which is how a fetch that keeps failing used to fail every night. The
+    workflow's ``dataset-health`` job fails the run instead, after the save.
+    """
+    for problem in dataset_refresh["problems"]:
+        logger.error("Dataset health: %s", problem)
+    for warning in dataset_refresh["warnings"]:
+        logger.warning("Dataset health: %s", warning)
+    _set_step_output("dataset_health", "ok" if dataset_refresh["healthy"] else "fail")
+
+
+def _write_usage_step_summary(api_usage: dict) -> None:
+    """Append the API usage table to the Actions job summary."""
+    _append_step_summary(render_usage_markdown(api_usage))
+
+
+def render_failures_markdown(failures: list[str], *, tolerated: bool) -> str:
+    """The run's pipeline failures as a Markdown section for the job summary."""
+    if not failures:
+        return ""
+    lines = ["## Pipeline failures", ""]
+    if tolerated:
+        lines += [
+            (
+                "These failures are confined to extra or trial organisations, so the run still "
+                "published. The sections these pipelines feed are missing for the affected "
+                "organisations until a later run succeeds; their datasets keep their watermarks, "
+                "so that run resumes where this one stopped."
+            ),
+            "",
+        ]
+    lines += [f"- `{label}`" for label in failures]
+    if any(label.startswith("preflight") for label in failures):
+        lines += [
+            "",
+            (
+                "A `preflight` failure means GitHub has no organisation by that exact spelling, so "
+                "the organisation was skipped entirely and is absent from this deploy."
+            ),
+        ]
+    return "\n".join(lines) + "\n\n"
+
+
+def _annotate(message: str) -> None:
+    """Raise a warning annotation on the Actions run page (stdout workflow command)."""
+    if os.getenv("GITHUB_ACTIONS"):
+        print(f"::warning title=Analytics pipelines::{message}")  # an Actions workflow command
+
+
+def main(*, fail_fast: bool = False, strict: bool = False) -> None:
+    """Run every org's pipelines, then the data API once.
+
+    Exits non-zero when a primary-org pipeline, the snapshot manifest or the
+    data API failed, or — with ``strict`` — when anything failed. With
+    ``fail_fast``, stops at the first failure anywhere and skips the remaining
+    work (later orgs, snapshot manifest, data API).
     """
     setup_logging()
     reset_api_usage()  # each run reports only its own spend
+    dataset_health.forget()  # ...and only its own dataset refreshes
+    start_run()  # each dataset is refreshed at most once per run
 
-    failures = run_pipelines(pipelines_for_current_mode(), fail_fast=fail_fast)
-    if fail_fast and failures:
-        # The manifest is skipped on this path, but the budget was still spent.
-        _write_usage_step_summary(api_usage_summary())
-        logger.error("%d pipeline(s) failed: %s", len(failures), ", ".join(failures))
-        raise SystemExit(1)
-
-    for extra_org in EXTRA_ORGS:
-        failures += _run_extra_org(extra_org)
+    orgs = _rendered_orgs()
+    logger.info("Rendering %d org(s): %s", len(orgs), ", ".join(orgs))
+    # Narrowing the run is a normal development mode, but a silently absent org
+    # reads as a bug (its tab is missing, its outputs are "not published"), so
+    # name what the environment left out, here and once rather than in
+    # extra_orgs(), which several modules call.
+    left_out = sorted(set(org_registry.org_names()) - set(orgs))
+    if left_out:
+        logger.info(
+            "Environment leaves out registered org(s): %s (GITHUB_ORG / GITHUB_EXTRA_ORGS narrow the run; "
+            "unset them to render the registry)",
+            ", ".join(left_out),
+        )
+    failures: list[str] = []
+    for index, org in enumerate(orgs):
+        failures += run_org(org, primary=index == 0, fail_fast=fail_fast)
+        if fail_fast and failures:
+            # The manifest is skipped on this path, but the budget was still spent.
+            _write_usage_step_summary(api_usage_summary())
+            logger.error("%d pipeline(s) failed: %s", len(failures), ", ".join(failures))
+            raise SystemExit(1)
 
     # Reclaim datasets no resource claims any more, before provenance reads the
     # directory: an orphan (a fetch renamed or re-scoped, so nothing rewrites
     # its file) rides the CI cache indefinitely and drags the published
     # "data as of" back to whenever it was last written.
     #
-    # Only from here, and only on a complete online run. A single-pipeline CLI
-    # invocation never reaches main(); an offline run deliberately skips the
-    # network pipelines, so most datasets go unclaimed; and a failed pipeline
-    # may simply not have got as far as its fetch. In each of those the
-    # unclaimed set is an artefact of the run, not evidence of an orphan.
-    if failures:
-        logger.info("Skipping the dataset prune: %d pipeline(s) failed, so unclaimed != orphaned", len(failures))
+    # Only from here, and only on an online run whose primary org completed. A
+    # single-pipeline CLI invocation never reaches main(); an offline run
+    # deliberately skips the network pipelines, so most datasets go unclaimed;
+    # and a failed pipeline may simply not have got as far as its fetch. In each
+    # of those the unclaimed set is an artefact of the run, not evidence of an
+    # orphan. Failures confined to extra orgs no longer skip the prune (that
+    # would let orphans, such as a past trial org's datasets, ride the cache and
+    # age the published "data as of"); instead those orgs' own datasets are kept.
+    #
+    # Likewise a registered org this run did not render (GITHUB_ORG or
+    # GITHUB_EXTRA_ORGS narrowed the run) has datasets nothing claimed, but they
+    # are not orphans: one quick single-org run must not wipe hours of cache for
+    # the others. Only an org that is neither rendered nor registered — removed
+    # from the registry, or a past trial — is pruned.
+    primary_failures = [label for label in failures if not is_org_scoped_failure(label)]
+    if primary_failures:
+        logger.info(
+            "Skipping the dataset prune: %d primary-org pipeline(s) failed, so unclaimed != orphaned",
+            len(primary_failures),
+        )
     elif offline_mode_enabled():
         logger.info("Skipping the dataset prune: offline runs do not claim the network-backed datasets")
     else:
-        prune_untouched_datasets()
+        unjudged = failed_orgs(failures) | (set(org_registry.org_names()) - set(orgs))
+        prune_untouched_datasets(keep=_belongs_to_any(unjudged))
 
     # Describe the snapshot before the data API emits against it. Written
     # even when pipelines failed — a partial run still produces charts, and the
@@ -196,8 +352,15 @@ def main(*, fail_fast: bool = False) -> None:
     # The run's API spend rides in the same manifest, and the job summary renders
     # that same dict, so the two cannot disagree.
     api_usage = api_usage_summary()
+    dataset_refresh = dataset_health.summary(dataset_health.recorded())
+    _report_dataset_health(dataset_refresh)
     try:
-        write_snapshot_manifest(DATASETS_DIR / SNAPSHOT_MANIFEST_NAME, failures=failures, api_usage=api_usage)
+        write_snapshot_manifest(
+            paths.DATASETS_DIR / SNAPSHOT_MANIFEST_NAME,
+            failures=list(failures),
+            api_usage=api_usage,
+            dataset_refresh=dataset_refresh,
+        )
     except Exception:
         logger.exception("Could not write the snapshot manifest")
         failures.append("snapshot_manifest")
@@ -213,13 +376,25 @@ def main(*, fail_fast: bool = False) -> None:
         logger.exception("Pipeline data_api failed")
         failures.append("data_api")
 
+    blocking = [label for label in failures if strict or not is_org_scoped_failure(label)]
+    tolerated = [label for label in failures if label not in blocking]
+
     # The very dict the manifest recorded, so the job summary and the archived
     # SNAPSHOT.json report identical figures. (The data API re-renders local
     # datasets and makes no GitHub requests of its own.)
     _write_usage_step_summary(api_usage)
+    _append_step_summary(dataset_health.render_markdown(dataset_refresh))
+    _append_step_summary(render_failures_markdown(failures, tolerated=not blocking))
 
-    if failures:
+    if blocking:
         logger.error("%d pipeline(s) failed: %s", len(failures), ", ".join(failures))
         raise SystemExit(1)
+    if tolerated:
+        message = (
+            f"{len(tolerated)} pipeline(s) failed for extra or trial orgs; published anyway: {', '.join(tolerated)}"
+        )
+        logger.warning(message)
+        _annotate(message)
+        return
 
-    logger.info("All pipelines completed successfully (orgs: %s)", ", ".join(["primary", *EXTRA_ORGS]))
+    logger.info("All pipelines completed successfully (orgs: %s)", ", ".join(orgs))

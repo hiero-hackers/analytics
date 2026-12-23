@@ -53,6 +53,7 @@ import pandas as pd
 # Paths are read through the module at call time (never bound at import), so
 # the contract tests' path redirection applies no matter the import order.
 from hiero_analytics.config import paths
+from hiero_analytics.config.orgs import extra_orgs, profile_or_default, trial_orgs
 from hiero_analytics.dashboard_spec import (
     CHART_MACROS,
     CHART_METHODOLOGY,
@@ -68,10 +69,12 @@ from hiero_analytics.dashboard_spec import (
     PROJECT_ISSUES_URL,
     TABLE_FAMILIES,
     WIDE_CHARTS,
+    chart_specs_for_org,
     table_variants,
 )
 from hiero_analytics.domain.periods import ACTIVITY_PERIODS
 from hiero_analytics.export.chart_data import chart_document, is_empty
+from hiero_analytics.export.columns import column_key, column_spec
 from hiero_analytics.export.csv_safety import sanitize_csv_text
 from hiero_analytics.export.entity_views import build_entity_documents
 from hiero_analytics.export.macro_metrics import macro_metrics
@@ -89,10 +92,10 @@ API_VERSION = "v1"
 API_PERIODS = tuple(period for period in ACTIVITY_PERIODS if period.days is not None)
 
 # A section counts as stale when its data is older than the scheduled refresh
-# cadence plus slack for a slow run. The analytics refresh runs every 5 days,
-# and we add 12 hours of slack for slow or delayed runs. The legacy dashboard
-# imports this value so the two cannot drift.
-STALE_AFTER = timedelta(hours=132)
+# cadence plus slack for a slow run. The analytics refresh runs daily, and we
+# add 12 hours of slack for slow or delayed runs, so one missed night shows.
+# The legacy dashboard imports this value so the two cannot drift.
+STALE_AFTER = timedelta(hours=36)
 
 
 class DataApiContractError(RuntimeError):
@@ -116,29 +119,78 @@ def _read_meta(csv_path: Path) -> dict:
     return payload if isinstance(payload, dict) else {}
 
 
+def _parse_freshness_timestamp(value: object, *, label: str, csv_path: Path) -> datetime | None:
+    """Parse a freshness timestamp and normalize it to UTC."""
+    try:
+        parsed = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        logger.warning("Unparseable %s timestamp %r in sidecar for %s", label, value, csv_path)
+        return None
+
+    if parsed.tzinfo is None:
+        logger.warning("Naive %s timestamp %r in sidecar for %s; assuming UTC", label, value, csv_path)
+        parsed = parsed.replace(tzinfo=UTC)
+
+    return parsed.astimezone(UTC)
+
+
 def _freshness(csv_path: Path) -> dict:
-    """``generated_at``/``stale`` from the source CSV's sidecar; {} when it has none."""
-    generated_at = _read_meta(csv_path).get("generated_at")
+    """Publish output generation time and source-data staleness.
+
+    Use the oldest source fetch when source datasets are available.
+    Fall back to generated_at for outputs without usable source metadata.
+    """
+    meta = _read_meta(csv_path)
+    generated_at = meta.get("generated_at")
     if not generated_at:
         return {}
-    try:
-        generated = datetime.fromisoformat(generated_at)
-    except ValueError:
-        # Ship the raw stamp without a staleness verdict, but say so — a sidecar
-        # that stops parsing should show up in the run log, not vanish.
-        logger.warning("Unparseable generated_at %r in sidecar for %s", generated_at, csv_path)
+
+    generated = _parse_freshness_timestamp(
+        generated_at,
+        label="generated_at",
+        csv_path=csv_path,
+    )
+    if generated is None:
         return {"generated_at": generated_at}
-    # Sidecars are written UTC-aware, but a hand-edited or legacy one may be
-    # naive; assume UTC rather than letting the subtraction raise TypeError and
-    # fail the entire emit over one stamp.
-    if generated.tzinfo is None:
-        logger.warning("Naive generated_at %r in sidecar for %s; assuming UTC", generated_at, csv_path)
-        generated = generated.replace(tzinfo=UTC)
-    return {"generated_at": generated_at, "stale": datetime.now(UTC) - generated > STALE_AFTER}
+
+    result = {"generated_at": generated_at}
+    sources = meta.get("source_datasets")
+
+    # Pipelines using TTL caches and legacy sidecars have no tracked sources.
+    # Preserve their previous freshness behavior using generated_at.
+    if not isinstance(sources, list) or not sources:
+        result["stale"] = datetime.now(UTC) - generated > STALE_AFTER
+        return result
+
+    fetched_stamps = []
+    incomplete = False
+
+    for source in sources:
+        if not isinstance(source, dict) or not isinstance(source.get("fetched_at"), str):
+            logger.warning("Missing source fetch timestamp in sidecar for %s", csv_path)
+            incomplete = True
+            continue
+
+        fetched = _parse_freshness_timestamp(
+            source["fetched_at"],
+            label="source fetch",
+            csv_path=csv_path,
+        )
+        if fetched is None:
+            incomplete = True
+        else:
+            fetched_stamps.append(fetched)
+
+    if incomplete:
+        result["stale"] = True
+    elif fetched_stamps:
+        result["stale"] = datetime.now(UTC) - min(fetched_stamps) > STALE_AFTER
+
+    return result
 
 
 def _stamp_freshness(document: dict, csv_path: Path) -> None:
-    """Attach ``generated_at``/``stale`` from the source CSV's sidecar, if any."""
+    """Attach freshness metadata from the source CSV's sidecar, if any."""
     document.update(_freshness(csv_path))
 
 
@@ -159,7 +211,7 @@ def _contract_frame(section: dict, frame: pd.DataFrame, where: str) -> pd.DataFr
     an accidental key becomes a promise we cannot withdraw. Nothing is hidden —
     the produced CSV under ``outputs/data/org/`` remains the full artifact.
     """
-    declared = [column[0] for column in section["columns"]]
+    declared = [column_key(column) for column in section["columns"]]
     missing = [key for key in declared if key not in frame.columns]
     if missing:
         raise DataApiContractError(
@@ -196,12 +248,7 @@ def _variant_document(variant: dict, org: str, org_data_dir: Path) -> dict | Non
         "title": variant["title"],
         "description": variant["description"],
         "source": variant["file"],
-        # Column entries mirror the spec: (key, label) plus an optional display
-        # format — serialized as objects so consumers need no tuple knowledge.
-        "columns": [
-            {"key": column[0], "label": column[1], **({"format": column[2]} if len(column) > 2 else {})}
-            for column in variant["columns"]
-        ],
+        "columns": [column_spec(column) for column in variant["columns"]],
         "rows": _rows(frame),
         "row_count": len(frame),
     }
@@ -328,10 +375,11 @@ def _org_chart_sections(org: str, org_data_dir: Path, org_dir: Path) -> list[dic
     """
     sections = []
     for macro in CHART_MACROS:
-        # "*" declares org-independent cards: they apply to any org, and the
-        # per-variant existence filter below drops whatever an org's pipelines
-        # didn't produce. An explicit org key overrides the wildcard.
-        for spec in macro["charts"].get(org) or macro["charts"].get("*", []):
+        # Cards compose from every key the org matches: "*" (org-independent),
+        # a capability key like "@governed" / "@org_overview" (from the org
+        # registry), then the org's own key. The per-variant existence filter
+        # below drops whatever an org's pipelines didn't produce.
+        for spec in chart_specs_for_org(macro["charts"], org):
             charts = []
             for caption, variant_specs in spec["variants"]:
                 variants = [
@@ -483,7 +531,7 @@ def _source_sections(
         add(name, {"macro": ref["macro"], "id": ref["id"], "title": ref["title"]})
     emitted = {section["id"]: section for section in chart_sections}
     for macro in CHART_MACROS:
-        for spec in macro["charts"].get(org) or macro["charts"].get("*", []):
+        for spec in chart_specs_for_org(macro["charts"], org):
             section = emitted.get(spec["id"])
             if section is None:
                 continue
@@ -538,11 +586,35 @@ def _metric_tiles(family, org_data_dir: Path) -> list[dict]:
 
 
 def _orgs_with_data() -> list[str]:
-    """Orgs with produced tables, primary org first for stable manifests."""
+    """The orgs to publish: those this configuration renders that produced tables.
+
+    Order is the run's own: the primary org, then the registry's extra orgs in
+    registry order, then trial orgs. An output directory for any other org (one
+    removed from the registry, or a past trial, left behind in a local
+    ``outputs/``) is not published, so the dashboard always matches the roster.
+    CI starts each run with an empty ``outputs/``, so there it never arises.
+    """
     if not paths.ORG_DATA_DIR.exists():
         return []
-    orgs = sorted(path.name for path in paths.ORG_DATA_DIR.iterdir() if path.is_dir())
-    return [paths.ORG, *[org for org in orgs if org != paths.ORG]] if paths.ORG in orgs else orgs
+    present = {path.name for path in paths.ORG_DATA_DIR.iterdir() if path.is_dir()}
+    rendered = list(dict.fromkeys([paths.ORG, *extra_orgs(), *trial_orgs()]))
+    if leftover := sorted(present - set(rendered), key=str.lower):
+        logger.info("Not publishing org output(s) this run does not render: %s", ", ".join(leftover))
+    return [org for org in rendered if org in present]
+
+
+def _org_metadata(org: str) -> dict:
+    """How the dashboard names, links and brands ``org`` (from the org registry).
+
+    Additive manifest fields: ``display_name`` (the login when unset), the org's
+    ``github_url``, and ``brand`` — the logo set under ``web/public/brand/`` —
+    only when the profile names one.
+    """
+    profile = profile_or_default(org)
+    metadata = {"display_name": profile.label, "github_url": f"https://github.com/{org}"}
+    if profile.brand:
+        metadata["brand"] = profile.brand
+    return metadata
 
 
 def emit_data_api() -> Path:
@@ -637,6 +709,7 @@ def emit_data_api() -> Path:
                 if (tiles := _metric_tiles(family, org_data_dir))
             }
             manifest["orgs"][org] = {
+                **_org_metadata(org),
                 "sections": sections,
                 "chart_sections": chart_sections,
                 "views": views,

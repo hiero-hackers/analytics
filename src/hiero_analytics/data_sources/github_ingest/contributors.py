@@ -14,11 +14,12 @@ from hiero_analytics.data_sources.queries import load_query
 
 from ..cache import load_records_cache, save_records_cache
 from ..github_client import GitHubClient
-from ..models import ContributorActivityRecord
+from ..models import ContributorActivityRecord, RepositoryRecord
 from ..pagination import extract_graphql_cursor_page, paginate_cursor
 from ._common import (
     _cache_kwargs,
     _parse_graphql_datetime,
+    fetch_all_with_retry,
     fetch_org_resource_parallel,
 )
 from .incremental import OrgIncrementalResource, fetch_org_incremental
@@ -38,6 +39,10 @@ CONTRIBUTOR_ACTIVITY_RESOURCE = OrgIncrementalResource(
     ),
     updated_at_of=lambda event: event.occurred_at,
     task_desc="contributor activity",
+    refresh_phase=0.6,  # see ORG_INCREMENTAL_RESOURCES
+    # Version 1 omitted automated/unattributed merges and erased bot target
+    # authors. Missing historical evidence cannot be restored by a delta.
+    schema_version=2,
 )
 
 _CONTRIBUTOR_ACTIVITY_TYPES = [
@@ -46,6 +51,52 @@ _CONTRIBUTOR_ACTIVITY_TYPES = [
     "reviewed_pull_request",
     "merged_pull_request",
 ]
+
+
+# Safety cap on follow-up review pages per PR (100 reviews each).
+_MAX_REVIEW_PAGES = 50
+
+
+def _fetch_remaining_reviews(
+    client: GitHubClient,
+    owner: str,
+    repo: str,
+    pr_number: int,
+    cursor: str | None,
+) -> list[dict]:
+    """Fetch review pages after ``cursor`` for a single pull request."""
+    reviews_query = load_query("pr_reviews")
+
+    def page(page_cursor: str | None, page_size: int) -> tuple[list[dict], str | None, bool]:
+        """Fetch one page of reviews for the pull request."""
+        data = client.graphql(
+            reviews_query,
+            {"owner": owner, "repo": repo, "number": pr_number, "cursor": page_cursor, "pageSize": page_size},
+        )
+        return extract_graphql_cursor_page(data, ["repository", "pullRequest", "reviews"])
+
+    # The main query already consumed the page at ``cursor``. Pass it as the
+    # start cursor so the stall check compares against the cursor that is sent,
+    # not against the paginator's default of None.
+    return paginate_cursor(page, max_pages=_MAX_REVIEW_PAGES, start_cursor=cursor)
+
+
+def _merge_remaining_reviews(
+    client: GitHubClient,
+    owner: str,
+    repo: str,
+    node: dict,
+) -> None:
+    """Fold extra review pages into ``node["reviews"]`` when a PR has >100 reviews."""
+    reviews = node.get("reviews") or {}
+    page_info = reviews.get("pageInfo") or {}
+    if not page_info.get("hasNextPage") or not page_info.get("endCursor"):
+        return
+
+    extra = _fetch_remaining_reviews(client, owner, repo, node["number"], page_info["endCursor"])
+    reviews["nodes"] = [*(reviews.get("nodes") or []), *extra]
+    # All pages are merged now, so the truncation warning must not fire.
+    reviews["pageInfo"] = {"hasNextPage": False, "endCursor": None}
 
 
 def _fetch_repo_pull_request_activity_graphql(
@@ -62,11 +113,11 @@ def _fetch_repo_pull_request_activity_graphql(
     """
     contributor_activity_query = load_query("contributor_activity")
 
-    def page(cursor: str | None) -> tuple[list[ContributorActivityRecord], str | None, bool]:
+    def page(cursor: str | None, page_size: int) -> tuple[list[ContributorActivityRecord], str | None, bool]:
         """Fetch a single page of pull requests, stopping past the cutoff."""
         data = client.graphql(
             contributor_activity_query,
-            {"owner": owner, "repo": repo, "cursor": cursor},
+            {"owner": owner, "repo": repo, "cursor": cursor, "pageSize": page_size},
         )
         nodes, next_cursor, has_next = extract_graphql_cursor_page(data, ["repository", "pullRequests"])
 
@@ -77,6 +128,8 @@ def _fetch_repo_pull_request_activity_graphql(
             updated_at = _parse_graphql_datetime(node.get("updatedAt"))
             if cutoff is not None and updated_at is not None and updated_at < cutoff:
                 page_has_older_prs = True
+
+            _merge_remaining_reviews(client, owner, repo, node)
 
             records.extend(
                 ContributorActivityRecord.from_github_node(
@@ -104,11 +157,11 @@ def _fetch_repo_issue_activity_graphql(
     """Fetch contributor activity signals from recently opened issues."""
     contributor_issue_activity_query = load_query("contributor_issue_activity")
 
-    def page(cursor: str | None) -> tuple[list[ContributorActivityRecord], str | None, bool]:
+    def page(cursor: str | None, page_size: int) -> tuple[list[ContributorActivityRecord], str | None, bool]:
         """Fetch a single page of issues."""
         data = client.graphql(
             contributor_issue_activity_query,
-            {"owner": owner, "repo": repo, "cursor": cursor},
+            {"owner": owner, "repo": repo, "cursor": cursor, "pageSize": page_size},
         )
         nodes, next_cursor, has_next = extract_graphql_cursor_page(data, ["repository", "issues"])
 
@@ -169,6 +222,7 @@ def fetch_repo_contributor_activity_graphql(
         "repo": repo,
         "lookback_days": lookback_days,
         "activity_types": _CONTRIBUTOR_ACTIVITY_TYPES,
+        "schema_version": CONTRIBUTOR_ACTIVITY_RESOURCE.schema_version,
     }
     cached = load_records_cache(
         "repo_contributor_activity",
@@ -289,26 +343,25 @@ def _fetch_org_activity_full_history(
 ) -> list[ContributorActivityRecord]:
     """Full-history incremental fetch via the dataset store (org-wide only)."""
 
-    def full_fetch() -> list[ContributorActivityRecord]:
-        return fetch_org_resource_parallel(
-            client,
-            org,
-            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, None),
+    def full_fetch(repos: list[RepositoryRecord]) -> list[ContributorActivityRecord]:
+        return fetch_all_with_retry(
+            repos,
             max_workers,
-            task_desc="contributor activity (full)",
+            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, None),
+            "contributor activity (full)",
         )
 
-    def since_fetch(since: datetime) -> list[ContributorActivityRecord]:
-        return fetch_org_resource_parallel(
-            client,
-            org,
-            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, since),
+    def since_fetch(repos: list[RepositoryRecord], since: datetime) -> list[ContributorActivityRecord]:
+        return fetch_all_with_retry(
+            repos,
             max_workers,
-            task_desc="contributor activity updates",
+            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, since),
+            "contributor activity updates",
         )
 
     return fetch_org_incremental(
         CONTRIBUTOR_ACTIVITY_RESOURCE,
+        client=client,
         org=org,
         full_fetch=full_fetch,
         since_fetch=since_fetch,

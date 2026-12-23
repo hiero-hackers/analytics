@@ -6,13 +6,12 @@ numbers are from the 2026-10-06 manifest; the point is the shape.
 ## Before: the dashboard dump
 
 > The `maintainer-pipeline` series counts each person once per bucket, under
-> the highest governance role they hold in any repository, with bots
-> excluded. Buckets must not be added across periods to get unique people.
+> their highest role in repositories where they were active, evaluated
+> at period close or run time for the open period. Bots are excluded. Buckets must not be added across periods to get unique people.
 > The number of active people rose in every tier between 2024 and 2025. The
 > Governance tiles count 104 maintainers, 130 committers and 7 triage holders
-> (241 permission holders). Of the 104 maintainers, 80 had tracked activity
-> in 2026 to 6 October (derived by comparing the tile with the yearly
-> bucket). The quiet permission-holders tile reports 98 role holders with no
+> (241 permission holders). The yearly chart counts 80 accounts
+> active as maintainers in 2026 through 6 October. The quiet permission-holders tile reports 98 role holders with no
 > tracked activity for 180 days or more, and the `gonedark` table, `365d`
 > period, lists 81 people with none in a year.
 >
@@ -30,16 +29,16 @@ line a TAC reader cannot use.
 > More people were active in the project in 2025 than in any earlier year.
 > [Seventy-five maintainers](https://hiero-hackers.github.io/analytics/#tab=Governance&org=hiero-ledger&widget=maintainer-pipeline)
 > contributed during 2025, up from 57 in 2024, and the committer and general
-> contributor tiers grew with them [3]. The bench of people who hold a role
-> is wider than the bench that uses it: of the
+> contributor tiers grew with them [3]. The governance rolls list
 > [104 maintainers](https://hiero-hackers.github.io/analytics/#tab=Governance&org=hiero-ledger&widget=roles)
-> on the governance rolls, 80 were active in 2026 to 6 October, and 81 role
-> holders of all kinds had no tracked activity in the trailing year [4].
+> and the yearly chart counts 80 active as maintainers through 6 October
+> 2026 [3]. Across all roles, 81 permission
+> holders had no tracked activity in the trailing year [4].
 > Counts are GitHub accounts, not people.
 
-Three sentences, five numbers, two links, two source numbers, one caveat
+Short sentences, five numbers, two links, two source numbers, one caveat
 that changes the reading. The counting rule, the all-time versus 365-day
-distinction and the derivation live in the appendices.
+distinction and the two populations live in the appendices.
 
 ## A slot
 
@@ -63,9 +62,8 @@ distinction and the derivation live in the appendices.
 - Role holders versus active: the Governance tiles count 104 maintainers,
   130 committers and 7 triage, each person once at their highest role; the
   active-by-role series (maintainer_pipeline_yearly) counts distinct people
-  active per year at their highest role among the repos they were active in
-  (current config), so 80 of 104 maintainers active in 2026 is a floor, not an
-  exact figure. Buckets are never summed across periods.
+  active per year at their highest role in repositories where they were
+  active. Report 80 separately from 104. Never sum across periods.
 - gonedark 365d table: 81 rows; the all-time table has 14. The 365d table
   is the one cited (annual period).
 ```

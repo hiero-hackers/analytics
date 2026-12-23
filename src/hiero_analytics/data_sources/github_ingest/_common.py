@@ -22,6 +22,7 @@ from ..dataset_store import PartialOrgFetchError
 from ..github_client import GitHubClient
 from ..models import BaseRecord, RepositoryRecord
 from ..pagination import extract_graphql_cursor_page, paginate_cursor
+from ..rate_limit import GraphQLResponseError
 from ..serialization import parse_github_datetime
 
 logger = logging.getLogger(__name__)
@@ -91,10 +92,11 @@ def fetch_github_resource(  # noqa: UP047
     if cached is not None:
         return cached
 
-    def page(cursor: str | None) -> tuple[list[T], str | None, bool]:
+    def page(cursor: str | None, page_size: int) -> tuple[list[T], str | None, bool]:
         """Fetch a single page of GraphQL results."""
         paginated_vars = dict(variables)
         paginated_vars["cursor"] = cursor
+        paginated_vars["pageSize"] = page_size
 
         data = client.graphql(query, paginated_vars)
         nodes, next_cursor, has_next = extract_graphql_cursor_page(data, nodes_path)
@@ -110,6 +112,49 @@ def fetch_github_resource(  # noqa: UP047
     records = paginate_cursor(page)
     save_records_cache(cache_key, cache_scope, cache_parameters, model_class, records, use_cache=use_cache)
     return records
+
+
+def resolve_repository(client: GitHubClient, full_name: str) -> str | None:
+    """The ``owner/name`` GitHub resolves ``full_name`` to today, or None when it is not found.
+
+    The evidence the dataset store asks for before retiring a repository's
+    rows: the org listing can miss a repository (one bad page, a days-old TTL
+    cache entry), a direct lookup cannot. GitHub follows renames and transfers,
+    so a moved repository comes back under its new name (``clpr-evm-endpoint``
+    resolves to ``LFDT-CLPR/clpr-endpoint``). One GraphQL point. Any failure
+    other than ``NOT_FOUND`` propagates: no answer is not evidence.
+    """
+    owner, _, name = full_name.partition("/")
+    try:
+        data = client.graphql(load_query("repo_lookup"), {"owner": owner, "repo": name})
+    except GraphQLResponseError as exc:
+        if any(error.get("type") == "NOT_FOUND" for error in exc.errors):
+            return None
+        raise
+    node = (data.get("data") or {}).get("repository")
+    found = node.get("nameWithOwner") if isinstance(node, dict) else None
+    return found if isinstance(found, str) else None
+
+
+def fetch_org_login(client: GitHubClient, org: str) -> str | None:
+    """GitHub's own spelling of organisation ``org``, or None when it does not exist.
+
+    One GraphQL point. Organisation logins match case-insensitively on GitHub,
+    but this codebase keys output paths, dataset files and ``owner/repo`` joins
+    on the exact string, so a caller compares the result with what it was given.
+    A missing organisation surfaces either as a null node or as a GraphQL
+    ``NOT_FOUND`` error, which the client raises; both read as None here, while
+    transport failures propagate.
+    """
+    try:
+        data = client.graphql(load_query("org_login"), {"login": org})
+    except RuntimeError as exc:
+        if "NOT_FOUND" in str(exc) or "Could not resolve" in str(exc):
+            return None
+        raise
+    node = (data.get("data") or {}).get("organization")
+    login = node.get("login") if isinstance(node, dict) else None
+    return login if isinstance(login, str) else None
 
 
 def fetch_org_repos_graphql(

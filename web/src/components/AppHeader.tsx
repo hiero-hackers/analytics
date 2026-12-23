@@ -12,7 +12,7 @@ import { NARROW_HEADER, useMediaQuery } from '../hooks/use-media-query';
 import type { NavModel } from '../nav';
 import type { TocEntry } from '../toc';
 import { ThemeToggle } from './ThemeToggle';
-import { HieroBrand } from './HieroBrand';
+import { Brand } from './Brand';
 import { NavigationSearch } from './NavigationSearch';
 import { OrgAvatar, OrgSwitcher } from './OrgSwitcher';
 
@@ -24,8 +24,8 @@ function Freshness({ dataAsOf, className }: { dataAsOf: string; className?: stri
   );
 }
 
-/** Mirrors STALE_AFTER in export/data_api.py: the weekly refresh plus 1.5 days of slack. */
-const STALE_AFTER_HOURS = 132;
+/** Mirrors STALE_AFTER in export/data_api.py: the daily refresh plus 12 hours of slack. */
+const STALE_AFTER_HOURS = 36;
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 /** How old the data is, in words: the words carry the stale state, never the dot alone. */
@@ -43,8 +43,8 @@ export function FreshnessStatus({ dataAsOf, now }: { dataAsOf: string; now?: num
       className="flex items-start gap-2"
       title={
         stale
-          ? 'Older than the weekly analytics refresh: the next scheduled run has not published yet.'
-          : 'Within the weekly analytics refresh.'
+          ? 'Older than the daily analytics refresh: the next scheduled run has not published yet.'
+          : 'Within the daily analytics refresh.'
       }
     >
       <span
@@ -91,7 +91,7 @@ export function AppHeader({
     >
       <div className="flex shrink-0 items-center gap-2 md:w-(--sidebar-width) md:justify-between md:border-r md:px-5">
         {isMobile && <SidebarTrigger className="size-8" aria-label="Open sections" />}
-        <HieroBrand />
+        <Brand brand={nav?.brand} label={nav?.labelOf(nav.shownOrg)} />
         {!isMobile && (
           <SidebarTrigger
             className="size-8 shrink-0 text-muted-foreground"
@@ -107,12 +107,13 @@ export function AppHeader({
                 orgs={nav.orgs}
                 value={nav.shownOrg}
                 onChange={onOrg}
+                labelOf={nav.labelOf}
                 className="max-w-37.5 md:max-w-none"
               />
             ) : (
               <span className="inline-flex min-w-0 items-center gap-2 pl-1.5 text-sm font-semibold">
                 <OrgAvatar org={nav.shownOrg} />
-                <span className="truncate">{nav.shownOrg}</span>
+                <span className="truncate">{nav.labelOf(nav.shownOrg)}</span>
               </span>
             )}
             {/* Shown once the page title scrolls away, never repeating a visible heading. */}

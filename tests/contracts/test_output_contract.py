@@ -23,6 +23,7 @@ from pathlib import Path
 
 import pytest
 
+import hiero_analytics.config.orgs as org_registry
 import hiero_analytics.config.paths as paths
 import hiero_analytics.pipelines.affiliation as affiliation_mod
 import hiero_analytics.pipelines.ci_health as ci_health_mod
@@ -33,10 +34,11 @@ import hiero_analytics.pipelines.contributor_profiles as profiles_mod
 import hiero_analytics.pipelines.difficulty as difficulty_mod
 import hiero_analytics.pipelines.difficulty_over_time as difficulty_time_mod
 import hiero_analytics.pipelines.entity_activity as entity_mod
-import hiero_analytics.pipelines.hiero_hackers as hackers_mod
 import hiero_analytics.pipelines.hip_implementation as hip_mod
 import hiero_analytics.pipelines.maintainer_pipeline as maintainer_mod
 import hiero_analytics.pipelines.onboarding as onboarding_mod
+import hiero_analytics.pipelines.org_overview as overview_mod
+import hiero_analytics.pipelines.pr_responsiveness as responsiveness_mod
 import hiero_analytics.pipelines.releases as releases_mod
 import hiero_analytics.pipelines.repo_growth as repo_growth_mod
 import hiero_analytics.pipelines.role_coverage as role_coverage_mod
@@ -45,6 +47,7 @@ import hiero_analytics.pipelines.scorecard as scorecard_mod
 from hiero_analytics.analysis.ci_health_types import CheckResult
 from hiero_analytics.dashboard_spec import CHART_MACROS, TABLE_FAMILIES, table_variants
 from hiero_analytics.dashboard_spec import entities as entity_spec
+from hiero_analytics.dashboard_spec._assembly import chart_specs_for_org
 from hiero_analytics.data_sources.github_ingest.ci_health import CIHealthRecord
 from hiero_analytics.data_sources.models import (
     CodeOwnersRecord,
@@ -60,6 +63,7 @@ from hiero_analytics.data_sources.models import (
     ScorecardRecord,
 )
 from hiero_analytics.domain.periods import ACTIVITY_PERIODS
+from hiero_analytics.export.columns import column_key
 
 # Every table section across the table-bearing macros (Contributors, Governance),
 # flattened through its role variants: a variant the dashboard renders as a tab
@@ -70,7 +74,13 @@ ALL_SECTION_SPECS = [
 ]
 
 PRIMARY = "hiero-ledger"
-HACKERS = "hiero-hackers"
+# A synthetic roster around the real primary org: one governed extra org (so the
+# governance pipelines must run for an org that is not primary) and one plain
+# extra org with the org-overview capability. Nothing here names a real extra
+# org, so registering one in config/orgs.py never edits this test.
+GOVERNED_EXTRA = "governed-org"
+PLAIN_EXTRA = "plain-org"
+EXTRA_ORGS = (GOVERNED_EXTRA, PLAIN_EXTRA)
 _NOW = datetime.now(UTC)
 
 # Chart cards owned by CLI-only pipelines: the default run legitimately does
@@ -178,6 +188,15 @@ def _org_activity(org: str) -> list[ContributorActivityRecord]:
             records.append(_activity(repo_a, actor, "merged_pull_request", days_ago, number + 2, target))
             records.append(_activity(repo_b, actor, "authored_issue", days_ago, number + 3))
             number += 4
+    # A complete lifecycle and an automated merge are needed to exercise
+    # the responsiveness join, alongside the unmatched events above.
+    records.extend(
+        [
+            _activity(repo_a, "alice", "authored_pull_request", 10, number),
+            _activity(repo_a, "bob", "reviewed_pull_request", 3, number, "alice"),
+            _activity(repo_a, "github-actions", "merged_pull_request", 2, number, "alice"),
+        ]
+    )
     return records
 
 
@@ -332,17 +351,34 @@ def outputs_root(tmp_path_factory) -> Path:
         # Fetch-layer stubs, per pipeline namespace.
         for mod in (difficulty_mod, difficulty_time_mod):
             mp.setattr(mod, "fetch_org_issues_graphql", lambda _c, **_k: ISSUES)
-            mp.setattr(mod, "fetch_org_issue_label_events_graphql", lambda _c, **_k: TIMELINE)
         mp.setattr(onboarding_mod, "fetch_repo_issues_graphql", lambda _c, **_k: REPO_ISSUES)
         mp.setattr(onboarding_mod, "fetch_repo_merged_pr_difficulty_graphql", lambda _c, **_k: REPO_PRS)
         mp.setattr(profiles_mod, "fetch_repo_merged_pr_difficulty_graphql", lambda _c, **_k: REPO_PRS)
         mp.setattr(activity_mod, "fetch_org_merged_pr_difficulty_graphql", lambda _c, _org, **_k: REPO_PRS)
+        mp.setattr(maintainer_mod, "fetch_governance_history", lambda *_a, **_k: None)
         for mod in (maintainer_mod, heatmap_mod, role_coverage_mod, affiliation_mod):
             mp.setattr(mod, "fetch_governance_config", lambda *_a, **_k: GOVERNANCE)
-        for mod in (maintainer_mod, heatmap_mod, role_coverage_mod, affiliation_mod, activity_mod, entity_mod):
+        for mod in (
+            maintainer_mod,
+            heatmap_mod,
+            role_coverage_mod,
+            affiliation_mod,
+            activity_mod,
+            entity_mod,
+            overview_mod,
+            responsiveness_mod,
+        ):
             mp.setattr(mod, "load_contributor_activity", lambda _c, org: _org_activity(org))
-        for mod in (role_coverage_mod, activity_mod, entity_mod):
-            mp.setattr(mod, "load_issue_label_events", lambda _c, _org: TIMELINE)
+        # Every label-event consumer now reads the one shared dataset, so they
+        # all stub the same helper (difficulty passes max_workers too).
+        for mod in (
+            role_coverage_mod,
+            activity_mod,
+            entity_mod,
+            difficulty_mod,
+            difficulty_time_mod,
+        ):
+            mp.setattr(mod, "load_issue_label_events", lambda _c, _org, **_k: TIMELINE)
         mp.setattr(affiliation_mod, "load_affiliations", lambda: AFFILIATIONS)
         mp.setattr(affiliation_mod, "load_manual_logins", set)
         mp.setattr(
@@ -375,6 +411,8 @@ def outputs_root(tmp_path_factory) -> Path:
                 has_discussions_enabled=False,
                 has_projects_enabled=False,
                 web_commit_signoff_required=True,
+                root_entries=["package.json"],
+                dependabot_config=None,
             ),
         )
         mp.setattr(
@@ -421,7 +459,7 @@ def outputs_root(tmp_path_factory) -> Path:
             ],
         )
         mp.setattr(
-            hackers_mod,
+            overview_mod,
             "fetch_org_repos_graphql",
             lambda _c, org: [_repo(org, "analytics"), _repo(org, "hips", "Markdown")],
         )
@@ -436,13 +474,33 @@ def outputs_root(tmp_path_factory) -> Path:
             lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")],
         )
         mp.setattr(releases_mod, "fetch_org_releases_graphql", lambda _c, _org, **_kwargs: RELEASES)
-        mp.setattr(hackers_mod, "fetch_org_contributor_activity_graphql", lambda _c, org: _org_activity(org))
         mp.setattr(hip_mod, "fetch_hip_inventory", lambda _c, **_k: HIP_SPECS)
         mp.setattr(hip_mod, "fetch_org_pr_hip_refs_graphql", lambda _c, _org, **_k: HIP_REFS)
 
         mp.setattr(run_all, "setup_logging", lambda: None)
-        mp.setattr(run_all, "EXTRA_ORGS", [HACKERS])
-        mp.setattr(heatmap_mod, "EXTRA_ORGS", [HACKERS])
+        mp.setattr(
+            org_registry,
+            "ORGS",
+            (
+                org_registry.profile_for(PRIMARY),
+                org_registry.OrgProfile(
+                    name=GOVERNED_EXTRA,
+                    governed=True,
+                    governance_url="https://example.test/governance.yaml",
+                    extra=True,
+                ),
+                org_registry.OrgProfile(name=PLAIN_EXTRA, org_overview=True, extra=True, display_name="Plain Org"),
+            ),
+        )
+        mp.setenv("GITHUB_ORG", PRIMARY)
+        mp.setattr(paths, "ORG", PRIMARY)
+        # This module-scoped fixture runs before the suite's per-test isolation,
+        # so it isolates itself: a developer's .env must not narrow the roster,
+        # and the org preflight must not reach GitHub.
+        for name in ("GITHUB_EXTRA_ORGS", "HIERO_ANALYTICS_TRIAL_ORGS", "GOVERNANCE_CONFIG_URL", "HIP_PROPOSALS_REPO"):
+            mp.delenv(name, raising=False)
+        mp.setattr(run_all, "shared_client", lambda: None)
+        mp.setattr(run_all, "fetch_org_login", lambda _client, org: org)
 
         run_all.main()  # raises SystemExit(1) if any pipeline failed
         yield root
@@ -471,7 +529,7 @@ def test_data_api_covers_every_produced_spec_section(outputs_root: Path):
         if (org_data / spec["file"]).exists():
             assert spec["id"] in listed, f"{spec['id']} produced but absent from the data API"
             document = json.loads((api_dir / PRIMARY / f"{spec['id']}.json").read_text())
-            declared = {column[0] for column in spec["columns"]}
+            declared = {column_key(column) for column in spec["columns"]}
             emitted = {column["key"] for column in document["columns"]}
             assert declared == emitted
             # The column list agreeing is not enough: the rows are what a
@@ -482,6 +540,28 @@ def test_data_api_covers_every_produced_spec_section(outputs_root: Path):
             for period_rows in document.get("periods", {}).values():
                 if period_rows:
                     assert set(period_rows[0]) == declared
+
+
+def test_pr_responsiveness_publishes_real_waits_and_incomplete_counts(outputs_root: Path):
+    """The organisation and repository API documents expose correct sample counts and waits."""
+    for org in (PRIMARY, *EXTRA_ORGS):
+        api = outputs_root / "data" / "api" / "v1" / org
+        section = json.loads((api / "prwaits.json").read_text())
+        row = section["rows"][0]
+        assert row["eligible_prs"] == row["reviewed_prs"] == 1
+        assert row["incomplete_prs"] == 25
+        assert row["merged_prs"] == 26
+        assert row["reviewed_share"] == 100
+        assert row["median_hours_to_first_review"] == 168
+        assert row["median_hours_to_merge"] == 192
+        assert row["p90_hours_to_merge"] is None
+        assert section["periods"]["7d"][0]["median_hours_to_merge"] == 192
+
+        repositories = json.loads((api / "prwaitsrepo.json").read_text())
+        assert repositories["rows"][0]["repo"] == f"{org}/sdk-python"
+        assert repositories["rows"][0]["median_hours_to_merge"] == 192
+        monthly = json.loads((api / "prwaitsmonthly.json").read_text())
+        assert sum(row["eligible_prs"] for row in monthly["rows"]) == 1
 
 
 def test_data_api_emits_the_bespoke_views(outputs_root: Path):
@@ -517,6 +597,16 @@ def test_data_api_emits_the_bespoke_views(outputs_root: Path):
     ci_health_matrix = json.loads((api_dir / PRIMARY / "ci-health-matrix.json").read_text())
     assert ci_health_matrix["rows"], "CI health matrix emitted with no rows"
     assert ci_health_matrix["columns"], "CI health matrix emitted with no columns"
+    assert ci_health_matrix["bands"], "CI health matrix emitted with no header bands"
+    assert sum(band["span"] for band in ci_health_matrix["bands"]) == len(ci_health_matrix["columns"])
+    # Dependabot ecosystems: per-ecosystem rows collapse to exactly one cell per repo,
+    # with the same cell keys as every other column.
+    assert "dependabot_ecosystems" in [column["key"] for column in ci_health_matrix["columns"]]
+    for matrix_row in ci_health_matrix["rows"]:
+        dependabot_cells = [cell for cell in matrix_row["cells"] if cell["key"] == "dependabot_ecosystems"]
+        assert len(dependabot_cells) == 1
+        assert set(dependabot_cells[0]) == {"key", "label", "status", "evidence", "location"}
+        assert dependabot_cells[0]["status"] == "fail"
 
 
 def test_data_api_ships_every_declared_chart_csv(outputs_root: Path):
@@ -567,7 +657,7 @@ def test_data_api_ships_every_interactive_chart(outputs_root: Path):
     expected = {
         f"{chart_id}.json"
         for macro in CHART_MACROS
-        for spec in macro["charts"].get(PRIMARY) or macro["charts"].get("*", [])
+        for spec in chart_specs_for_org(macro["charts"], PRIMARY)
         for chart_id, source in spec["sources"].items()
         if _rows_recorded(org_data / source["file"])
     }
@@ -601,20 +691,23 @@ def test_every_spec_table_csv_is_produced(outputs_root: Path):
 def test_every_spec_chart_source_is_produced(outputs_root: Path):
     """Each chart variant's dataset exists for its org (CLI-only pipelines excepted).
 
-    "*" cards are org-independent and best-effort per org, but the primary org
-    runs every pipeline, so they are pinned against it.
+    Card keys are resolved per org — ``"*"`` is org-independent and best-effort,
+    but every org the run renders must have the datasets its own cards declare.
+    The primary org runs every pipeline, so a capability key's cards are pinned
+    against whichever orgs actually have that capability.
     """
+    rendered = org_registry.rendered_orgs()
     missing = []
     for macro in CHART_MACROS:
-        for org, specs in macro["charts"].items():
-            org_data = outputs_root / "data" / "org" / (PRIMARY if org == "*" else org)
-            for spec in specs:
+        for org in rendered:
+            for spec in chart_specs_for_org(macro["charts"], org):
                 if spec["id"] in CLI_ONLY_CHART_CARDS:
                     continue
+                org_data = outputs_root / "data" / "org" / org
                 names = [
                     n for source in spec["sources"].values() for n in (source["file"], source.get("edges_file")) if n
                 ]
-                missing += [f"{org_data.name}/{name}" for name in names if not (org_data / name).exists()]
+                missing += [f"{org}/{name}" for name in names if not (org_data / name).exists()]
     assert not missing, f"spec lists chart datasets no pipeline produced: {sorted(set(missing))}"
 
 
@@ -716,7 +809,7 @@ def test_data_api_publishes_entity_indexes_and_their_documents(outputs_root: Pat
     """Every org's entity indexes resolve, row by row, to a detail document of their kind."""
     api_dir = outputs_root / "data" / "api" / "v1"
     manifest = json.loads((api_dir / "manifest.json").read_text())
-    for org in (PRIMARY, HACKERS):
+    for org in (PRIMARY, *EXTRA_ORGS):
         entry = manifest["orgs"][org]["entities"]
         for kind, detail_kind in (("repositories", "repository"), ("contributors", "contributor")):
             index = json.loads((api_dir / entry[kind]["path"]).read_text())
@@ -745,3 +838,69 @@ def test_repository_views_join_tables_the_pipelines_produce(outputs_root: Path):
             declared.add(listing["file"])
     missing = sorted(name for name in declared if not (org_data / name).exists())
     assert not missing, f"repository views join tables no pipeline produced: {missing}"
+
+
+# ---------------------------------------------------------------------------
+# Multi-org: what each kind of org gets
+# ---------------------------------------------------------------------------
+
+
+def _manifest(outputs_root: Path) -> dict:
+    return json.loads((outputs_root / "data" / "api" / "v1" / "manifest.json").read_text())
+
+
+def _macros(entry: dict) -> set[str]:
+    return {item["macro"] for kind in ("sections", "chart_sections", "views") for item in entry.get(kind, [])}
+
+
+def test_every_rendered_org_is_published_in_registry_order(outputs_root: Path):
+    """The manifest lists the primary org first, then the extras in registry order."""
+    assert list(_manifest(outputs_root)["orgs"]) == [PRIMARY, *EXTRA_ORGS]
+
+
+def test_a_governed_extra_org_gets_the_governance_tab(outputs_root: Path):
+    """Registering an extra org as governed is enough for its Governance tab to fill in."""
+    entry = _manifest(outputs_root)["orgs"][GOVERNED_EXTRA]
+
+    assert "Governance" in _macros(entry)
+    governance_cards = {section["id"] for section in entry["chart_sections"] if section["macro"] == "Governance"}
+    assert "maintainer-pipeline" in governance_cards
+    assert (outputs_root / "data" / "org" / GOVERNED_EXTRA / "role_coverage_all.csv").exists()
+
+
+def test_a_plain_extra_org_gets_the_org_independent_tabs_only(outputs_root: Path):
+    """An ungoverned org gets no Governance or HIPs content, but does get its overview card."""
+    entry = _manifest(outputs_root)["orgs"][PLAIN_EXTRA]
+
+    assert {"Governance", "HIPs", "Community"}.isdisjoint(_macros(entry))
+    assert {"Contributors", "Security & scorecards", "Releases"} <= _macros(entry)
+    assert "org-overview" in {section["id"] for section in entry["chart_sections"]}
+    assert not (outputs_root / "data" / "org" / PLAIN_EXTRA / "role_coverage_all.csv").exists()
+
+
+def test_hips_are_published_only_for_the_org_with_the_capability(outputs_root: Path):
+    """HIPs belong to the org whose profile names a proposals repo, not to every governed org."""
+    orgs = _manifest(outputs_root)["orgs"]
+
+    assert "HIPs" in _macros(orgs[PRIMARY])
+    assert "HIPs" not in _macros(orgs[GOVERNED_EXTRA])
+
+
+def test_every_tab_an_org_lacks_has_an_absent_note(outputs_root: Path):
+    """A tab an org has no data for explains itself rather than rendering blank."""
+    manifest = _manifest(outputs_root)
+    notes = manifest["macro_absent_notes"]
+    for org, entry in manifest["orgs"].items():
+        missing = set(manifest["macro_order"]) - _macros(entry)
+        assert missing <= set(notes), f"{org} lacks {sorted(missing - set(notes))} with no absent note"
+
+
+def test_each_org_carries_its_registry_metadata(outputs_root: Path):
+    """Display name and GitHub link come from the registry; brand only when a profile sets one."""
+    orgs = _manifest(outputs_root)["orgs"]
+
+    assert orgs[PLAIN_EXTRA]["display_name"] == "Plain Org"
+    assert orgs[GOVERNED_EXTRA]["display_name"] == GOVERNED_EXTRA
+    for org, entry in orgs.items():
+        assert entry["github_url"] == f"https://github.com/{org}"
+        assert "brand" not in entry or entry["brand"]
