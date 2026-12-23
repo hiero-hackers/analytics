@@ -581,7 +581,11 @@ def test_load_or_fetch_reuses_persisted_dataset(monkeypatch):
     """When a fresh-enough dataset exists on disk, its records are returned without fetching."""
     persisted = ["rec-a", "rec-b"]
     recent = datetime.now(UTC) - timedelta(hours=1)
-    monkeypatch.setattr(dataset_store, "load_dataset", lambda _path, _model, **_kwargs: (persisted, recent))
+    monkeypatch.setattr(
+        dataset_store,
+        "_load_stored",
+        lambda _path, _model, **_kwargs: dataset_store._StoredDataset(persisted, recent, None),
+    )
 
     fetched = []
 
@@ -598,7 +602,11 @@ def test_load_or_fetch_reuses_persisted_dataset(monkeypatch):
 def test_load_or_fetch_refreshes_stale_dataset(monkeypatch):
     """A dataset older than max_age triggers a refresh instead of silent reuse."""
     stale = datetime.now(UTC) - timedelta(days=30)
-    monkeypatch.setattr(dataset_store, "load_dataset", lambda _path, _model, **_kwargs: (["old"], stale))
+    monkeypatch.setattr(
+        dataset_store,
+        "_load_stored",
+        lambda _path, _model, **_kwargs: dataset_store._StoredDataset(["old"], stale, None),
+    )
 
     result = load_or_fetch("contributor_activity", "an-org", object, lambda: ["fresh"])
 
@@ -635,7 +643,11 @@ def test_load_or_fetch_reuses_a_fresh_fetch_of_a_quiet_dataset(tmp_path, monkeyp
 def test_load_or_fetch_max_age_none_disables_staleness_bound(monkeypatch):
     """max_age=None keeps the old reuse-whatever-is-on-disk behavior."""
     ancient = datetime(2024, 1, 1, tzinfo=UTC)
-    monkeypatch.setattr(dataset_store, "load_dataset", lambda _path, _model, **_kwargs: (["old"], ancient))
+    monkeypatch.setattr(
+        dataset_store,
+        "_load_stored",
+        lambda _path, _model, **_kwargs: dataset_store._StoredDataset(["old"], ancient, None),
+    )
 
     result = load_or_fetch("contributor_activity", "an-org", object, lambda: ["fresh"], max_age=None)
 
@@ -644,7 +656,7 @@ def test_load_or_fetch_max_age_none_disables_staleness_bound(monkeypatch):
 
 def test_load_or_fetch_falls_back_to_fetch_when_absent(monkeypatch):
     """With no persisted dataset, the fetch function is called."""
-    monkeypatch.setattr(dataset_store, "load_dataset", lambda _path, _model, **_kwargs: None)
+    monkeypatch.setattr(dataset_store, "_load_stored", lambda _path, _model, **_kwargs: None)
 
     result = load_or_fetch("issue_label_events", "an-org", object, lambda: ["fresh"])
 
@@ -653,7 +665,7 @@ def test_load_or_fetch_falls_back_to_fetch_when_absent(monkeypatch):
 
 def test_load_or_fetch_offline_requires_dataset(monkeypatch):
     """A reuse-only caller cannot fall back to its fetch callback offline."""
-    monkeypatch.setattr(dataset_store, "load_dataset", lambda _path, _model, **_kwargs: None)
+    monkeypatch.setattr(dataset_store, "_load_stored", lambda _path, _model, **_kwargs: None)
     monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "yes")
 
     with pytest.raises(OfflineDatasetMissingError, match="cached issue_label_events/an-org dataset"):

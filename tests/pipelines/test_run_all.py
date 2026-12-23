@@ -725,9 +725,28 @@ def test_an_unhealthy_dataset_is_reported_but_does_not_fail_the_run(monkeypatch,
 
     block = _manifest(main_env)["dataset_refresh"]
     assert block["healthy"] is False
+    assert block["publication_blocked"] is False
     assert block["problems"] == ["issues_org_all: org/a has been held for 3 runs in a row"]
     assert "## Dataset refresh" in summary.read_text(encoding="utf-8")
     assert outputs.read_text(encoding="utf-8") == "dataset_health=fail\n"
+
+
+def test_incomplete_backfill_reports_blocked_without_discarding_progress(monkeypatch, main_env, tmp_path):
+    """Keep the refresh successful for cache saving, while explicitly blocking publication."""
+    from hiero_analytics.data_sources.dataset_health import DatasetRefresh, record
+
+    def partial(**_kwargs):
+        record(DatasetRefresh(dataset="issues_org_all", rows_before=0, rows_after=5, unbackfilled=["org/a"]))
+
+    _use(monkeypatch, _pipeline("p", partial))
+    outputs = tmp_path / "outputs"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(outputs))
+
+    run_all.main()
+
+    block = _manifest(main_env)["dataset_refresh"]
+    assert block["healthy"] is False and block["publication_blocked"] is True
+    assert outputs.read_text(encoding="utf-8") == "dataset_health=blocked\n"
 
 
 def test_a_healthy_run_reports_ok_to_the_workflow(monkeypatch, main_env, tmp_path):
@@ -739,7 +758,13 @@ def test_a_healthy_run_reports_ok_to_the_workflow(monkeypatch, main_env, tmp_pat
     run_all.main()
 
     assert outputs.read_text(encoding="utf-8") == "dataset_health=ok\n"
-    assert _manifest(main_env)["dataset_refresh"] == {"healthy": True, "problems": [], "warnings": [], "datasets": {}}
+    assert _manifest(main_env)["dataset_refresh"] == {
+        "healthy": True,
+        "publication_blocked": False,
+        "problems": [],
+        "warnings": [],
+        "datasets": {},
+    }
 
 
 def test_refreshes_recorded_before_the_run_do_not_leak_into_its_verdict(monkeypatch, main_env):

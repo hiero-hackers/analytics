@@ -91,3 +91,24 @@ def test_the_summary_section_names_the_verdict_and_tabulates_each_dataset():
 def test_no_section_when_nothing_was_refreshed():
     """An offline run refreshes nothing, so the job summary gets no empty table."""
     assert render_markdown(summary([])) == ""
+
+
+def test_initial_backfill_failure_blocks_publication_on_first_hold():
+    """Missing history is a failure immediately, unlike a hold of an existing baseline."""
+    block = summary([_refresh(held={"org/a": 1, "org/b": 1}, unbackfilled=["org/a"])])
+
+    assert block["healthy"] is False
+    assert block["publication_blocked"] is True
+    assert block["problems"] == ["issues_org_all: org/a has not completed its initial backfill"]
+    assert block["warnings"] == ["issues_org_all: org/b held this run (1 in a row)"]
+    assert "Publication blocked" in render_markdown(block)
+    assert summary([_refresh(held={"org/a": HOLD_FAIL_AFTER})])["publication_blocked"] is False
+
+
+def test_reused_observation_does_not_overwrite_refresh():
+    """Loading a partial dataset again must not discard the original refresh diagnostics."""
+    original = _refresh(held={"org/a": 1}, unbackfilled=["org/a"])
+    dataset_health.record(original)
+    dataset_health.record(_refresh(unbackfilled=["org/a"]), if_absent=True)
+
+    assert dataset_health.recorded() == [original]

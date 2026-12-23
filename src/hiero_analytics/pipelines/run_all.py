@@ -230,7 +230,8 @@ def _report_dataset_health(dataset_refresh: dict) -> None:
         logger.error("Dataset health: %s", problem)
     for warning in dataset_refresh["warnings"]:
         logger.warning("Dataset health: %s", warning)
-    _set_step_output("dataset_health", "ok" if dataset_refresh["healthy"] else "fail")
+    verdict = "blocked" if dataset_refresh["publication_blocked"] else ("ok" if dataset_refresh["healthy"] else "fail")
+    _set_step_output("dataset_health", verdict)
 
 
 def _write_usage_step_summary(api_usage: dict) -> None:

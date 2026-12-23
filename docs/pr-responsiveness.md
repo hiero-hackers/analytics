@@ -67,6 +67,11 @@ contributor-activity resource, not of unrelated datasets. Offline mode
 requires a version 3 snapshot; seeding an older snapshot does not recover
 the missing evidence.
 
+If a repository fails its first version 3 backfill, successful repository
+slices are cached, but the scheduled run fails dataset health and skips Pages
+deployment and the durable snapshot archive. The next online refresh retries
+the missing history. See [snapshot health](snapshots.md) for the policy.
+
 To regenerate the contributor-activity dataset, run with a configured
 GitHub token and offline mode disabled:
 

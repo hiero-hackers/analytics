@@ -39,7 +39,7 @@ jobs:
     # resets; give it the whole runner allowance rather than an eager cutoff.
     timeout-minutes: 355
     outputs:
-      # ok or fail, from the run's dataset_refresh block; read by dataset-health.
+      # ok, fail or blocked, from the run's dataset_refresh block.
       dataset_health: ${{ steps.pipelines.outputs.dataset_health }}
 
     steps:
@@ -200,11 +200,12 @@ jobs:
   #
   # See docs/snapshots.md. Runs only when refresh-data succeeded, so a run whose
   # primary org failed never enters the archive; failures tolerated for extra
-  # orgs are listed in the archived SNAPSHOT.json. Trial runs never archive.
+  # orgs are listed in the archived SNAPSHOT.json. Trial runs and snapshots
+  # with incomplete initial backfills never archive.
   archive-snapshot:
     name: Archive API snapshot
     needs: refresh-data
-    if: ${{ !inputs.trial_orgs }}
+    if: ${{ !inputs.trial_orgs && (needs.refresh-data.outputs.dataset_health == 'ok' || needs.refresh-data.outputs.dataset_health == 'fail') }}
     runs-on: ubuntu-latest
     # The only job in this workflow that writes to the repository, and it
     # writes to one branch that never holds code. The workflow's top-level
@@ -278,8 +279,10 @@ jobs:
   # its own on purpose. Failing the pipeline step would skip "Save incremental
   # datasets" and throw away the night's progress, so the next night would
   # restore the same cache and fail the same way; failing refresh-data would
-  # also hold back the deploy. This way the data is saved, the dashboard
-  # deploys, and the run is still red. The details are in the refresh-data job
+  # also hold back the deploy. Here the data is saved and the run is still red.
+  # Ordinary health failures retain the existing publication policy; incomplete
+  # initial backfills return "blocked" and skip both publication jobs.
+  # The details are in the refresh-data job
   # summary ("Dataset refresh") and under dataset_refresh in SNAPSHOT.json.
   dataset-health:
     name: Check dataset health
@@ -312,8 +315,9 @@ jobs:
     name: Deploy dashboard to GitHub Pages
     needs: refresh-data
     # A trial run (dispatch with trial_orgs) is for inspection only: download
-    # its Pages artifact instead of publishing it.
-    if: ${{ !inputs.trial_orgs }}
+    # its Pages artifact instead of publishing it. Never publish a blocked
+    # or missing verdict, even though the successful repository slices were saved.
+    if: ${{ !inputs.trial_orgs && (needs.refresh-data.outputs.dataset_health == 'ok' || needs.refresh-data.outputs.dataset_health == 'fail') }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

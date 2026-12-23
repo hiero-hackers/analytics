@@ -363,6 +363,11 @@ class _StoredDataset:
     health: dict[str, Any] = field(default_factory=dict)
 
 
+def _unbackfilled(repos: dict[str, RepoState] | None) -> list[str]:
+    """Repositories without a completed baseline in the current schema."""
+    return sorted(name for name, state in (repos or {}).items() if state.watermark is None)
+
+
 def merge_records(  # noqa: UP047
     existing: Iterable[T],
     incoming: Iterable[T],
@@ -549,6 +554,19 @@ def _load_stored(path: Path, model_class: type, schema_version: int = DEFAULT_SC
         except ValueError:
             logger.warning("Dataset %s has unreadable per-repo state; re-seeding it", path.name)
             repos = None
+    # A fresh (or offline) reuse must not hide a failed initial backfill.
+    # Do not replace a more detailed refresh already recorded in this run.
+    unbackfilled = _unbackfilled(repos)
+    if unbackfilled:
+        dataset_health.record(
+            DatasetRefresh(
+                dataset=path.stem,
+                rows_before=len(records),
+                rows_after=len(records),
+                unbackfilled=unbackfilled,
+            ),
+            if_absent=True,
+        )
     health = payload.get("health")
     return _StoredDataset(
         records,
@@ -579,13 +597,15 @@ def load_or_fetch(  # noqa: UP047
 ) -> list[T]:
     """Reuse the persisted ``(resource, org)`` dataset if fresh enough, else build it.
 
-    Wraps :func:`load_dataset` with a fetch fallback and consistent logging, so the
+    Wraps dataset loading with a fetch fallback and consistent logging, so the
     runners don't each re-implement the reuse-or-fetch dance. ``fetch_fn`` produces
     the full record list when there is no usable dataset on disk, and is also called
     when the dataset was last fetched more than ``max_age`` ago — a standalone run
     therefore never silently serves arbitrarily old data. ``fetch_fn`` is normally an
     incremental fetcher, so a stale-triggered refresh only pulls the delta (and
     re-persists the dataset). ``max_age=None`` disables the staleness bound.
+    An incomplete initial backfill is retried even within the reuse window,
+    unless the dataset was already refreshed this run or offline mode is on.
 
     Age is measured from ``fetched_at``, not the ``fetched_through`` content
     watermark: the watermark is the newest event, which says nothing about when
@@ -598,12 +618,18 @@ def load_or_fetch(  # noqa: UP047
     must match too, or every call misses and refetches.
     """
     path = dataset_path(resource, org, fingerprint)
-    state = load_dataset(path, model_class, schema_version=schema_version)
+    state = _load_stored(path, model_class, schema_version=schema_version)
     if state is not None:
-        records, fetched_through = state
+        records, fetched_through = state.records, state.fetched_through
         if offline_mode_enabled():
             logger.info("Reusing offline %s/%s dataset (%d records)", org, resource, len(records))
             return records
+        if _unbackfilled(state.repos):
+            if path.resolve() in _refreshed_this_run:
+                return records
+            logger.info("Retrying incomplete initial backfills for %s/%s", org, resource)
+            with usage_scope(org=org, dataset=resource):
+                return fetch_fn()
         last_fetched = _read_prior_fetched_at(path) or fetched_through
         if last_fetched.tzinfo is None:
             last_fetched = last_fetched.replace(tzinfo=UTC)
@@ -1208,6 +1234,7 @@ def fetch_incremental_by_repo(  # noqa: UP047
             rows_after=len(records),
             full_refreshed=sorted(refreshed),
             backfilled=sorted(name for name in backfill if name in refreshed),
+            unbackfilled=_unbackfilled(new_states),
             deferred=sorted(deferred),
             held={name: new_states[name].holds for name in sorted(failed) if name in new_states},
             retired=sorted(retired),

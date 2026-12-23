@@ -64,7 +64,7 @@ class _Org:
         return self._serve(names, lambda row: row.updated_at is not None and row.updated_at >= since)
 
 
-def _run(org: _Org, *, now: datetime, path=None, resolve_repo=None, force_full=False, window=None):
+def _run(org: _Org, *, now: datetime, path=None, resolve_repo=None, force_full=False, window=None, schema_version=1):
     """One nightly run: a new run, so the dataset may be refreshed again."""
     dataset_store.start_run()
     return fetch_incremental_by_repo(
@@ -79,6 +79,7 @@ def _run(org: _Org, *, now: datetime, path=None, resolve_repo=None, force_full=F
         resolve_repo=resolve_repo,
         force_full=force_full,
         full_refresh_after=window,
+        schema_version=schema_version,
         now=now,
     )
 
@@ -713,6 +714,100 @@ def _refresh():
     return refresh
 
 
+def test_partial_schema_migration_blocks_publication_until_backfilled(monkeypatch):
+    """A partial v3 refresh saves good slices, but cannot be published until its baseline is complete."""
+    org = _Org({"org/a": [_row("org/a", 1, -2)], "org/b": [_row("org/b", 1, -1)]})
+    _run(org, now=_DAY0, schema_version=2)
+    org.fail = {"org/b"}
+    dataset_health.forget()
+
+    records = _run(org, now=_DAY0 + timedelta(days=1), schema_version=3)
+
+    assert _numbers(records) == {("org/a", 1)}
+    assert _stored()["schema"] == 3
+    assert _states()["org/b"].watermark is None
+    assert _refresh().held == {"org/b": 1}
+    assert _refresh().unbackfilled == ["org/b"]
+    block = dataset_health.summary(dataset_health.recorded())
+    assert block["healthy"] is False and block["publication_blocked"] is True
+
+    # A second consumer in this run must not fetch again or erase the refresh verdict.
+    calls = list(org.calls)
+    reused = dataset_store.load_or_fetch("rows", "org", _Row, lambda: pytest.fail("unexpected fetch"), schema_version=3)
+    assert reused == records
+    assert org.calls == calls
+    assert _refresh().held == {"org/b": 1}
+
+    # Offline reuse in a fresh process still reports the missing baseline.
+    dataset_store.start_run()
+    dataset_health.forget()
+    with monkeypatch.context() as mp:
+        mp.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+        reused = dataset_store.load_or_fetch(
+            "rows", "org", _Row, lambda: pytest.fail("offline fetch"), schema_version=3
+        )
+        assert reused == records
+    assert dataset_health.summary(dataset_health.recorded())["publication_blocked"] is True
+
+    # Even with no freshness limit, the next online run retries b in full.
+    dataset_health.forget()
+    org.calls.clear()
+    still_partial = dataset_store.load_or_fetch(
+        "rows",
+        "org",
+        _Row,
+        lambda: _run(org, now=_DAY0 + timedelta(days=2), schema_version=3),
+        schema_version=3,
+        max_age=None,
+    )
+    assert still_partial == records
+    assert org.calls[0] == ("full", ("org/b",), None)
+    assert _refresh().held == {"org/b": 2}
+    assert dataset_health.summary(dataset_health.recorded())["publication_blocked"] is True
+
+    dataset_store.start_run()
+    dataset_health.forget()
+    org.fail.clear()
+    org.calls.clear()
+    recovered = dataset_store.load_or_fetch(
+        "rows",
+        "org",
+        _Row,
+        lambda: _run(org, now=_DAY0 + timedelta(days=3), schema_version=3),
+        schema_version=3,
+        max_age=None,
+    )
+    assert _numbers(recovered) == {("org/a", 1), ("org/b", 1)}
+    assert org.calls[0] == ("full", ("org/b",), None)
+    assert org.calls[1][0:2] == ("since", ("org/a",))
+    assert _states()["org/b"].watermark is not None
+    assert _refresh().unbackfilled == []
+    block = dataset_health.summary(dataset_health.recorded())
+    assert block["healthy"] is True and block["publication_blocked"] is False
+
+
+def test_unbackfilled_repo_missing_from_listing_remains_blocked():
+    """A temporarily omitted repository has not completed its backfill either."""
+    org = _Org({"org/a": [_row("org/a", 1, -2)], "org/b": []})
+    org.fail = {"org/b"}
+    _run(org, now=_DAY0)
+    del org.rows["org/b"]
+    dataset_health.forget()
+
+    _run(org, now=_DAY0 + timedelta(days=1))
+
+    assert _refresh().unbackfilled == ["org/b"]
+    assert dataset_health.summary(dataset_health.recorded())["publication_blocked"] is True
+
+    # An empty but successful full fetch is a completed baseline.
+    org.rows["org/b"] = []
+    org.fail.clear()
+    dataset_health.forget()
+    _run(org, now=_DAY0 + timedelta(days=2))
+    assert _states()["org/b"].watermark is not None
+    assert dataset_health.summary(dataset_health.recorded())["publication_blocked"] is False
+
+
 def test_a_refresh_records_full_refreshes_backfills_and_rows(monkeypatch):
     """The record names what was refetched in full, which of those were backfills, and the row counts."""
     org = _Org({"org/a": [_row("org/a", 1, -1)]})
@@ -742,6 +837,7 @@ def test_three_held_runs_in_a_row_fail_the_health_check():
     assert dataset_health.problems(dataset_health.recorded()) == [
         "rows_org_all: org/b has been held for 3 runs in a row"
     ]
+    assert dataset_health.summary(dataset_health.recorded())["publication_blocked"] is False
 
 
 def test_rows_lost_by_a_repo_that_was_not_refreshed_are_flagged():

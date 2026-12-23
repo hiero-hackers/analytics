@@ -12,6 +12,7 @@ saved (see ``.github/workflows/update-analytics.yml``).
 
 What fails the check:
 
+- a repository without a completed initial backfill (also blocks publication);
 - a repository whose watermark has been held for ``HOLD_FAIL_AFTER`` runs in a row;
 - rows lost by a repository that was neither fully refreshed nor retired. A
   delta merge can only add or update rows, so a loss outside a full refresh is
@@ -19,8 +20,8 @@ What fails the check:
 - a repository whose last full refresh is older than its refresh window plus
   ``OVERDUE_GRACE``: the self-heal is not keeping up.
 
-What only warns: a hold that has not yet reached the threshold, refreshes
-deferred by the nightly budget, and a dataset that has not shrunk for
+What only warns: a hold of a previously backfilled repo that has not yet reached
+the threshold, refreshes deferred by the nightly budget, and a dataset that has not shrunk for
 ``MONOTONIC_WARN_AFTER`` runs. The last is the self-heal's symptom in #623,
 but on its own it is not a failure: event datasets are append-only, and an
 issues dataset grows on net through any night with more new issues than
@@ -69,6 +70,8 @@ class DatasetRefresh:
     unexplained_loss: dict[str, int] = field(default_factory=dict)
     overdue: dict[str, str] = field(default_factory=dict)
     runs_without_shrink: int = 0
+    # Repositories with no completed baseline, even after reusing a snapshot.
+    unbackfilled: list[str] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
         """The JSON form recorded in ``SNAPSHOT.json``."""
@@ -79,10 +82,13 @@ _lock = threading.Lock()
 _refreshes: dict[str, DatasetRefresh] = {}
 
 
-def record(refresh: DatasetRefresh) -> None:
-    """Note what a dataset's refresh did. A dataset refreshed twice in one run keeps its latest."""
+def record(refresh: DatasetRefresh, *, if_absent: bool = False) -> None:
+    """Keep the latest refresh, or a reuse-only observation when no refresh was recorded."""
     with _lock:
-        _refreshes[refresh.dataset] = refresh
+        if if_absent:
+            _refreshes.setdefault(refresh.dataset, refresh)
+        else:
+            _refreshes[refresh.dataset] = refresh
 
 
 def recorded() -> list[DatasetRefresh]:
@@ -101,8 +107,11 @@ def problems(refreshes: Iterable[DatasetRefresh]) -> list[str]:
     """What fails the health check, one line each."""
     found: list[str] = []
     for refresh in refreshes:
+        found.extend(
+            f"{refresh.dataset}: {repo} has not completed its initial backfill" for repo in refresh.unbackfilled
+        )
         for repo, holds in sorted(refresh.held.items()):
-            if holds >= HOLD_FAIL_AFTER:
+            if holds >= HOLD_FAIL_AFTER and repo not in refresh.unbackfilled:
                 found.append(f"{refresh.dataset}: {repo} has been held for {holds} runs in a row")
         for repo, lost in sorted(refresh.unexplained_loss.items()):
             found.append(f"{refresh.dataset}: {repo} lost {lost} rows without a full refresh or retirement")
@@ -116,7 +125,7 @@ def warnings(refreshes: Iterable[DatasetRefresh]) -> list[str]:
     found: list[str] = []
     for refresh in refreshes:
         for repo, holds in sorted(refresh.held.items()):
-            if holds < HOLD_FAIL_AFTER:
+            if holds < HOLD_FAIL_AFTER and repo not in refresh.unbackfilled:
                 found.append(f"{refresh.dataset}: {repo} held this run ({holds} in a row)")
         if refresh.deferred:
             found.append(
@@ -132,6 +141,7 @@ def summary(refreshes: Iterable[DatasetRefresh]) -> dict[str, Any]:
     refreshes = list(refreshes)
     return {
         "healthy": not problems(refreshes),
+        "publication_blocked": any(refresh.unbackfilled for refresh in refreshes),
         "problems": problems(refreshes),
         "warnings": warnings(refreshes),
         "datasets": {refresh.dataset: refresh.to_json() for refresh in refreshes},
@@ -145,6 +155,8 @@ def render_markdown(block: dict[str, Any]) -> str:
         return ""
     verdict = "healthy" if block.get("healthy") else "**unhealthy: the dataset health check fails this run**"
     lines = ["## Dataset refresh", "", f"Datasets are {verdict}.", ""]
+    if block.get("publication_blocked"):
+        lines += ["Publication blocked: initial repository backfills are incomplete.", ""]
     for heading, items in (("Problems", block.get("problems")), ("Warnings", block.get("warnings"))):
         if items:
             lines += [f"### {heading}", "", *(f"- {item}" for item in items), ""]

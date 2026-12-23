@@ -1,6 +1,6 @@
 # Snapshot archive
 
-Every successful scheduled refresh appends its data API to the orphan branch
+Every publishable scheduled refresh appends its data API to the orphan branch
 `data/snapshots`, so the dashboard has a queryable, diffable history instead of
 only its latest state.
 
@@ -26,6 +26,15 @@ backfills), deferred by the nightly budget, held (with how many runs in a row)
 or retired, rows lost outside a full refresh, overdue full refreshes, and how
 many runs the dataset has gone without shrinking. The rules are in
 `data_sources/dataset_health.py`.
+
+Repositories that have not completed their initial backfill in the current
+dataset schema are listed as `unbackfilled`. They fail the health check immediately
+and set `publication_blocked: true`. Both Pages deployment and snapshot archiving
+are skipped until those repositories complete their initial backfill or are
+retired. Successful repository slices are still cached for the next run, which
+retries incomplete backfills even inside the reuse window. Ordinary health
+failures for previously backfilled repositories retain the existing publication
+policy.
 
 History lives in the commits, not in dated directories. Each commit message
 carries the lookup keys:
