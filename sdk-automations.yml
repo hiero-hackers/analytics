@@ -55,7 +55,7 @@ capabilities:
     enabled: true
     autoAssign:
       enabled: true
-      notClaimableWhen: [blocked]
+      notClaimableWhen: [blocked, awaitingTriage]
     unassign:
       enabled: true
 
