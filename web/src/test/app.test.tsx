@@ -147,6 +147,7 @@ describe('Section tables', () => {
     await userEvent.click(screen.getByRole('radio', { name: '1 month' }));
     expect(screen.queryByText('bob')).not.toBeInTheDocument();
     expect(screen.getByText('alice')).toBeInTheDocument();
+    expect(screen.getAllByText('1 row')).toHaveLength(2); // header badge and toolbar
 
     await userEvent.click(screen.getByRole('radio', { name: 'All time' }));
     expect(screen.getByText('bob')).toBeInTheDocument();
