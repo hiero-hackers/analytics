@@ -28,6 +28,18 @@ def test_unknown_command_exits_with_error():
         cli.main(["not-a-pipeline"])
 
 
+def test_difficulty_help_shows_description(capsys):
+    """The pipeline help page displays its description."""
+    with pytest.raises(SystemExit) as exc_info:
+        cli.main(["difficulty", "--help"])
+
+    assert exc_info.value.code == 0
+
+    output = capsys.readouterr().out
+    assert "Run repo difficulty analysis" in output
+    assert "--org" in output
+
+
 def test_cli_lists_registered_pipelines(capsys):
     """The list command prints registered pipeline names and returns success."""
     assert cli.main(["list"]) == 0
