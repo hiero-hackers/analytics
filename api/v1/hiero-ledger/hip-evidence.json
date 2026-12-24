@@ -1151,6 +1151,20 @@
   {
    "hip": 1313,
    "hip_title": "High-Volume Entity Creation",
+   "repo": "hiero-ledger/hiero-consensus-node",
+   "pr_number": 28883,
+   "pr_title": "fix: [0.80] Backport CLPR, services, platform and CI fixes to release/0.80",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "ot releases it | #28626 | | Update the HIP-1313 high-volume operation set | #28491 | |",
+   "url": "https://github.com/hiero-ledger/hiero-consensus-node/pull/28883"
+  },
+  {
+   "hip": 1313,
+   "hip_title": "High-Volume Entity Creation",
    "repo": "hiero-ledger/hiero-mirror-node",
    "pr_number": 12846,
    "pr_title": "HIP-1313 Add high_volume to db and APIs",
@@ -12531,8 +12545,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 890,
- "generated_at": "2026-12-23T01:12:52.353178+00:00",
+ "row_count": 891,
+ "generated_at": "2026-12-24T01:18:31.789580+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

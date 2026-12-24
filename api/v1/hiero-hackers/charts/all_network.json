@@ -59,24 +59,24 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-23T01:13:04.917770+00:00"
+  "end": "2026-12-24T01:18:43.606661+00:00"
  },
  "nodes": [
   {
    "id": "analytics",
-   "active": 18,
-   "total": 33,
+   "active": 21,
+   "total": 36,
    "category": "Tooling / DevEx",
-   "x": -0.1848,
-   "y": 0.1042
+   "x": 0.0513,
+   "y": -0.241
   },
   {
    "id": "sdk-automations",
    "active": 5,
    "total": 8,
    "category": "Tooling / DevEx",
-   "x": -1.5077,
-   "y": -0.7623
+   "x": 0.1911,
+   "y": 0.8658
   },
   {
    "id": "hiero-sdk-v3-prototyping",
@@ -84,23 +84,23 @@
    "total": 5,
    "category": "SDKs",
    "x": -3.15,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "hiero-enterprise-js",
    "active": 4,
    "total": 9,
    "category": "Apps / Integrations",
-   "x": -0.1875,
-   "y": -0.8191
+   "x": 1.2071,
+   "y": -0.1144
   },
   {
    "id": "hiero-streams-rs",
    "active": 2,
    "total": 5,
    "category": "Other",
-   "x": 0.837,
-   "y": 1.9229
+   "x": -1.9229,
+   "y": -1.0534
   },
   {
    "id": "hiero-tck-action",
@@ -108,31 +108,31 @@
    "total": 2,
    "category": "Other",
    "x": -2.25,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "governance",
    "active": 1,
    "total": 14,
    "category": "Governance",
-   "x": -1.2787,
-   "y": 0.954
+   "x": 0.9034,
+   "y": -1.8433
   },
   {
    "id": "hiero-x402",
    "active": 1,
    "total": 4,
    "category": "Other",
-   "x": -0.9479,
-   "y": -1.9229
+   "x": 1.9229,
+   "y": 0.7607
   },
   {
    "id": "hiero-checkout",
    "active": 1,
    "total": 3,
    "category": "Other",
-   "x": 1.5077,
-   "y": -0.8411
+   "x": 0.7371,
+   "y": 1.8433
   },
   {
    "id": "hiero-payment-requests",
@@ -140,7 +140,7 @@
    "total": 2,
    "category": "Other",
    "x": -1.35,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "hiero-verify-fn",
@@ -148,7 +148,7 @@
    "total": 2,
    "category": "Other",
    "x": -0.45,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "hiero-notifications",
@@ -156,7 +156,7 @@
    "total": 1,
    "category": "Other",
    "x": 0.45,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "hiero-receipts",
@@ -164,7 +164,7 @@
    "total": 1,
    "category": "Other",
    "x": 1.35,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "hiero-block-verifier-js",
@@ -172,7 +172,7 @@
    "total": 2,
    "category": "Other",
    "x": 2.25,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "hiero-did-sdk-rs",
@@ -180,7 +180,7 @@
    "total": 2,
    "category": "Identity / DID",
    "x": 3.15,
-   "y": -3.5429
+   "y": -3.4633
   },
   {
    "id": "hiero-journal-rs",
@@ -188,7 +188,7 @@
    "total": 2,
    "category": "Other",
    "x": -3.15,
-   "y": -4.4429
+   "y": -4.3633
   },
   {
    "id": "hiero-enterprise-proxy",
@@ -196,7 +196,7 @@
    "total": 1,
    "category": "Apps / Integrations",
    "x": -2.25,
-   "y": -4.4429
+   "y": -4.3633
   },
   {
    "id": "hiero-sdk-csharp",
@@ -204,7 +204,7 @@
    "total": 1,
    "category": "SDKs",
    "x": -1.35,
-   "y": -4.4429
+   "y": -4.3633
   },
   {
    "id": "rs-hiero-mirror-node",
@@ -212,7 +212,7 @@
    "total": 1,
    "category": "Core network",
    "x": -0.45,
-   "y": -4.4429
+   "y": -4.3633
   },
   {
    "id": "vscode-hedera-transaction-viewer",
@@ -220,7 +220,7 @@
    "total": 1,
    "category": "Other",
    "x": 0.45,
-   "y": -4.4429
+   "y": -4.3633
   }
  ],
  "edges": [
@@ -280,6 +280,6 @@
    "shared": 3
   }
  ],
- "generated_at": "2026-12-23T01:13:04.917770+00:00",
+ "generated_at": "2026-12-24T01:18:43.606661+00:00",
  "stale": false
 }

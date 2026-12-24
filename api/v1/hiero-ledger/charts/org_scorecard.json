@@ -25,8 +25,8 @@
  "rank": true,
  "top_n": 15,
  "reference": {
-  "value": 7.4,
-  "label": "Org median 7.4"
+  "value": 7.3,
+  "label": "Org median 7.3"
  },
  "value_max": 10,
  "group": null,
@@ -37,7 +37,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-23T01:11:24.081985+00:00"
+  "end": "2026-12-24T01:17:05.773498+00:00"
  },
  "series": [
   {
@@ -153,10 +153,6 @@
    "score": 5.6
   },
   {
-   "repo": "hiero-enterprise-java",
-   "score": 7.9
-  },
-  {
    "repo": "hiero-contracts",
    "score": 6.3
   },
@@ -173,6 +169,6 @@
    "score": 8.1
   }
  ],
- "generated_at": "2026-12-23T01:11:24.081985+00:00",
+ "generated_at": "2026-12-24T01:17:05.773498+00:00",
  "stale": false
 }

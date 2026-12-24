@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-23T01:11:11.889530+00:00",
+ "generated_at": "2026-12-24T01:16:51.434431+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -131,13 +131,6 @@
     "active_maintainers": 0,
     "committers": 4,
     "triage": 3
-   },
-   {
-    "repo": "solo-charts",
-    "maintainers": 4,
-    "active_maintainers": 0,
-    "committers": 3,
-    "triage": 0
    },
    {
     "repo": "solo-containers",
@@ -259,6 +252,20 @@
     "triage": 0
    },
    {
+    "repo": "solo-charts",
+    "maintainers": 4,
+    "active_maintainers": 1,
+    "committers": 3,
+    "triage": 0
+   },
+   {
+    "repo": "hiero-gradle-conventions",
+    "maintainers": 4,
+    "active_maintainers": 1,
+    "committers": 0,
+    "triage": 0
+   },
+   {
     "repo": "hiero-consensus-specifications",
     "maintainers": 5,
     "active_maintainers": 1,
@@ -278,6 +285,13 @@
     "active_maintainers": 1,
     "committers": 2,
     "triage": 0
+   },
+   {
+    "repo": "hiero-sdk-js",
+    "maintainers": 6,
+    "active_maintainers": 1,
+    "committers": 2,
+    "triage": 14
    },
    {
     "repo": "hiero-json-rpc-relay",

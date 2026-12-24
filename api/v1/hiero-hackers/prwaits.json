@@ -61,58 +61,58 @@
  ],
  "rows": [
   {
-   "merged_prs": 566,
-   "eligible_prs": 566,
+   "merged_prs": 569,
+   "eligible_prs": 569,
    "incomplete_prs": 0,
-   "reviewed_prs": 356,
-   "reviewed_share": 62.9,
+   "reviewed_prs": 359,
+   "reviewed_share": 63.1,
    "median_hours_to_first_review": 4.4,
-   "p90_hours_to_first_review": 78.6,
-   "median_hours_to_merge": 4.5,
-   "p90_hours_to_merge": 141.6
+   "p90_hours_to_first_review": 78.2,
+   "median_hours_to_merge": 4.4,
+   "p90_hours_to_merge": 141.5
   }
  ],
  "row_count": 1,
- "generated_at": "2026-12-23T01:13:28.071559+00:00",
+ "generated_at": "2026-12-24T01:19:04.135101+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
-    "merged_prs": 4,
-    "eligible_prs": 4,
+    "merged_prs": 5,
+    "eligible_prs": 5,
     "incomplete_prs": 0,
-    "reviewed_prs": 4,
+    "reviewed_prs": 5,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 2.4,
+    "median_hours_to_first_review": 0.3,
     "p90_hours_to_first_review": null,
-    "median_hours_to_merge": 26.4,
+    "median_hours_to_merge": 1.2,
     "p90_hours_to_merge": null
    }
   ],
   "30d": [
    {
-    "merged_prs": 38,
-    "eligible_prs": 38,
+    "merged_prs": 40,
+    "eligible_prs": 40,
     "incomplete_prs": 0,
-    "reviewed_prs": 12,
-    "reviewed_share": 31.6,
-    "median_hours_to_first_review": 24.4,
-    "p90_hours_to_first_review": 85.9,
-    "median_hours_to_merge": 3.4,
-    "p90_hours_to_merge": 396.0
+    "reviewed_prs": 15,
+    "reviewed_share": 37.5,
+    "median_hours_to_first_review": 22.9,
+    "p90_hours_to_first_review": 68.6,
+    "median_hours_to_merge": 3.0,
+    "p90_hours_to_merge": 363.5
    }
   ],
   "365d": [
    {
-    "merged_prs": 566,
-    "eligible_prs": 566,
+    "merged_prs": 569,
+    "eligible_prs": 569,
     "incomplete_prs": 0,
-    "reviewed_prs": 356,
-    "reviewed_share": 62.9,
+    "reviewed_prs": 359,
+    "reviewed_share": 63.1,
     "median_hours_to_first_review": 4.4,
-    "p90_hours_to_first_review": 78.6,
-    "median_hours_to_merge": 4.5,
-    "p90_hours_to_merge": 141.6
+    "p90_hours_to_first_review": 78.2,
+    "median_hours_to_merge": 4.4,
+    "p90_hours_to_merge": 141.5
    }
   ]
  },
