@@ -25,7 +25,9 @@ import math
 import os
 import re
 from collections import Counter
-from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -56,8 +58,9 @@ DATASET_VERSION = 2
 # schema 1. Each resource declares its own (``OrgIncrementalResource.schema_version``).
 DEFAULT_SCHEMA_VERSION = 1
 
-# Re-fetch a small window before the stored watermark so edits that landed
-# mid-fetch (or under minor clock skew) are not missed. Re-merges are idempotent.
+# Re-fetch a small window before the stored watermark to absorb minor clock skew.
+# Edits that land mid-fetch are covered by capping the watermark at the fetch
+# start (see ``_capped_watermark``), not by this window. Re-merges are idempotent.
 DEFAULT_OVERLAP = timedelta(minutes=10)
 
 # How long ago a persisted dataset may have been *fetched* (its ``fetched_at``
@@ -143,8 +146,31 @@ def start_run() -> None:
 
 
 def _record_touch(path: Path) -> None:
-    """Note that a resource claimed ``path`` this run, whether or not it existed."""
-    _touched_datasets.add(path.resolve())
+    """Note a dataset globally and, when active, for the current pipeline."""
+    resolved = path.resolve()
+    _touched_datasets.add(resolved)
+    current = _pipeline_datasets.get()
+    if current is not None:
+        current.add(resolved)
+
+
+_pipeline_datasets: ContextVar[set[Path] | None] = ContextVar("pipeline_datasets", default=None)
+
+
+@contextmanager
+def track_pipeline_datasets() -> Iterator[None]:
+    """Track datasets read by one pipeline without losing run-wide prune tracking."""
+    token = _pipeline_datasets.set(set())
+    try:
+        yield
+    finally:
+        _pipeline_datasets.reset(token)
+
+
+def current_pipeline_datasets() -> frozenset[Path] | None:
+    """Return datasets read by the current pipeline, or None outside its scope."""
+    current = _pipeline_datasets.get()
+    return None if current is None else frozenset(current)
 
 
 def _is_dataset_file(path: Path) -> bool:
@@ -353,12 +379,29 @@ def merge_records(  # noqa: UP047
     return list(by_key.values())
 
 
-def _max_updated_at(  # noqa: UP047
-    records: Iterable[T], updated_at_of: Callable[[T], datetime | None]
-) -> datetime | None:
-    """Latest non-null ``updated_at`` across records, or None if none carry one."""
-    stamps = [ts for record in records if (ts := updated_at_of(record)) is not None]
-    return max(stamps) if stamps else None
+def _as_utc(stamp: datetime) -> datetime:
+    """``stamp`` as an aware UTC datetime; a naive one is read as UTC, as stored stamps are."""
+    return stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
+
+
+def _capped_watermark(  # noqa: UP047
+    records: Iterable[T],
+    updated_at_of: Callable[[T], datetime | None],
+    started: datetime,
+) -> datetime:
+    """The watermark a successful fetch may claim: the newest ``updated_at``, never past ``started``.
+
+    A fetch can run for many minutes, and a record updated after its page was
+    read but before the fetch ended carries an ``updated_at`` later than
+    ``started``. Resuming from the newest record would step over everything that
+    changed in between, so the watermark is capped at the moment the fetch
+    started; the overlap then only has to absorb clock skew. A dataset with no
+    timestamps at all falls back to ``started``. Both sides are compared as aware
+    UTC (a naive stamp is read as UTC), so a mixed pair cannot raise ``TypeError``.
+    """
+    started = _as_utc(started)
+    stamps = [_as_utc(ts) for record in records if (ts := updated_at_of(record)) is not None]
+    return min(max(stamps), started) if stamps else started
 
 
 def save_dataset(  # noqa: UP047
@@ -601,8 +644,9 @@ def fetch_incremental(  # noqa: UP047
 
     The first run (no stored dataset) does a full fetch. Subsequent runs fetch
     only records updated since ``watermark - overlap`` and merge them in. The new
-    watermark is the latest ``updated_at`` across the merged set, falling back to
-    the current time when no record carries one.
+    watermark is the latest ``updated_at`` across the merged set, capped at the
+    moment this fetch started so an item updated mid-fetch is picked up next run,
+    and falling back to that moment when no record carries one.
 
     Self-heal controls: ``force_full`` re-does a full fetch ignoring any stored
     dataset; ``full_refresh_after`` forces a full fetch once the last *complete
@@ -656,7 +700,7 @@ def fetch_incremental(  # noqa: UP047
             held_watermark = fetched_through
         records = merge_records(existing, incoming, key_of)
 
-    watermark = held_watermark or _max_updated_at(records, updated_at_of) or current
+    watermark = held_watermark or _capped_watermark(records, updated_at_of, current)
     # A partial fetch holds the freshness stamp as well as the watermark: some
     # repositories were not covered, so "refreshed now" would overstate what
     # the dashboard's data-as-of bound can promise. The prior stamp (or, for a
@@ -1091,7 +1135,7 @@ def fetch_incremental_by_repo(  # noqa: UP047
     if retired:
         records = [record for record in records if repo_of(record) not in retired]
 
-    content = _max_updated_at(records, updated_at_of) or current
+    content = _capped_watermark(records, updated_at_of, current)
     new_states: dict[str, RepoState] = {}
     first_full: list[str] = []
     for name in listed:

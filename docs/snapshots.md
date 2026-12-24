@@ -93,3 +93,21 @@ version before parsing anything older than the current release.
 Read the branch rather than re-inventing persistence. Anything that needs
 "what did this look like N weeks ago" — score trends, weekly digests,
 regression detection on published metrics — should source it here.
+
+## Historical maintainer roles
+
+Calendar maintainer pipeline buckets use the governance configuration effective
+immediately before the next UTC period starts (or at run time for an open
+period). Before the first available configuration, contributors are general
+users. Event and repository views retain current governance roles.
+
+Live runs fetch first-parent governance Git history for each configured GitHub
+source and write `governance_config_history_<org>_all.json` in the datasets
+directory. Offline runs require this artifact; refresh live if it is missing
+or invalid. Non-GitHub configuration overrides retain current-role attribution.
+
+Malformed historical governance revisions are skipped with a warning.
+The last valid configuration remains effective until a subsequent valid
+revision or configuration deletion. Roles during malformed revisions
+therefore reflect the last known valid state rather than verified roles
+at those revisions.

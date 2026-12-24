@@ -180,6 +180,8 @@ def test_activity_specs_use_the_shared_period_set():
 
     assert set(tabbed) == {
         "profiles",
+        "prwaits",
+        "prwaitsrepo",
         "repoactivity",
         "understaffed",
         "loadshare",

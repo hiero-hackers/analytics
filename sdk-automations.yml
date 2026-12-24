@@ -30,6 +30,7 @@ capabilities:
 
   inactivity: # on the hourly schedule: remind about stalled work, then release it
     enabled: true
+    exemptMaintainers: [MonaaEid, danielmarv, exploreriii] # never reminded or released
     issues:
       enabled: true
       reap:
@@ -54,7 +55,7 @@ capabilities:
     enabled: true
     autoAssign:
       enabled: true
-      notClaimableWhen: [blocked]
+      notClaimableWhen: [blocked, awaitingTriage]
     unassign:
       enabled: true
 

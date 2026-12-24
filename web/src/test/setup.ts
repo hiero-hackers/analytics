@@ -7,23 +7,22 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
 
-// jsdom has no matchMedia; useIsMobile needs one. max-width queries answer from
-// window.innerWidth, so a test goes "mobile" by setting innerWidth before rendering.
-if (!window.matchMedia) {
-  window.matchMedia = (query: string) => {
-    const max = /max-width:\s*(\d+)px/.exec(query);
-    return {
-      matches: max ? window.innerWidth <= Number(max[1]) : false,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    };
+// jsdom's own matchMedia ignores window.innerWidth, so always replace it. max-width
+// queries answer from window.innerWidth, so a test goes "mobile" by setting innerWidth
+// before rendering.
+window.matchMedia = (query: string) => {
+  const max = /max-width:\s*(\d+)px/.exec(query);
+  return {
+    matches: max ? window.innerWidth <= Number(max[1]) : false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
   };
-}
+};
 
 const DEFAULT_WIDTH = window.innerWidth;
 

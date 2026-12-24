@@ -4,6 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import re
+import subprocess
+import tempfile
+from bisect import bisect_left, bisect_right
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +20,8 @@ from hiero_analytics.config.github import HTTP_TIMEOUT_SECONDS
 from hiero_analytics.config.orgs import blanket_teams, governance_urls, primary_org
 from hiero_analytics.config.paths import DATASETS_DIR, ORG, dataset_path
 from hiero_analytics.data_sources.dataset_store import offline_mode_enabled
+from hiero_analytics.data_sources.github_client import GitHubClient
+from hiero_analytics.data_sources.github_ingest._common import resolve_repository
 from hiero_analytics.domain.bots import is_bot_login
 from hiero_analytics.domain.roles import ROLE_PRIORITY, permission_to_role
 
@@ -176,3 +184,197 @@ def build_repo_role_lookup(config: dict[str, Any], *, org: str | None = None) ->
         repo_roles[repo_name] = roles
 
     return repo_roles
+
+
+class GovernanceHistory:
+    """Validated branch states, indexed by effective UTC time."""
+
+    def __init__(self, payload: dict[str, Any], source: str, org: str):
+        """Initialize and validate the timeline."""
+        self.org = org
+        if payload["history_schema"] != 2 or payload["source"] != source:
+            raise ValueError("History schema or source mismatch")
+        self.states = payload["states"]
+        self.configs = payload["configs"]
+        self.aliases = payload["aliases"]
+        if not isinstance(self.aliases, dict) or any(
+            not isinstance(name, str) or (target is not None and not isinstance(target, str))
+            for name, target in self.aliases.items()
+        ):
+            raise ValueError("Invalid repository aliases")
+        if not re.fullmatch(r"[0-9a-f]{40}", payload["head"]):
+            raise ValueError("Invalid history head")
+        self.times = [datetime.fromisoformat(state["effective"]) for state in self.states]
+        if any(t.utcoffset() != UTC.utcoffset(t) for t in self.times) or self.times != sorted(self.times):
+            raise ValueError("Invalid history timestamps")
+        for config in self.configs.values():
+            _validate_history_config(config)
+        for state in self.states:
+            if not re.fullmatch(r"[0-9a-f]{40}", state["commit"]):
+                raise ValueError("Invalid commit")
+            if state["blob"] is not None and state["blob"] not in self.configs:
+                raise ValueError("Missing historical blob")
+        self.lookups: dict[str, dict[str, dict[str, str]]] = {}
+
+    def lookup(self, cutoff: datetime, inclusive: bool = False) -> dict[str, dict[str, str]]:
+        """Resolve roles at a UTC cutoff."""
+        index = (bisect_right if inclusive else bisect_left)(self.times, cutoff) - 1
+        if index < 0 or (blob := self.states[index]["blob"]) is None:
+            return {}
+        if blob not in self.lookups:
+            roles = build_repo_role_lookup(self.configs[blob], org=self.org)
+            canonical: dict[str, dict[str, str]] = {}
+            for name, members in roles.items():
+                target = self.aliases.get(name, name)
+                if target is None:
+                    continue
+                destination = canonical.setdefault(target, {})
+                for user, role in members.items():
+                    current = destination.get(user)
+                    if current is None or ROLE_PRIORITY[role] > ROLE_PRIORITY[current]:
+                        destination[user] = role
+            self.lookups[blob] = canonical
+        return self.lookups[blob]
+
+
+def _validate_history_config(config: Any) -> None:
+    """Validate the historical fields consumed by role attribution."""
+    _validate_governance_config(config)
+    if not all(isinstance(config.get(key), list) for key in ("teams", "repositories")):
+        raise ValueError("Historical config requires teams and repositories lists")
+
+    for team in config["teams"]:
+        if not isinstance(team, dict) or not isinstance(team.get("name"), str):
+            raise ValueError("Historical team requires a string name")
+
+        for field in ("maintainers", "members"):
+            values = team.get(field, [])
+            # Historical configs may represent empty membership as YAML null.
+            if values is None:
+                continue
+            if not isinstance(values, list) or any(not isinstance(user, str) for user in values):
+                raise ValueError(f"Historical team {team['name']!r} requires a list of strings for {field}")
+
+    for repo in config["repositories"]:
+        if not isinstance(repo, dict) or not isinstance(repo.get("name"), str):
+            raise ValueError("Historical repository requires a string name")
+
+        assignments = repo.get("teams", {})
+        if not isinstance(assignments, dict) or any(
+            not isinstance(team, str) or not isinstance(permission, str) for team, permission in assignments.items()
+        ):
+            raise ValueError(f"Historical repository {repo['name']!r} requires string team permissions")
+
+        for team, permission in assignments.items():
+            if permission.lower() != "read" and permission_to_role(permission) is None:
+                raise ValueError(
+                    f"Historical repository {repo['name']!r} has unrecognized "
+                    f"permission {permission!r} for team {team!r}"
+                )
+
+
+def _git(directory: Path, *args: str) -> str:
+    # Arguments are fixed Git operations and validated source components; no shell.
+    return subprocess.run(  # noqa: S603
+        ["git", "-C", str(directory), *args],  # noqa: S607
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    ).stdout.strip()
+
+
+def _read_history(remote: str, branch: str, path: str, source: str) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory)
+        _git(repo, "init", "--bare")
+        _git(repo, "fetch", "--no-tags", remote, f"refs/heads/{branch}")
+        head = _git(repo, "rev-parse", "FETCH_HEAD")
+        commits = _git(repo, "log", "--first-parent", "--reverse", "--format=%H %ct", head)
+        states = []
+        configs: dict[str, Any] = {}
+        previous = None
+        effective = datetime.min.replace(tzinfo=UTC)
+        for line in commits.splitlines():
+            commit, timestamp = line.split()
+            effective = max(effective, datetime.fromtimestamp(int(timestamp), UTC))
+            tree = _git(repo, "ls-tree", commit, "--", path)
+            blob = tree.split()[2] if tree else None
+            if blob == previous:
+                continue
+            if blob is not None and blob not in configs:
+                try:
+                    config = yaml.safe_load(_git(repo, "cat-file", "blob", blob))
+                    _validate_history_config(config)
+                except (yaml.YAMLError, ValueError) as exc:
+                    logger.warning(
+                        "Skipping invalid historical governance config at commit %s (source: %s): %s",
+                        commit,
+                        source,
+                        exc,
+                    )
+                    continue
+                configs[blob] = config
+            states.append({"effective": effective.isoformat(), "commit": commit, "blob": blob})
+            previous = blob
+        return {"history_schema": 1, "source": source, "head": head, "states": states, "configs": configs}
+
+
+def _resolve_history_aliases(client: GitHubClient, org: str, configs: dict[str, Any]) -> dict[str, str | None]:
+    """Resolve distinct historical names using GitHub repository redirects."""
+    names = {
+        repo["name"]
+        for config in configs.values()
+        for repo in config.get("repositories", [])
+        if isinstance(repo, dict) and isinstance(repo.get("name"), str)
+    }
+    aliases: dict[str, str | None] = {}
+    for name in sorted(names):
+        resolved = resolve_repository(client, f"{org}/{name}")
+        if resolved is None:
+            logger.warning("Historical repository could not be resolved: %s/%s", org, name)
+            aliases[name] = name
+            continue
+        owner, separator, target = resolved.partition("/")
+        if separator and owner.lower() == org.lower():
+            aliases[name] = target
+        else:
+            aliases[name] = None
+    return aliases
+
+
+def fetch_governance_history(org: str = ORG, *, client: GitHubClient | None = None) -> GovernanceHistory | None:
+    """Refresh historical branch states or replay an org-scoped offline artifact."""
+    source = governance_urls().get(org)
+    if not source:
+        return None
+    match = re.fullmatch(r"https://raw\.githubusercontent\.com/([\w.-]+)/([\w.-]+)/([\w.-]+)/([\w./-]+)", source)
+    if not match:
+        logger.warning("No Git history available for governance source %s", source)
+        return None
+    owner, repository, branch, tracked_path = match.groups()
+    if any(part in {"", ".", ".."} for part in tracked_path.split("/")):
+        return None
+    path = dataset_path("governance_config_history", org)
+    if offline_mode_enabled():
+        try:
+            return GovernanceHistory(json.loads(path.read_text(encoding="utf-8")), source, org)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise RuntimeError(f"Invalid or missing governance history at {path}; refresh live") from exc
+    payload = _read_history(f"https://github.com/{owner}/{repository}.git", branch, tracked_path, source)
+    if client is None:
+        raise ValueError("Live governance history requires a GitHub client")
+    payload["aliases"] = _resolve_history_aliases(client, org, payload["configs"])
+    payload["history_schema"] = 2
+    history = GovernanceHistory(payload, source, org)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            json.dump(payload, handle)
+            handle.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return history

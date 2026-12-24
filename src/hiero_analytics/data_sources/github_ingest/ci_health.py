@@ -14,6 +14,7 @@ from hiero_analytics.data_sources.github_client import GitHubClient
 from hiero_analytics.data_sources.queries import load_query
 
 CI_HEALTH_CACHE_KEY = "ci_health"
+DEPENDABOT_CONFIG_NAMES = ("dependabot.yml", "dependabot.yaml")
 
 
 @dataclass(frozen=True)
@@ -26,8 +27,16 @@ class CIHealthRecord:
     has_discussions_enabled: bool
     has_projects_enabled: bool
     web_commit_signoff_required: bool
+    root_entries: list[str] = field(default_factory=list)
+    dependabot_config: str | None = None
+
     dockerfiles: list[dict[str, str | None]] = field(default_factory=list)
     dockerfile_discovery_complete: bool = False
+
+
+# Caps on blob retrieval, so one repository cannot drain the API budget or memory.
+MAX_DOCKERFILES_PER_REPO = 50
+MAX_DOCKERFILE_BYTES = 256 * 1024
 
 
 def _is_dockerfile_path(path: str) -> bool:
@@ -57,7 +66,11 @@ def _fetch_dockerfiles(
     repo: str,
     tree_oid: str | None,
 ) -> tuple[list[dict[str, str | None]], bool]:
-    """Discover Dockerfiles via Git Trees API and fetch their blob contents."""
+    """Discover Dockerfiles via Git Trees API and fetch their blob contents.
+
+    Oversized files are kept with no text, and files past the per-repository cap
+    mark discovery incomplete, so neither can be reported as a pass.
+    """
     if not tree_oid:
         return [], False
 
@@ -71,6 +84,12 @@ def _fetch_dockerfiles(
 
     for entry in tree_resp.get("tree") or []:
         if entry.get("type") == "blob" and _is_dockerfile_path(entry.get("path", "")):
+            if len(dockerfiles) >= MAX_DOCKERFILES_PER_REPO:
+                discovery_complete = False
+                break
+            if entry.get("size", 0) > MAX_DOCKERFILE_BYTES:
+                dockerfiles.append({"path": entry.get("path", ""), "text": None})
+                continue
             sha = entry.get("sha")
             blob_url = f"https://api.github.com/repos/{owner}/{repo}/git/blobs/{sha}"
             blob_resp = client.get(blob_url)
@@ -98,7 +117,8 @@ def fetch_repo_ci_health_graphql(
     parameters: dict[str, object] = {
         "owner": owner,
         "repo": repo,
-        "schema": 2,
+        # Bumped when the record gains fields, so older cache files are refetched.
+        "schema": 3,
     }
     scope = f"{owner}/{repo}"
 
@@ -140,8 +160,16 @@ def fetch_repo_ci_health_graphql(
 
     tree = repository.get("object") or {}
     workflows: list[dict[str, str]] = []
+    dependabot_config: str | None = None
+
+    root_tree = repository.get("root") or {}
+    root_entries = [name for entry in root_tree.get("entries") or [] if (name := entry.get("name"))]
 
     for entry in tree.get("entries") or []:
+        if entry.get("name") in DEPENDABOT_CONFIG_NAMES and dependabot_config is None:
+            dependabot_config = (entry.get("object") or {}).get("text")
+            continue
+
         if entry.get("name") != "workflows":
             continue
 
@@ -188,6 +216,8 @@ def fetch_repo_ci_health_graphql(
         has_discussions_enabled=bool(repository.get("hasDiscussionsEnabled")),
         has_projects_enabled=bool(repository.get("hasProjectsEnabled")),
         web_commit_signoff_required=bool(repository.get("webCommitSignoffRequired")),
+        root_entries=root_entries,
+        dependabot_config=dependabot_config,
         dockerfiles=dockerfiles,
         dockerfile_discovery_complete=dockerfile_discovery_complete,
     )

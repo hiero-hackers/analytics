@@ -27,11 +27,9 @@ def main(org: str = ORG) -> None:
     """Generate repos-over-time timeline for *org*."""
     client, data_dir = org_context(org)
 
-    try:
-        repo_records = fetch_org_repos_graphql(client, org)
-    except Exception:
-        logger.warning("Could not fetch org repos for %s; skipping repo-growth timeline", org)
-        return
+    # A fetch failure is deliberately not caught here: run_all isolates each
+    # pipeline and records the failure in SNAPSHOT.json and the job summary.
+    repo_records = fetch_org_repos_graphql(client, org)
 
     timeline = build_repo_growth_timeline(repo_records)
 

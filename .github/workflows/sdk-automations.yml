@@ -40,11 +40,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
-      # Pinned to the v0.1.5 release commit; bump the SHA to take a new release.
-      - uses: hiero-hackers/sdk-automations@b9d326299c582719a32577f03989daad7667eff3 # v0.1.5
+      # Pinned to the v0.1.6 release commit; bump the SHA to take a new release.
+      - uses: hiero-hackers/sdk-automations@502dd1032e2b4b32b4abb8234ce1b4d50749e5bb # v0.1.6
         with:
           arm-writes: "true"

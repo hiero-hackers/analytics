@@ -37,6 +37,7 @@ export function NavigationSearch({
     const handle = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        setQuery('');
         setOpen((current) => !current);
       }
     };

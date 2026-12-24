@@ -15,6 +15,14 @@ query CI_HEALTH_QUERY($owner: String!, $repo: String!) {
       }
     }
 
+    root: object(expression: "HEAD:") {
+      ... on Tree {
+        entries {
+          name
+        }
+      }
+    }
+
     object(expression: "HEAD:.github") {
       ... on Tree {
         entries {

@@ -146,6 +146,43 @@ def test_contributor_activity_record_cache_round_trip(_temp_cache_dir):
     assert loaded == records
 
 
+def test_repo_contributor_activity_ignores_legacy_cache(_temp_cache_dir, monkeypatch):
+    """Cached v1 activity omitted automated merges, so it cannot satisfy the new fetch."""
+    now = datetime.now(UTC)
+    event = ContributorActivityRecord(
+        repo="org/repo",
+        activity_type="merged_pull_request",
+        actor="github-actions",
+        occurred_at=now,
+        target_type="pull_request",
+        target_number=10,
+        target_author="alice",
+    )
+    old_parameters = {
+        "owner": "org",
+        "repo": "repo",
+        "lookback_days": 30,
+        "activity_types": ingest.contributors._CONTRIBUTOR_ACTIVITY_TYPES,
+    }
+    cache.save_records_cache(
+        "repo_contributor_activity",
+        "org_repo",
+        old_parameters,
+        ContributorActivityRecord,
+        [],
+        use_cache=True,
+    )
+    pull_requests = Mock(return_value=[event])
+    monkeypatch.setattr(ingest.contributors, "_fetch_repo_pull_request_activity_graphql", pull_requests)
+    monkeypatch.setattr(ingest.contributors, "_fetch_repo_issue_activity_graphql", Mock(return_value=[]))
+    client = Mock()
+    for _ in range(2):
+        assert ingest.fetch_repo_contributor_activity_graphql(
+            client, "org", "repo", lookback_days=30, use_cache=True, cache_ttl_seconds=60
+        ) == [event]
+    pull_requests.assert_called_once()
+
+
 def test_issue_timeline_event_record_cache_round_trip(_temp_cache_dir):
     """Cached issue timeline events should deserialize back correctly."""
     records = [

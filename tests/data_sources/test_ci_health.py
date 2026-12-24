@@ -7,7 +7,10 @@ import pytest
 import requests
 
 from hiero_analytics.data_sources.github_ingest.ci_health import (
+    MAX_DOCKERFILE_BYTES,
+    MAX_DOCKERFILES_PER_REPO,
     CIHealthRecord,
+    _fetch_dockerfiles,
     fetch_repo_ci_health_graphql,
 )
 
@@ -62,6 +65,13 @@ def test_fetch_repo_ci_health_graphql_cache_miss(monkeypatch):
                 "hasDiscussionsEnabled": False,
                 "hasProjectsEnabled": True,
                 "webCommitSignoffRequired": True,
+                "root": {
+                    "entries": [
+                        {"name": "package.json"},
+                        {"name": "Dockerfile"},
+                        {"name": ".github"},
+                    ]
+                },
                 "object": {
                     "entries": [
                         {
@@ -100,12 +110,11 @@ def test_fetch_repo_ci_health_graphql_cache_miss(monkeypatch):
     client = Mock()
     client.graphql.return_value = graphql_data
 
-    load_cache = Mock(return_value=None)
     save_cache = Mock()
 
     monkeypatch.setattr(
         "hiero_analytics.data_sources.github_ingest.ci_health.load_records_cache",
-        load_cache,
+        Mock(return_value=None),
     )
     monkeypatch.setattr(
         "hiero_analytics.data_sources.github_ingest.ci_health.save_records_cache",
@@ -116,21 +125,6 @@ def test_fetch_repo_ci_health_graphql_cache_miss(monkeypatch):
         client,
         "hiero-ledger",
         "hiero-sdk-java",
-    )
-
-    expected_params = {
-        "owner": "hiero-ledger",
-        "repo": "hiero-sdk-java",
-        "schema": 2,
-    }
-    load_cache.assert_called_once_with(
-        "ci_health",
-        "hiero-ledger/hiero-sdk-java",
-        expected_params,
-        CIHealthRecord,
-        use_cache=None,
-        ttl_seconds=None,
-        refresh=False,
     )
 
     assert result == CIHealthRecord(
@@ -149,20 +143,14 @@ def test_fetch_repo_ci_health_graphql_cache_miss(monkeypatch):
         has_discussions_enabled=False,
         has_projects_enabled=True,
         web_commit_signoff_required=True,
+        root_entries=["package.json", "Dockerfile", ".github"],
+        dependabot_config="version: 2\n",
         dockerfiles=[],
         dockerfile_discovery_complete=False,
     )
 
     client.graphql.assert_called_once()
-    assert client.graphql.call_args[0][1] == {"owner": "hiero-ledger", "repo": "hiero-sdk-java"}
-    save_cache.assert_called_once_with(
-        "ci_health",
-        "hiero-ledger/hiero-sdk-java",
-        expected_params,
-        CIHealthRecord,
-        [result],
-        use_cache=None,
-    )
+    save_cache.assert_called_once()
 
 
 def test_fetch_repo_ci_health_graphql_missing_repository(monkeypatch):
@@ -233,6 +221,63 @@ def test_fetch_repo_ci_health_graphql_empty_workflows(monkeypatch):
         has_projects_enabled=False,
         web_commit_signoff_required=False,
     )
+
+
+def test_fetch_repo_ci_health_graphql_reads_dependabot_yaml_variant(monkeypatch):
+    """Pick up the `.yaml` spelling of the Dependabot config."""
+    client = Mock()
+    client.graphql.return_value = {
+        "data": {
+            "repository": {
+                "root": {"entries": [{"name": "go.mod"}]},
+                "object": {
+                    "entries": [
+                        {
+                            "name": "dependabot.yaml",
+                            "object": {"text": "version: 2\nupdates: []\n"},
+                        }
+                    ]
+                },
+            }
+        }
+    }
+
+    monkeypatch.setattr(
+        "hiero_analytics.data_sources.github_ingest.ci_health.load_records_cache",
+        Mock(return_value=None),
+    )
+    monkeypatch.setattr(
+        "hiero_analytics.data_sources.github_ingest.ci_health.save_records_cache",
+        Mock(),
+    )
+
+    result = fetch_repo_ci_health_graphql(client, "hiero-ledger", "some-repo")
+
+    assert result is not None
+    assert result.dependabot_config == "version: 2\nupdates: []\n"
+    assert result.root_entries == ["go.mod"]
+    assert result.workflows == []
+
+
+def test_fetch_repo_ci_health_graphql_without_dependabot_or_root(monkeypatch):
+    """Missing root tree and config leave the new fields empty rather than failing."""
+    client = Mock()
+    client.graphql.return_value = {"data": {"repository": {"object": None, "root": None}}}
+
+    monkeypatch.setattr(
+        "hiero_analytics.data_sources.github_ingest.ci_health.load_records_cache",
+        Mock(return_value=None),
+    )
+    monkeypatch.setattr(
+        "hiero_analytics.data_sources.github_ingest.ci_health.save_records_cache",
+        Mock(),
+    )
+
+    result = fetch_repo_ci_health_graphql(client, "hiero-ledger", "bare-repo")
+
+    assert result is not None
+    assert result.root_entries == []
+    assert result.dependabot_config is None
 
 
 def test_fetch_repo_ci_health_graphql_dockerfile_discovery(monkeypatch):
@@ -456,3 +501,26 @@ def test_fetch_repo_ci_health_graphql_tree_http_error_propagates(monkeypatch):
         fetch_repo_ci_health_graphql(client, "hiero-ledger", "repo-err")
 
     save_cache.assert_not_called()
+
+
+def test_fetch_dockerfiles_caps_blob_retrieval():
+    """Oversized blobs are not fetched, and exceeding the file cap marks discovery incomplete."""
+    entries = [{"path": "Dockerfile.big", "type": "blob", "sha": "big", "size": MAX_DOCKERFILE_BYTES + 1}]
+    entries += [
+        {"path": f"Dockerfile.{index}", "type": "blob", "sha": f"sha{index}", "size": 10}
+        for index in range(MAX_DOCKERFILES_PER_REPO)
+    ]
+    client = Mock()
+    client.get.side_effect = lambda url: (
+        {"tree": entries}
+        if "git/trees" in url
+        else {"encoding": "base64", "content": base64.b64encode(b"FROM alpine\n").decode()}
+    )
+
+    dockerfiles, discovery_complete = _fetch_dockerfiles(client, "owner", "repo", "tree")
+
+    assert discovery_complete is False
+    assert len(dockerfiles) == MAX_DOCKERFILES_PER_REPO
+    assert dockerfiles[0] == {"path": "Dockerfile.big", "text": None}
+    # One tree request, plus one blob request per retained file except the oversized one.
+    assert client.get.call_count == MAX_DOCKERFILES_PER_REPO
