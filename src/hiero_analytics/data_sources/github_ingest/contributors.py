@@ -14,11 +14,12 @@ from hiero_analytics.data_sources.queries import load_query
 
 from ..cache import load_records_cache, save_records_cache
 from ..github_client import GitHubClient
-from ..models import ContributorActivityRecord
+from ..models import ContributorActivityRecord, RepositoryRecord
 from ..pagination import extract_graphql_cursor_page, paginate_cursor
 from ._common import (
     _cache_kwargs,
     _parse_graphql_datetime,
+    fetch_all_with_retry,
     fetch_org_resource_parallel,
 )
 from .incremental import OrgIncrementalResource, fetch_org_incremental
@@ -38,6 +39,10 @@ CONTRIBUTOR_ACTIVITY_RESOURCE = OrgIncrementalResource(
     ),
     updated_at_of=lambda event: event.occurred_at,
     task_desc="contributor activity",
+    refresh_phase=0.6,  # see ORG_INCREMENTAL_RESOURCES
+    # Version 1 omitted automated/unattributed merges and erased bot target
+    # authors. Missing historical evidence cannot be restored by a delta.
+    schema_version=2,
 )
 
 _CONTRIBUTOR_ACTIVITY_TYPES = [
@@ -70,12 +75,10 @@ def _fetch_remaining_reviews(
         )
         return extract_graphql_cursor_page(data, ["repository", "pullRequest", "reviews"])
 
-    # paginate_cursor always starts from a None cursor, so seed the first
-    # call with the cursor where the main query left off.
-    def seeded(page_cursor: str | None, page_size: int) -> tuple[list[dict], str | None, bool]:
-        return page(page_cursor if page_cursor is not None else cursor, page_size)
-
-    return paginate_cursor(seeded, max_pages=_MAX_REVIEW_PAGES)
+    # The main query already consumed the page at ``cursor``. Pass it as the
+    # start cursor so the stall check compares against the cursor that is sent,
+    # not against the paginator's default of None.
+    return paginate_cursor(page, max_pages=_MAX_REVIEW_PAGES, start_cursor=cursor)
 
 
 def _merge_remaining_reviews(
@@ -219,6 +222,7 @@ def fetch_repo_contributor_activity_graphql(
         "repo": repo,
         "lookback_days": lookback_days,
         "activity_types": _CONTRIBUTOR_ACTIVITY_TYPES,
+        "schema_version": CONTRIBUTOR_ACTIVITY_RESOURCE.schema_version,
     }
     cached = load_records_cache(
         "repo_contributor_activity",
@@ -339,26 +343,25 @@ def _fetch_org_activity_full_history(
 ) -> list[ContributorActivityRecord]:
     """Full-history incremental fetch via the dataset store (org-wide only)."""
 
-    def full_fetch() -> list[ContributorActivityRecord]:
-        return fetch_org_resource_parallel(
-            client,
-            org,
-            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, None),
+    def full_fetch(repos: list[RepositoryRecord]) -> list[ContributorActivityRecord]:
+        return fetch_all_with_retry(
+            repos,
             max_workers,
-            task_desc="contributor activity (full)",
+            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, None),
+            "contributor activity (full)",
         )
 
-    def since_fetch(since: datetime) -> list[ContributorActivityRecord]:
-        return fetch_org_resource_parallel(
-            client,
-            org,
-            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, since),
+    def since_fetch(repos: list[RepositoryRecord], since: datetime) -> list[ContributorActivityRecord]:
+        return fetch_all_with_retry(
+            repos,
             max_workers,
-            task_desc="contributor activity updates",
+            lambda repo: _fetch_repo_contributor_activity_at_cutoff(client, repo.owner, repo.name, since),
+            "contributor activity updates",
         )
 
     return fetch_org_incremental(
         CONTRIBUTOR_ACTIVITY_RESOURCE,
+        client=client,
         org=org,
         full_fetch=full_fetch,
         since_fetch=since_fetch,

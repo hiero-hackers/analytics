@@ -27,17 +27,18 @@ def _parse_dt(value: str | None) -> datetime | None:
     return parse_github_datetime(value, strict=True)
 
 
-def _extract_login(container: Mapping | None, key: str = "author") -> str | None:
+def _extract_login(container: Mapping | None, key: str = "author", *, include_bots: bool = False) -> str | None:
     """Extract a user login (``container[key]["login"]``) defensively.
 
     Returns ``None`` when the key is missing, the actor node is malformed (GitHub
     can return a null actor, e.g. a deleted user), or the login is an automation
     account per the canonical :func:`hiero_analytics.domain.bots.is_bot_login`
-    policy — one bot filter for both ingestion and analysis.
+    policy. Merge lifecycle evidence can opt in to retaining automation logins;
+    people-activity ingestion keeps the default filter.
     """
     actor = container.get(key) if isinstance(container, Mapping) else None
     login = actor.get("login") if isinstance(actor, Mapping) else None
-    if not isinstance(login, str) or is_bot_login(login):
+    if not isinstance(login, str) or not login.strip() or (not include_bots and is_bot_login(login)):
         return None
     return login
 
@@ -385,11 +386,17 @@ class HipSpecRecord(BaseRecord):
 
 @dataclass(frozen=True)
 class ContributorActivityRecord(BaseRecord):
-    """A normalized contributor activity event for issue/PR lifecycle actions."""
+    """A normalized contributor activity event for issue/PR lifecycle actions.
+
+    Merge events preserve lifecycle evidence irrespective of who merged:
+    actor may be a known automation account or None (unavailable identity),
+    and target_author may be a bot login. Other events retain their human-only
+    ingestion policy. People metrics must filter unattributed/bot actors.
+    """
 
     repo: str
     activity_type: str
-    actor: str
+    actor: str | None
     occurred_at: datetime
     target_type: str
     target_number: int
@@ -467,17 +474,20 @@ class ContributorActivityRecord(BaseRecord):
                 )
 
         merged_at = _parse_dt(node.get("mergedAt"))
-        merged_by = _extract_login(node, "mergedBy")
-        if merged_at and (cutoff is None or merged_at >= cutoff) and merged_by:
+        # A merge timestamp is lifecycle evidence even if GitHub attributes
+        # the merge to automation or no longer exposes the merger's login.
+        # Preserve the raw target author here to distinguish bots from truly
+        # unknown authors without changing review target-author semantics.
+        if merged_at and (cutoff is None or merged_at >= cutoff):
             records.append(
                 cls(
                     repo=repo_name,
                     activity_type="merged_pull_request",
-                    actor=merged_by,
+                    actor=_extract_login(node, "mergedBy", include_bots=True),
                     occurred_at=merged_at,
                     target_type="pull_request",
                     target_number=pr_number,
-                    target_author=pr_author,
+                    target_author=_extract_login(node, include_bots=True),
                 )
             )
         return records

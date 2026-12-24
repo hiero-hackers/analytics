@@ -74,6 +74,7 @@ from hiero_analytics.dashboard_spec import (
 )
 from hiero_analytics.domain.periods import ACTIVITY_PERIODS
 from hiero_analytics.export.chart_data import chart_document, is_empty
+from hiero_analytics.export.columns import column_key, column_spec
 from hiero_analytics.export.csv_safety import sanitize_csv_text
 from hiero_analytics.export.entity_views import build_entity_documents
 from hiero_analytics.export.macro_metrics import macro_metrics
@@ -118,29 +119,78 @@ def _read_meta(csv_path: Path) -> dict:
     return payload if isinstance(payload, dict) else {}
 
 
+def _parse_freshness_timestamp(value: object, *, label: str, csv_path: Path) -> datetime | None:
+    """Parse a freshness timestamp and normalize it to UTC."""
+    try:
+        parsed = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        logger.warning("Unparseable %s timestamp %r in sidecar for %s", label, value, csv_path)
+        return None
+
+    if parsed.tzinfo is None:
+        logger.warning("Naive %s timestamp %r in sidecar for %s; assuming UTC", label, value, csv_path)
+        parsed = parsed.replace(tzinfo=UTC)
+
+    return parsed.astimezone(UTC)
+
+
 def _freshness(csv_path: Path) -> dict:
-    """``generated_at``/``stale`` from the source CSV's sidecar; {} when it has none."""
-    generated_at = _read_meta(csv_path).get("generated_at")
+    """Publish output generation time and source-data staleness.
+
+    Use the oldest source fetch when source datasets are available.
+    Fall back to generated_at for outputs without usable source metadata.
+    """
+    meta = _read_meta(csv_path)
+    generated_at = meta.get("generated_at")
     if not generated_at:
         return {}
-    try:
-        generated = datetime.fromisoformat(generated_at)
-    except ValueError:
-        # Ship the raw stamp without a staleness verdict, but say so — a sidecar
-        # that stops parsing should show up in the run log, not vanish.
-        logger.warning("Unparseable generated_at %r in sidecar for %s", generated_at, csv_path)
+
+    generated = _parse_freshness_timestamp(
+        generated_at,
+        label="generated_at",
+        csv_path=csv_path,
+    )
+    if generated is None:
         return {"generated_at": generated_at}
-    # Sidecars are written UTC-aware, but a hand-edited or legacy one may be
-    # naive; assume UTC rather than letting the subtraction raise TypeError and
-    # fail the entire emit over one stamp.
-    if generated.tzinfo is None:
-        logger.warning("Naive generated_at %r in sidecar for %s; assuming UTC", generated_at, csv_path)
-        generated = generated.replace(tzinfo=UTC)
-    return {"generated_at": generated_at, "stale": datetime.now(UTC) - generated > STALE_AFTER}
+
+    result = {"generated_at": generated_at}
+    sources = meta.get("source_datasets")
+
+    # Pipelines using TTL caches and legacy sidecars have no tracked sources.
+    # Preserve their previous freshness behavior using generated_at.
+    if not isinstance(sources, list) or not sources:
+        result["stale"] = datetime.now(UTC) - generated > STALE_AFTER
+        return result
+
+    fetched_stamps = []
+    incomplete = False
+
+    for source in sources:
+        if not isinstance(source, dict) or not isinstance(source.get("fetched_at"), str):
+            logger.warning("Missing source fetch timestamp in sidecar for %s", csv_path)
+            incomplete = True
+            continue
+
+        fetched = _parse_freshness_timestamp(
+            source["fetched_at"],
+            label="source fetch",
+            csv_path=csv_path,
+        )
+        if fetched is None:
+            incomplete = True
+        else:
+            fetched_stamps.append(fetched)
+
+    if incomplete:
+        result["stale"] = True
+    elif fetched_stamps:
+        result["stale"] = datetime.now(UTC) - min(fetched_stamps) > STALE_AFTER
+
+    return result
 
 
 def _stamp_freshness(document: dict, csv_path: Path) -> None:
-    """Attach ``generated_at``/``stale`` from the source CSV's sidecar, if any."""
+    """Attach freshness metadata from the source CSV's sidecar, if any."""
     document.update(_freshness(csv_path))
 
 
@@ -161,7 +211,7 @@ def _contract_frame(section: dict, frame: pd.DataFrame, where: str) -> pd.DataFr
     an accidental key becomes a promise we cannot withdraw. Nothing is hidden —
     the produced CSV under ``outputs/data/org/`` remains the full artifact.
     """
-    declared = [column[0] for column in section["columns"]]
+    declared = [column_key(column) for column in section["columns"]]
     missing = [key for key in declared if key not in frame.columns]
     if missing:
         raise DataApiContractError(
@@ -198,12 +248,7 @@ def _variant_document(variant: dict, org: str, org_data_dir: Path) -> dict | Non
         "title": variant["title"],
         "description": variant["description"],
         "source": variant["file"],
-        # Column entries mirror the spec: (key, label) plus an optional display
-        # format — serialized as objects so consumers need no tuple knowledge.
-        "columns": [
-            {"key": column[0], "label": column[1], **({"format": column[2]} if len(column) > 2 else {})}
-            for column in variant["columns"]
-        ],
+        "columns": [column_spec(column) for column in variant["columns"]],
         "rows": _rows(frame),
         "row_count": len(frame),
     }

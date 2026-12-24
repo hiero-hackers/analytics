@@ -12,6 +12,7 @@ import pytest
 import hiero_analytics.data_sources.cache as cache
 import hiero_analytics.data_sources.github_ingest as ingest
 import hiero_analytics.data_sources.serialization as serialization
+from hiero_analytics.data_sources import dataset_store
 from hiero_analytics.data_sources.models import (
     ContributorActivityRecord,
     IssueRecord,
@@ -143,6 +144,43 @@ def test_contributor_activity_record_cache_round_trip(_temp_cache_dir):
     )
 
     assert loaded == records
+
+
+def test_repo_contributor_activity_ignores_legacy_cache(_temp_cache_dir, monkeypatch):
+    """Cached v1 activity omitted automated merges, so it cannot satisfy the new fetch."""
+    now = datetime.now(UTC)
+    event = ContributorActivityRecord(
+        repo="org/repo",
+        activity_type="merged_pull_request",
+        actor="github-actions",
+        occurred_at=now,
+        target_type="pull_request",
+        target_number=10,
+        target_author="alice",
+    )
+    old_parameters = {
+        "owner": "org",
+        "repo": "repo",
+        "lookback_days": 30,
+        "activity_types": ingest.contributors._CONTRIBUTOR_ACTIVITY_TYPES,
+    }
+    cache.save_records_cache(
+        "repo_contributor_activity",
+        "org_repo",
+        old_parameters,
+        ContributorActivityRecord,
+        [],
+        use_cache=True,
+    )
+    pull_requests = Mock(return_value=[event])
+    monkeypatch.setattr(ingest.contributors, "_fetch_repo_pull_request_activity_graphql", pull_requests)
+    monkeypatch.setattr(ingest.contributors, "_fetch_repo_issue_activity_graphql", Mock(return_value=[]))
+    client = Mock()
+    for _ in range(2):
+        assert ingest.fetch_repo_contributor_activity_graphql(
+            client, "org", "repo", lookback_days=30, use_cache=True, cache_ttl_seconds=60
+        ) == [event]
+    pull_requests.assert_called_once()
 
 
 def test_issue_timeline_event_record_cache_round_trip(_temp_cache_dir):
@@ -506,6 +544,7 @@ def test_fetch_org_issues_first_run_full_then_incremental(monkeypatch, tmp_path)
     delta.assert_not_called()
 
     full.reset_mock()
+    dataset_store.start_run()  # the next nightly run
     second = ingest.fetch_org_issues_graphql(mock_client, "org")
 
     full.assert_not_called()  # second run does not do a full fetch
@@ -514,7 +553,7 @@ def test_fetch_org_issues_first_run_full_then_incremental(monkeypatch, tmp_path)
 
 
 def test_fetch_org_issues_dataset_fingerprint_ignores_state_order(monkeypatch, tmp_path):
-    """State filter order does not change the dataset file (same fingerprint)."""
+    """Issue set identity does not change the dataset file (same fingerprint)."""
     mock_client = Mock()
     seen_paths = []
 
@@ -529,8 +568,8 @@ def test_fetch_org_issues_dataset_fingerprint_ignores_state_order(monkeypatch, t
     monkeypatch.setattr(ingest.issues, "fetch_repo_issues_graphql", Mock(return_value=[]))
     monkeypatch.setattr(ingest.issues, "fetch_repo_issues_since_graphql", Mock(return_value=[]))
 
-    ingest.fetch_org_issues_graphql(mock_client, "org", states=["closed", "open"])
-    ingest.fetch_org_issues_graphql(mock_client, "org", states=["OPEN", "CLOSED"])
+    ingest.fetch_org_issues_graphql(mock_client, "org")
+    ingest.fetch_org_issues_graphql(mock_client, "org")
 
     assert seen_paths[0] == seen_paths[1]  # identical regardless of state order
 
@@ -567,6 +606,7 @@ def test_fetch_org_label_events_incremental_dedups_on_merge(monkeypatch, tmp_pat
     assert first == [ev1]
     full.assert_called_once()
 
+    dataset_store.start_run()  # the next nightly run
     second = ingest.fetch_org_issue_label_events_graphql(mock_client, "org")
     delta.assert_called_once()
     keys = {(e.repo, e.issue_number, e.event_type, e.occurred_at, e.label) for e in second}
@@ -607,6 +647,7 @@ def test_fetch_org_contributor_activity_full_history_is_incremental(monkeypatch,
     first = ingest.fetch_org_contributor_activity_graphql(mock_client, "org", lookback_days=None)
     assert first == [ev1]
 
+    dataset_store.start_run()  # the next nightly run
     second = ingest.fetch_org_contributor_activity_graphql(mock_client, "org", lookback_days=None)
     keys = {(e.repo, e.activity_type, e.actor, e.occurred_at, e.target_type, e.target_number) for e in second}
     assert len(second) == 2  # ev1 deduped, ev2 added

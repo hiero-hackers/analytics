@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 
 from hiero_analytics.analysis.maintainer_pipeline import (
     activity_to_role_dataframe,
@@ -13,7 +14,11 @@ from hiero_analytics.analysis.maintainer_pipeline import (
     build_maintainer_yearly_pipeline,
 )
 from hiero_analytics.config.paths import ORG
-from hiero_analytics.data_sources.governance_config import build_repo_role_lookup, fetch_governance_config
+from hiero_analytics.data_sources.governance_config import (
+    build_repo_role_lookup,
+    fetch_governance_config,
+    fetch_governance_history,
+)
 from hiero_analytics.domain.periods import ACTIVITY_PERIODS
 from hiero_analytics.export.save import save_dataframe
 from hiero_analytics.pipelines._shared import load_contributor_activity, org_context
@@ -35,10 +40,13 @@ def main(org: str = ORG) -> None:
     logger.info("Fetched %d contributor activity records", len(records))
 
     stage_df = activity_to_role_dataframe(records, repo_role_lookup)
-    yearly_pipeline = build_maintainer_yearly_pipeline(stage_df)
-    daily_pipeline = build_maintainer_daily_pipeline(stage_df)
-    monthly_pipeline = build_maintainer_monthly_pipeline(stage_df)
-    weekly_pipeline = build_maintainer_weekly_pipeline(stage_df)
+    history = fetch_governance_history(org, client=client)
+    lookup = history.lookup if history is not None else None
+    now = datetime.now(UTC)
+    yearly_pipeline = build_maintainer_yearly_pipeline(stage_df, role_lookup=lookup, now=now)
+    daily_pipeline = build_maintainer_daily_pipeline(stage_df, role_lookup=lookup, now=now)
+    monthly_pipeline = build_maintainer_monthly_pipeline(stage_df, role_lookup=lookup, now=now)
+    weekly_pipeline = build_maintainer_weekly_pipeline(stage_df, role_lookup=lookup, now=now)
 
     save_dataframe(stage_df, org_data_dir / "maintainer_activity_events.csv")
     save_dataframe(yearly_pipeline, org_data_dir / "maintainer_pipeline_yearly.csv")

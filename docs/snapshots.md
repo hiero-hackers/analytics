@@ -13,9 +13,19 @@ api/v1/                    the emitted JSON API, exactly as published
   manifest.json
   <org>/<section>.json
 SNAPSHOT.json              the run's provenance: git sha, run id, per-dataset
-                           watermarks and SHA-256s, failed pipelines, and the
-                           run's GitHub API spend (`api_usage`, see api-budget.md)
+                           watermarks and SHA-256s, failed pipelines, the
+                           run's GitHub API spend (`api_usage`, see api-budget.md),
+                           and what each incremental dataset's refresh did
+                           (`dataset_refresh`, see below)
 ```
+
+`dataset_refresh` has a `healthy` verdict, the `problems` that fail the
+workflow's **Check dataset health** job, `warnings`, and per dataset: row counts
+before and after, the repositories fully refreshed (and which of those were
+backfills), deferred by the nightly budget, held (with how many runs in a row)
+or retired, rows lost outside a full refresh, overdue full refreshes, and how
+many runs the dataset has gone without shrinking. The rules are in
+`data_sources/dataset_health.py`.
 
 History lives in the commits, not in dated directories. Each commit message
 carries the lookup keys:
@@ -83,3 +93,21 @@ version before parsing anything older than the current release.
 Read the branch rather than re-inventing persistence. Anything that needs
 "what did this look like N weeks ago" — score trends, weekly digests,
 regression detection on published metrics — should source it here.
+
+## Historical maintainer roles
+
+Calendar maintainer pipeline buckets use the governance configuration effective
+immediately before the next UTC period starts (or at run time for an open
+period). Before the first available configuration, contributors are general
+users. Event and repository views retain current governance roles.
+
+Live runs fetch first-parent governance Git history for each configured GitHub
+source and write `governance_config_history_<org>_all.json` in the datasets
+directory. Offline runs require this artifact; refresh live if it is missing
+or invalid. Non-GitHub configuration overrides retain current-role attribution.
+
+Malformed historical governance revisions are skipped with a warning.
+The last valid configuration remains effective until a subsequent valid
+revision or configuration deletion. Roles during malformed revisions
+therefore reflect the last known valid state rather than verified roles
+at those revisions.

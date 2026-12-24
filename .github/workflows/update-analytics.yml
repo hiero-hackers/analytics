@@ -38,10 +38,13 @@ jobs:
     # GraphQL points/hour spends most of its wall time sleeping for budget
     # resets; give it the whole runner allowance rather than an eager cutoff.
     timeout-minutes: 355
+    outputs:
+      # ok or fail, from the run's dataset_refresh block; read by dataset-health.
+      dataset_health: ${{ steps.pipelines.outputs.dataset_health }}
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -49,12 +52,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 #v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 #v7.1.0
         with:
           python-version: '3.11'
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 #v10.3.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 #v10.4.2
         with:
           version: "latest"
 
@@ -79,6 +82,7 @@ jobs:
       # enough) gets 5,000. Falls back to the Actions token when the secret is
       # absent, so forks keep working.
       - name: Run all analytics pipelines
+        id: pipelines
         env:
           GITHUB_TOKEN: ${{ secrets.ANALYTICS_PAT || secrets.GITHUB_TOKEN }}
           # Fewer parallel GraphQL workers = smaller burst load, so fewer 502s
@@ -159,7 +163,7 @@ jobs:
       # data API. The app uses relative URLs, so its data nests
       # beneath it.
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -181,7 +185,7 @@ jobs:
           printf '<!doctype html><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><p>Moved to <a href="../">the site root</a>.</p>' > _site/v2/index.html
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
@@ -212,12 +216,12 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
       - name: Download API snapshot
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: api-snapshot-${{ github.run_id }}
           path: snapshot
@@ -268,6 +272,38 @@ jobs:
           git push -q origin "$BRANCH"
           echo "Archived $(du -sh . | cut -f1) to $BRANCH."
 
+  # Fail the run, loudly, when the datasets are unhealthy: a repository's
+  # watermark held for several runs in a row, rows lost outside a full refresh,
+  # or a full refresh long overdue (see data_sources/dataset_health.py). A job of
+  # its own on purpose. Failing the pipeline step would skip "Save incremental
+  # datasets" and throw away the night's progress, so the next night would
+  # restore the same cache and fail the same way; failing refresh-data would
+  # also hold back the deploy. This way the data is saved, the dashboard
+  # deploys, and the run is still red. The details are in the refresh-data job
+  # summary ("Dataset refresh") and under dataset_refresh in SNAPSHOT.json.
+  dataset-health:
+    name: Check dataset health
+    needs: refresh-data
+    if: ${{ !inputs.trial_orgs }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      # A missing verdict fails too: it means the pipeline step stopped reporting it.
+      - name: Fail on unhealthy datasets
+        env:
+          DATASET_HEALTH: ${{ needs.refresh-data.outputs.dataset_health }}
+        run: |
+          if [ "$DATASET_HEALTH" = "ok" ]; then
+            echo "Datasets are healthy."
+            exit 0
+          fi
+          echo "::error title=Dataset health::Dataset health check: ${DATASET_HEALTH:-no verdict}. See the Dataset refresh section of the refresh-data job summary, or dataset_refresh in SNAPSHOT.json."
+          exit 1
+
   # Publish the freshly-built dashboard to GitHub Pages. Runs after the data refresh
   # regardless of whether the data changed, so the public page always reflects the
   # most recent run. Requires Pages "Source: GitHub Actions" to be enabled once in
@@ -290,7 +326,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 

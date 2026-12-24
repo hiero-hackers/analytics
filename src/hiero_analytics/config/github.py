@@ -37,6 +37,13 @@ GITHUB_GRAPHQL_PAGE_SIZE = env_int("GITHUB_GRAPHQL_PAGE_SIZE", 100, minimum=1)
 # The smallest page the shrink-on-server-error loop will try before giving up and
 # re-raising the error.
 GITHUB_GRAPHQL_MIN_PAGE_SIZE = env_int("GITHUB_GRAPHQL_MIN_PAGE_SIZE", 10, minimum=1)
+# Hard cap on pages of one cursor connection (one repository's issues, say).
+# A connection whose cursors keep advancing but never end would otherwise spend
+# the whole budget; past the cap the fetch raises instead of returning a
+# truncated list. 5,000 pages is 50,000 nodes even at the minimum page size;
+# the largest connection seen (hiero-ledger/solo's pull requests) is about 115
+# pages of 100.
+GITHUB_GRAPHQL_MAX_PAGES = env_int("GITHUB_GRAPHQL_MAX_PAGES", 5000, minimum=1)
 
 # Default concurrency for org-wide parallel fetches. GitHub's secondary (abuse)
 # rate limit is triggered by request burst/concurrency, not just hourly quota,
@@ -56,3 +63,9 @@ HIP_PROPOSALS_REPO = os.getenv("HIP_PROPOSALS_REPO") or next(
     (profile.hip_proposals_repo for profile in ORGS if profile.hip_proposals_repo), ""
 )
 HIP_PROPOSALS_DIR = os.getenv("HIP_PROPOSALS_DIR", "HIP")
+
+# Asynchronous SBOM generation: GitHub builds the report in the background, so
+# the fetch is polled. Both limits are explicit so a report that never becomes
+# ready ends as an "error" row instead of an unbounded request loop.
+SBOM_POLL_MAX_ATTEMPTS = env_int("SBOM_POLL_MAX_ATTEMPTS", 10, minimum=1)
+SBOM_POLL_INTERVAL_SECONDS = env_float("SBOM_POLL_INTERVAL_SECONDS", 3.0, minimum=0.0)
