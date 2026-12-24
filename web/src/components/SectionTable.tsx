@@ -84,8 +84,8 @@ export function SectionTable({
       title={doc.title}
       badge={
         shown === periodRows.length
-          ? `${periodRows.length} rows`
-          : `${shown} of ${periodRows.length}`
+          ? `${periodRows.length.toLocaleString('en-US')} ${periodRows.length === 1 ? 'row' : 'rows'}`
+          : `${shown.toLocaleString('en-US')} of ${periodRows.length.toLocaleString('en-US')}`
       }
       description={active.description}
       generatedAt={active.generated_at}
