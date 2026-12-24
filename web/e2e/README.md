@@ -13,12 +13,12 @@ dashboard loads by design (see `web/README.md`), which `browser.ts` answers
 locally with a placeholder pixel. No live API, credentials, Python pipeline, or
 duplicate JSON fixtures are needed.
 
-| Spec | Covers | Runs in CI |
-| --- | --- | --- |
-| `smoke.spec.ts` | The built app boots offline under `/analytics/` and its macro pages, charts and tables render | Yes (`npm run test:e2e:smoke`) |
-| `print.spec.ts` | Print layout of tables and charts, including pagination and row limits | No |
-| `chartPrint.spec.ts` | Printing a single chart through the print preview, per paper size | No |
-| `entities.spec.ts` | Opening entity detail views and stepping through them with browser history | No |
+| Spec                 | Covers                                                                                        | Runs in CI                     |
+| -------------------- | --------------------------------------------------------------------------------------------- | ------------------------------ |
+| `smoke.spec.ts`      | The built app boots offline under `/analytics/` and its macro pages, charts and tables render | Yes (`npm run test:e2e:smoke`) |
+| `print.spec.ts`      | Print layout of tables and charts, including pagination and row limits                        | No                             |
+| `chartPrint.spec.ts` | Printing a single chart through the print preview, per paper size                             | No                             |
+| `entities.spec.ts`   | Opening entity detail views and stepping through them with browser history                    | No                             |
 
 The print cases derive larger tables, a
 slideshow and its interactive chart datasets from the shared fixtures to exercise
