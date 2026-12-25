@@ -15,14 +15,18 @@ capabilities:
     checks:
       dcoSignoff:
         enabled: true
+        guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/signing.md
       gpgSignature:
         enabled: true
+        guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/signing.md
       mergeConflicts:
         enabled: true
       linkedIssues:
         enabled: true
+        guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/contributor-workflow.md
         assignedIssues:
           enabled: true
+          guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/contributing-by-level.md
     applyLabels: [needsRevision, needsReview]
 
   configReport: # a pull request that changes this file gets one comment saying what it would mean
