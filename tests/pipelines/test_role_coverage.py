@@ -135,8 +135,11 @@ def test_main_creates_output_files(
 ):
     """Running main() should create the key org-level and per-repo coverage tables."""
     _patch_pipeline(monkeypatch, tmp_path, governance_config, synthetic_activity, synthetic_label_events)
+    membership_spy = MagicMock(wraps=runner.build_team_membership)
+    monkeypatch.setattr(runner, "build_team_membership", membership_spy)
 
     runner.main(TEST_ORG)
+    assert membership_spy.call_count == 1
 
     data_dir = tmp_path / "data"
     expected_csvs = [
