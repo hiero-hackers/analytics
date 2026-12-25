@@ -25,7 +25,7 @@ labels: "beginner"
 
 ## How to work on this
 
-1. **Claim it:** comment `/assign` and wait to be assigned — unassigned PRs are closed automatically.
+1. **Claim it:** comment `/assign` to be assigned automatically. Choose carefully, as open assignments are limited — unassigned PRs are closed automatically.
 2. **Get a plan:** once assigned, comment `@coderabbitai plan` for a draft implementation plan. Verify it against the code — spotting where it's wrong is the research.
 3. **Research before coding:** read the files above and their tests; most of the value of this level is building an accurate picture before changing anything. The [workflow guide](https://github.com/hiero-hackers/analytics/blob/main/CONTRIBUTING.md#workflow) has the mechanics.
 

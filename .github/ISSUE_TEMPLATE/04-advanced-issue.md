@@ -24,7 +24,7 @@ labels: "advanced"
 
 ## How to work on this
 
-1. **Claim it:** comment `/assign` — yes, even at this level; unassigned PRs are closed automatically.
+1. **Claim it:** comment `/assign` to be assigned automatically — yes, even at this level. Choose carefully, as open assignments are limited — unassigned PRs are closed automatically.
 2. **Propose your design as a comment before building.** Cover the approach, the alternatives you rejected, and the system-wide impact. For large changes, say how you'll split the work into reviewable PRs. (`@coderabbitai plan` can sketch a starting point, but the design is yours.)
 
 **What tends to bite experienced contributors in this repo:**

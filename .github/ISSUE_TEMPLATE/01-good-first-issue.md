@@ -24,7 +24,7 @@ labels: "Good First Issue"
 
 ## How to work on this
 
-1. **Claim it:** comment `/assign` and wait to be assigned — unassigned PRs are closed automatically.
+1. **Claim it:** comment `/assign` to be assigned automatically. Choose carefully, as open assignments are limited — unassigned PRs are closed automatically.
 2. **Get a plan:** once assigned, comment `@coderabbitai plan` for a draft implementation plan. It's a starting point, not a spec — checking it against the real code is part of the task.
 3. **Set up and solve it** with the [setup](https://github.com/hiero-hackers/analytics/blob/main/CONTRIBUTING.md#setup) and [workflow](https://github.com/hiero-hackers/analytics/blob/main/CONTRIBUTING.md#workflow) guides. Ask questions early, on this issue or [Discord](https://github.com/hiero-ledger/sdk-collaboration-hub/tree/main/guides/issue-progression/for-developers/discord.md).
 
