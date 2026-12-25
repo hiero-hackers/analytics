@@ -25,7 +25,7 @@ labels: "intermediate"
 
 ## How to work on this
 
-1. **Claim it:** comment `/assign` and wait to be assigned — unassigned PRs are closed automatically.
+1. **Claim it:** comment `/assign` to be assigned automatically. Choose carefully, as open assignments are limited — unassigned PRs are closed automatically.
 2. **Get a plan:** once assigned, comment `@coderabbitai plan` for a draft plan, then do your own investigation — [docs/architecture.md](https://github.com/hiero-hackers/analytics/blob/main/docs/architecture.md) maps the layers and their rules.
 3. **Propose your approach as a comment before coding.** A paragraph is enough; early feedback here routinely saves days of rework.
 
