@@ -92,7 +92,7 @@ def _build_role_coverage(
     roles_by_repo,
     all_time_by_repo,
     recent_by_repo,
-    repo_last_seen,
+    last_seen_by_repo,
     *,
     now,
     active_within_days: int | None = ROLE_ACTIVE_DAYS,
@@ -110,7 +110,7 @@ def _build_role_coverage(
     # no recorded activity (often the highest-risk repos) — not just repos seen in
     # the activity data.
     role_repo_fulls = {f"{org}/{bare}" for bare in roles_by_repo}
-    all_repo_names = {repo for repo, _ in repo_last_seen} | set(all_time_by_repo) | role_repo_fulls
+    all_repo_names = set(last_seen_by_repo) | set(all_time_by_repo) | role_repo_fulls
     coverage_all = []
     for repo_full in sorted(all_repo_names):
         holders = roles_by_repo.get(bare_repo(repo_full))
@@ -118,7 +118,7 @@ def _build_role_coverage(
             continue
         profiles = all_time_by_repo.get(repo_full, pd.DataFrame())
         recent = recent_by_repo.get(repo_full, pd.DataFrame())
-        seen = {acct: when for (rp, acct), when in repo_last_seen.items() if rp == repo_full}
+        seen = last_seen_by_repo.get(repo_full, {})
 
         coverage = build_repo_role_coverage(
             holders, profiles, seen, now=now, active_within_days=active_within_days, recent_profiles=recent
@@ -190,7 +190,7 @@ def _write_role_networks(combined, org_data_dir):
 
 
 def _write_team_tables(
-    config, role_lookup, all_time_by_repo, all_time_org_profiles, global_last_seen, org_data_dir, *, now
+    team_members, role_lookup, all_time_by_repo, all_time_org_profiles, global_last_seen, org_data_dir, *, now
 ):
     """Gone-dark holders, team-activity tables, and the TSC-by-repo spotlight table.
 
@@ -218,7 +218,6 @@ def _write_team_tables(
     # windowed status — are written from the main period loop alongside the
     # other tables (#286). The fixed-180d "quiet teams" KPI tile is derived
     # from this base table's days_since_active in export/macro_metrics.
-    team_members = build_team_membership(config)
     team_summary = build_team_activity_summary(
         team_members, all_time_org_profiles, global_last_seen, now=now, dark_after_days=None
     )
@@ -243,6 +242,7 @@ def main(org: str = ORG) -> None:
 
     config = fetch_governance_config(org)
     role_lookup = build_repo_role_lookup(config, org=org)
+    team_members = build_team_membership(config)
     # Governance keys are bare repo names; activity keys are "owner/repo".
     roles_by_repo = {bare_repo(repo): holders for repo, holders in role_lookup.items()}
     logger.info("Loaded governance roles for %d repos", len(roles_by_repo))
@@ -252,6 +252,9 @@ def main(org: str = ORG) -> None:
 
     profiles = _build_profile_sets(records, label_events, now)
     all_time_by_repo, all_time_org_profiles, recent_by_repo, repo_last_seen, global_last_seen = profiles
+    last_seen_by_repo = {}
+    for (repo, account), when in repo_last_seen.items():
+        last_seen_by_repo.setdefault(repo, {})[account] = when
     logger.info(
         "All-time profiles across %d repos; legacy coverage and networks use last %d days",
         len(all_time_by_repo),
@@ -260,7 +263,7 @@ def main(org: str = ORG) -> None:
 
     # Preserve the fixed recency window for the legacy per-repo files and networks.
     recent_coverage = _build_role_coverage(
-        roles_by_repo, all_time_by_repo, recent_by_repo, repo_last_seen, now=now, org=org
+        roles_by_repo, all_time_by_repo, recent_by_repo, last_seen_by_repo, now=now, org=org
     )
     # The dashboard's no-period base means all recorded time, including status.
     # Do not overwrite the legacy per-repo files with this different window.
@@ -268,7 +271,7 @@ def main(org: str = ORG) -> None:
         roles_by_repo,
         all_time_by_repo,
         all_time_by_repo,
-        repo_last_seen,
+        last_seen_by_repo,
         now=now,
         active_within_days=None,
         write_repo_files=False,
@@ -290,7 +293,7 @@ def main(org: str = ORG) -> None:
             roles_by_repo,
             all_time_by_repo,
             period_by_repo,
-            repo_last_seen,
+            last_seen_by_repo,
             now=now,
             active_within_days=period.days,
             write_repo_files=False,
@@ -303,7 +306,6 @@ def main(org: str = ORG) -> None:
         # table: same builders, windowed profiles. The team summary's counts
         # are windowed too (#286) — org-level profiles rebuilt from the
         # period's records, not the all-time table with a windowed status.
-        team_members = build_team_membership(config)
         period_org_profiles = build_contributor_profiles(period_records, period_labels)
         save_dataframe(
             build_team_activity_summary(
@@ -323,6 +325,6 @@ def main(org: str = ORG) -> None:
         )
 
     _write_team_tables(
-        config, role_lookup, all_time_by_repo, all_time_org_profiles, global_last_seen, org_data_dir, now=now
+        team_members, role_lookup, all_time_by_repo, all_time_org_profiles, global_last_seen, org_data_dir, now=now
     )
     logger.info("Role coverage complete")
