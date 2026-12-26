@@ -48,12 +48,18 @@ which is why the workflow's job timeout is generous. Concurrency is capped by
 `GITHUB_MAX_WORKERS` (3 in CI, 6 by default) to avoid secondary rate limits.
 
 How much of that budget a run spends depends on how each dataset is fetched.
-Datasets follow one of two paths:
+Most datasets follow one of two paths; the SBOM inventory is a replaceable snapshot:
 
 | Path | Datasets (examples) | Behaviour on an existing dataset |
 | --- | --- | --- |
 | Reused (`load_or_fetch`) | `contributor_activity`, `ci_health`, `onboarding`, the REST `codeowner_and_runner` data | Reused with **no fetch** by a run's later pipelines while the last fetch is under 6 hours old (`DEFAULT_REUSE_MAX_AGE`, measured from `fetched_at`); every new run refetches. |
 | Incremental (`fetch_incremental_by_repo`) | `issues`, `issue_label_events`, `merged_pr_difficulty`, `releases`, `pr_hip_references` | Fetches records updated since each repository's watermark **on every run**, regardless of age. Each repository is also refetched in full every 30 days (`full_refresh_after`), on its own staggered night, so a night carries about 1/30 of the org's full-fetch cost rather than all of it; a repository with no watermark yet (new to the org) is fetched in full the night it appears. |
+| Replaceable snapshot | `sbom_inventory` | Lists repositories and collects their SBOM outcomes through the existing per-repo TTL cache. The asynchronous REST report endpoint requires a generation request and one or more polling/download requests per uncached repository. Unavailable and failed reports are not cached as successes. Offline replay makes no requests. |
+
+A fresh CI runner restores the durable SBOM snapshot but not the local REST TTL
+cache, so collection adds REST calls proportional to the number of repositories
+and report polling. See [SBOM dependency landscape](sbom-landscape.md) for details.
+The measured costs below predate this pipeline.
 
 So a run's floor is not zero: the incremental datasets are always queried. The
 reuse window only saves the datasets on the first path, and only within one run.
