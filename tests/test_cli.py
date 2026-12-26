@@ -220,3 +220,15 @@ def test_seed_datasets_is_not_listed_as_a_pipeline(capsys):
     assert cli.main(["list"]) == 0
 
     assert "seed-datasets" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "abc"])
+def test_seed_datasets_rejects_invalid_run_id(value, monkeypatch, capsys):
+    """A bad --run-id is a usage error, and seeding never starts."""
+    monkeypatch.setattr(cli, "_seed_datasets", lambda **_: pytest.fail("seeding started"))
+
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["seed-datasets", "--run-id", value])
+
+    assert exc.value.code == 2
+    assert "--run-id" in capsys.readouterr().err
