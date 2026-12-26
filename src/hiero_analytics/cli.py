@@ -33,6 +33,14 @@ _OPTION_HELP = {
 }
 
 
+def _positive_run_id(value: str) -> int:
+    """Parse --run-id, rejecting zero and negative numbers."""
+    run_id = int(value)
+    if run_id <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return run_id
+
+
 def _build_parser() -> argparse.ArgumentParser:
     """Build the argument parser from the pipeline registry."""
     parser = argparse.ArgumentParser(
@@ -57,7 +65,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     seed_parser.add_argument(
         "--run-id",
-        type=int,
+        type=_positive_run_id,
         help="use this workflow run instead of the latest successful one (also allows a failed run's partial snapshot)",
     )
     seed_parser.add_argument(
