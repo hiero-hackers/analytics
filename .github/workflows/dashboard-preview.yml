@@ -63,32 +63,29 @@ jobs:
       # A three-dot diff compares the PR head against the merge-base, so movement
       # on main after the branch point never forces an unnecessary live fetch.
       #
-      # Only the field-bearing layer triggers live mode: record shapes (models),
-      # the ingest queries and parsers, and the governance snapshot. Transport
-      # and rate-limit files (github_client, pagination, adaptive_limiter, …)
-      # cannot introduce fields a cached dataset lacks, so touching them keeps
-      # the fast offline path.
-      #
-      # The org registry (config/orgs.py) triggers it too: an org registered by
-      # the pull request has no datasets in the base branch's cache, so an
-      # offline preview could only skip it.
+      # New sources and newly registered pipelines or orgs can need data
+      # missing from the cache. Keep transport-only changes offline.
       - name: Select data mode
         id: data-mode
         run: |
           if git diff --quiet \
             "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}" \
-            -- src/hiero_analytics/data_sources/models.py \
-               src/hiero_analytics/data_sources/github_ingest \
-               src/hiero_analytics/data_sources/governance_config.py \
-               src/hiero_analytics/data_sources/queries.py \
-               src/hiero_analytics/data_sources/queries \
+            -- ':(glob)src/hiero_analytics/data_sources/**/*.py' \
+               ':(exclude)src/hiero_analytics/data_sources/github_client.py' \
+               ':(exclude)src/hiero_analytics/data_sources/pagination.py' \
+               ':(exclude)src/hiero_analytics/data_sources/adaptive_limiter.py' \
+               src/hiero_analytics/pipelines/__init__.py \
                src/hiero_analytics/config/orgs.py; then
             echo "offline=1" >> "$GITHUB_OUTPUT"
           else
+            # A failed diff must not silently enable network access.
+            status=$?
+            if [ "$status" -ne 1 ]; then exit "$status"; fi
             echo "offline=0" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build analytics data
+        timeout-minutes: 25
         env:
           GITHUB_TOKEN: ${{ github.token }}
           HIERO_ANALYTICS_OFFLINE: ${{ steps.data-mode.outputs.offline }}
