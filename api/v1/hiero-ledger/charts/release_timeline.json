@@ -39,8 +39,8 @@
   }
  ],
  "categories": [
-  "hiero-mirror-node",
   "hiero-block-node",
+  "hiero-mirror-node",
   "solo",
   "hiero-cryptography",
   "hiero-consensus-node",
@@ -55,9 +55,9 @@
   "hiero-sdk-tck",
   "hiero-sdk-python",
   "hiero-sdk-cpp",
-  "hiero-sdk-rust",
   "hiero-sdk-swift",
   "hiero-did-sdk-js",
+  "hiero-sdk-rust",
   "hiero-local-node",
   "hiero-cli",
   "hiero-did-sdk-python",
@@ -69,51 +69,9 @@
  "window": {
   "kind": "trailing",
   "days": 548,
-  "end": "2026-12-24T01:17:48.913017+00:00"
+  "end": "2026-12-27T01:14:34.908838+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-mirror-node",
-   "time": "2025-06-24T21:43:36Z",
-   "tag_name": "v0.133.0-rc1",
-   "type": "prerelease"
-  },
-  {
-   "repo": "solo-charts",
-   "time": "2025-06-25T04:45:11Z",
-   "tag_name": "v0.54.3",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-go",
-   "time": "2025-06-25T11:05:32Z",
-   "tag_name": "v2.65.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-js",
-   "time": "2025-06-25T13:03:38Z",
-   "tag_name": "v2.67.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-java",
-   "time": "2025-06-25T14:26:49Z",
-   "tag_name": "v2.59.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-sdk-rust",
-   "time": "2025-06-26T10:06:47Z",
-   "tag_name": "0.35.0",
-   "type": "release"
-  },
-  {
-   "repo": "solo",
-   "time": "2025-06-26T16:43:59Z",
-   "tag_name": "v0.38.0",
-   "type": "release"
-  },
   {
    "repo": "hiero-consensus-node",
    "time": "2025-06-27T22:44:05Z",
@@ -5119,6 +5077,6 @@
    "type": "release"
   }
  ],
- "generated_at": "2026-12-24T01:17:48.913017+00:00",
+ "generated_at": "2026-12-27T01:14:34.908838+00:00",
  "stale": false
 }

@@ -36,9 +36,7 @@
   "hiero-json-rpc-relay",
   "solo",
   "hiero-block-node",
-  "hiero-consensus-node",
   "hiero-cryptography",
-  "hiero-gradle-conventions",
   "hiero-mirror-node-explorer",
   "hiero-sdk-js",
   "hiero-sdk-tck",
@@ -48,45 +46,9 @@
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-24T01:17:48.913017+00:00"
+  "end": "2026-12-27T01:14:34.908838+00:00"
  },
  "rows": [
-  {
-   "repo": "solo",
-   "time": "2026-11-24T15:38:02Z",
-   "tag_name": "v0.99.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-gradle-conventions",
-   "time": "2026-11-24T19:52:35Z",
-   "tag_name": "v0.7.14",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-consensus-node",
-   "time": "2026-11-24T21:56:57Z",
-   "tag_name": "v0.79.3",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-consensus-node",
-   "time": "2026-11-24T21:57:27Z",
-   "tag_name": "v0.79.4",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-block-node",
-   "time": "2026-11-25T19:09:09Z",
-   "tag_name": "v0.48.0-rc1",
-   "type": "prerelease"
-  },
-  {
-   "repo": "hiero-json-rpc-relay",
-   "time": "2026-11-26T13:15:48Z",
-   "tag_name": "v0.82.4",
-   "type": "release"
-  },
   {
    "repo": "solo-containers",
    "time": "2026-11-27T12:29:55Z",
@@ -220,6 +182,6 @@
    "type": "release"
   }
  ],
- "generated_at": "2026-12-24T01:17:48.913017+00:00",
+ "generated_at": "2026-12-27T01:14:34.908838+00:00",
  "stale": false
 }

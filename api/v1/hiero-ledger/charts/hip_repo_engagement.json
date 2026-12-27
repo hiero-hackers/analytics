@@ -33,7 +33,7 @@
  "window": {
   "kind": "all",
   "days": null,
-  "end": "2026-12-24T01:18:31.794887+00:00"
+  "end": "2026-12-27T01:15:18.053190+00:00"
  },
  "series": [
   {
@@ -58,26 +58,26 @@
   {
    "repo": "hiero-consensus-node",
    "distinct_hips_merged": 40,
-   "matched_prs": 236,
-   "total_prs": 5799
+   "matched_prs": 237,
+   "total_prs": 5803
   },
   {
    "repo": "hiero-mirror-node",
    "distinct_hips_merged": 38,
    "matched_prs": 203,
-   "total_prs": 4035
+   "total_prs": 4036
   },
   {
    "repo": "hiero-sdk-js",
    "distinct_hips_merged": 15,
    "matched_prs": 41,
-   "total_prs": 1333
+   "total_prs": 1335
   },
   {
    "repo": "hiero-sdk-go",
    "distinct_hips_merged": 15,
    "matched_prs": 26,
-   "total_prs": 541
+   "total_prs": 543
   },
   {
    "repo": "solo",
@@ -95,13 +95,13 @@
    "repo": "hiero-mirror-node-explorer",
    "distinct_hips_merged": 13,
    "matched_prs": 18,
-   "total_prs": 1205
+   "total_prs": 1217
   },
   {
    "repo": "hiero-sdk-java",
    "distinct_hips_merged": 13,
    "matched_prs": 28,
-   "total_prs": 718
+   "total_prs": 719
   },
   {
    "repo": "hiero-sdk-cpp",
@@ -131,13 +131,13 @@
    "repo": "hiero-sdk-tck",
    "distinct_hips_merged": 7,
    "matched_prs": 4,
-   "total_prs": 383
+   "total_prs": 384
   },
   {
    "repo": "hiero-block-node",
    "distinct_hips_merged": 5,
    "matched_prs": 13,
-   "total_prs": 1798
+   "total_prs": 1802
   },
   {
    "repo": "hiero-sdk-python",
@@ -149,13 +149,13 @@
    "repo": "hiero-website",
    "distinct_hips_merged": 4,
    "matched_prs": 4,
-   "total_prs": 472
+   "total_prs": 479
   },
   {
    "repo": "hiero-contracts",
    "distinct_hips_merged": 4,
    "matched_prs": 4,
-   "total_prs": 91
+   "total_prs": 93
   },
   {
    "repo": "governance",
@@ -197,7 +197,7 @@
    "repo": "hiero-cryptography",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
-   "total_prs": 423
+   "total_prs": 424
   },
   {
    "repo": "hiero-gradle-conventions",
@@ -221,7 +221,7 @@
    "repo": "solo-containers",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
-   "total_prs": 183
+   "total_prs": 186
   },
   {
    "repo": "heka-identity-platform",
@@ -239,7 +239,7 @@
    "repo": "hiero-solo-action",
    "distinct_hips_merged": 0,
    "matched_prs": 0,
-   "total_prs": 97
+   "total_prs": 99
   },
   {
    "repo": "homebrew-tools",
@@ -308,6 +308,6 @@
    "total_prs": 4
   }
  ],
- "generated_at": "2026-12-24T01:18:31.794887+00:00",
+ "generated_at": "2026-12-27T01:15:18.053190+00:00",
  "stale": false
 }

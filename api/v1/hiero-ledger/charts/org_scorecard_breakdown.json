@@ -97,7 +97,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-24T01:17:05.775233+00:00"
+  "end": "2026-12-27T01:13:44.056184+00:00"
  },
  "rows": [
   {
@@ -461,24 +461,6 @@
    "SAST": 3.0
   },
   {
-   "repo": "hiero-sdk-python",
-   "score": 9.3,
-   "Maintained": 10.0,
-   "Code-Review": 10.0,
-   "CII-Best-Practices": 2.0,
-   "Dangerous-Workflow": 10.0,
-   "Binary-Artifacts": 10.0,
-   "Token-Permissions": 10.0,
-   "Pinned-Dependencies": 9.0,
-   "Fuzzing": 10.0,
-   "License": 10.0,
-   "Signed-Releases": 8.0,
-   "Security-Policy": 10.0,
-   "Branch-Protection": 9.0,
-   "Packaging": 10.0,
-   "SAST": 8.0
-  },
-  {
    "repo": "hiero-gradle-conventions",
    "score": 8.2,
    "Maintained": 10.0,
@@ -569,6 +551,24 @@
    "SAST": 2.0
   },
   {
+   "repo": "hiero-enterprise-java",
+   "score": 8.0,
+   "Maintained": 10.0,
+   "Code-Review": 10.0,
+   "CII-Best-Practices": 2.0,
+   "Dangerous-Workflow": 10.0,
+   "Binary-Artifacts": 10.0,
+   "Token-Permissions": 10.0,
+   "Pinned-Dependencies": 10.0,
+   "Fuzzing": 0.0,
+   "License": 10.0,
+   "Signed-Releases": 0.0,
+   "Security-Policy": 10.0,
+   "Branch-Protection": 4.0,
+   "Packaging": 10.0,
+   "SAST": 8.0
+  },
+  {
    "repo": "hiero-contracts",
    "score": 6.3,
    "Maintained": 10.0,
@@ -641,6 +641,6 @@
    "SAST": 7.0
   }
  ],
- "generated_at": "2026-12-24T01:17:05.775233+00:00",
+ "generated_at": "2026-12-27T01:13:44.056184+00:00",
  "stale": false
 }

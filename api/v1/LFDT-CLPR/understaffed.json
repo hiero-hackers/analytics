@@ -51,10 +51,61 @@
   }
  ],
  "row_count": 2,
- "generated_at": "2026-12-24T01:19:41.881913+00:00",
+ "generated_at": "2026-12-27T01:16:45.565080+00:00",
  "stale": false,
  "periods": {
   "7d": [
+   {
+    "repo": "clpr-e2e",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 24,
+    "triage": 0
+   },
+   {
+    "repo": "clpr-smart-contracts",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 15,
+    "triage": 0
+   },
+   {
+    "repo": "clpr-endpoint",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 10,
+    "triage": 0
+   },
+   {
+    "repo": "clpr-website",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 7,
+    "triage": 0
+   },
+   {
+    "repo": "clpr-spec",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 6,
+    "triage": 6
+   },
+   {
+    "repo": ".github",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 0,
+    "triage": 0
+   },
+   {
+    "repo": "governance",
+    "maintainers": 3,
+    "active_maintainers": 0,
+    "committers": 0,
+    "triage": 0
+   }
+  ],
+  "30d": [
    {
     "repo": "clpr-e2e",
     "maintainers": 3,
@@ -95,50 +146,6 @@
     "maintainers": 3,
     "active_maintainers": 0,
     "committers": 0,
-    "triage": 0
-   },
-   {
-    "repo": "clpr-spec",
-    "maintainers": 3,
-    "active_maintainers": 1,
-    "committers": 6,
-    "triage": 6
-   }
-  ],
-  "30d": [
-   {
-    "repo": "clpr-e2e",
-    "maintainers": 3,
-    "active_maintainers": 0,
-    "committers": 24,
-    "triage": 0
-   },
-   {
-    "repo": "clpr-smart-contracts",
-    "maintainers": 3,
-    "active_maintainers": 0,
-    "committers": 15,
-    "triage": 0
-   },
-   {
-    "repo": "clpr-endpoint",
-    "maintainers": 3,
-    "active_maintainers": 0,
-    "committers": 10,
-    "triage": 0
-   },
-   {
-    "repo": "governance",
-    "maintainers": 3,
-    "active_maintainers": 0,
-    "committers": 0,
-    "triage": 0
-   },
-   {
-    "repo": "clpr-website",
-    "maintainers": 3,
-    "active_maintainers": 1,
-    "committers": 7,
     "triage": 0
    },
    {
