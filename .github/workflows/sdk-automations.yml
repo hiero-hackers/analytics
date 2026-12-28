@@ -1,7 +1,5 @@
 # The workflow that runs sdk-automations in this repository. The Action reads the
-# repository's config through the API, so there is NO checkout step here, ever:
-# a pull_request_target job that checks out the head would run a fork's code
-# with this repository's token.
+# repository's config through the API, so there is NO checkout step here, ever.
 name: sdk-automations
 
 on:
@@ -9,18 +7,9 @@ on:
     types: [opened, labeled, unlabeled, closed, reopened, assigned, unassigned]
   issue_comment:
     types: [created]
-  pull_request_target:
-    types:
-      [
-        opened,
-        synchronize,
-        reopened,
-        ready_for_review,
-        converted_to_draft,
-        closed,
-        labeled,
-        unlabeled,
-      ]
+  # No pull_request_target trigger: GitHub refuses it on a public repository unless an Actions
+  # policy allows it, so every such run ended as a startup failure. The hourly sweep reaches
+  # pull requests instead.
   schedule:
     - cron: "17 * * * *"
 
@@ -44,7 +33,7 @@ jobs:
         with:
           egress-policy: audit
 
-      # Pinned to the v0.1.6 release commit; bump the SHA to take a new release.
-      - uses: hiero-hackers/sdk-automations@502dd1032e2b4b32b4abb8234ce1b4d50749e5bb # v0.1.6
+      # Pinned to the v0.1.7 release commit; bump the SHA to take a new release.
+      - uses: hiero-hackers/sdk-automations@47f0f0e330b80e096aaadf1e5e7971df77c9b964 # v0.1.7
         with:
           arm-writes: "true"
