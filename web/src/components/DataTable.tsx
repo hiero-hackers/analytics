@@ -13,7 +13,7 @@
  * purely about what reaches the DOM.
  */
 
-import { useRef, type ReactNode } from 'react';
+import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, SearchIcon, XIcon } from 'lucide-react';
@@ -40,6 +40,59 @@ const ROW_HEIGHT = 49;
 const align = (numeric?: boolean) => (numeric ? 'text-right tabular-nums' : undefined);
 /** Keep the first column in view whenever the table scrolls horizontally. */
 const STICKY_FIRST = 'sticky left-0 z-10';
+
+/** Reserve the actual pinned width for native keyboard-focus scrolling. */
+function measurePinnedColumn(header: HTMLTableCellElement | null) {
+  const container = header?.closest<HTMLElement>('[data-slot="table-container"]');
+  if (!header || !container) return;
+  const measure = () => {
+    // Include the focus ring, not just the button's border box.
+    container.style.setProperty(
+      '--pinned-column-width',
+      `${Math.ceil(header.getBoundingClientRect().width) + 2}px`,
+    );
+  };
+  measure();
+  const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+  observer?.observe(header);
+  return () => {
+    observer?.disconnect();
+    container.style.removeProperty('--pinned-column-width');
+  };
+}
+
+/** Native Tab scrolling can treat a control behind a sticky cell as visible. */
+function revealTableFocus(event: KeyboardEvent<HTMLTableElement>) {
+  if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+  const table = event.currentTarget;
+  const previous = event.target;
+  // Let the browser move focus and perform its normal scrolling first. Only
+  // adjust the horizontal table offset if the newly focused control is clipped.
+  requestAnimationFrame(() => {
+    const target = document.activeElement;
+    if (
+      !(target instanceof HTMLElement) ||
+      target === previous ||
+      !table.contains(target) ||
+      document.documentElement.dataset.printing === 'true'
+    )
+      return;
+    const container = table.closest<HTMLElement>('[data-slot="table-container"]');
+    const cell = target.closest('th, td');
+    const pinned = cell?.parentElement?.firstElementChild;
+    if (!container || !pinned || pinned === cell || container.scrollWidth <= container.clientWidth)
+      return;
+    const left = pinned.getBoundingClientRect().right + 2;
+    const right =
+      container.getBoundingClientRect().left + container.clientLeft + container.clientWidth - 2;
+    if (left >= right) return;
+    const rect = target.getBoundingClientRect();
+    // A control wider than the available space should still reveal its start.
+    if (rect.left < left) container.scrollLeft += rect.left - left;
+    else if (rect.right > right)
+      container.scrollLeft += Math.min(rect.right - right, rect.left - left);
+  });
+}
 const OVERSCAN = 12;
 /** Below this, a table renders whole — the DOM cost is already negligible. */
 export const VIRTUALIZE_ABOVE = 100;
@@ -151,8 +204,9 @@ export function DataTable({
       </div>
       <Table
         containerRef={scrollRef}
+        onKeyDown={printing ? undefined : revealTableFocus}
         // Capped height so a long table never traps the page scroll.
-        containerClassName="max-h-[min(520px,60dvh)] overflow-auto rounded-lg border"
+        containerClassName="scroll-pl-[var(--pinned-column-width,0px)] max-h-[min(520px,60dvh)] overflow-auto rounded-lg border print:scroll-pl-0"
       >
         <TableHeader className="sticky top-0 z-20">
           {table.getHeaderGroups().map((headerGroup) => (
@@ -172,6 +226,7 @@ export function DataTable({
                 return (
                   <TableHead
                     key={header.id}
+                    ref={!printing && index === 0 ? measurePinnedColumn : undefined}
                     data-numeric={numeric || undefined}
                     aria-sort={
                       sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
@@ -259,7 +314,7 @@ export function DataTable({
           {visibleRows.map((row, index) => (
             <TableRow
               key={row.id}
-              className="border-row-line even:bg-muted/20 hover:bg-link/5"
+              className="group/row border-row-line even:bg-muted/20 hover:bg-link/5"
               hidden={printing && index >= printRowLimit}
               data-index={virtualized ? virtualRows[index].index : index}
               ref={virtualized ? virtualizer.measureElement : undefined}
@@ -277,7 +332,14 @@ export function DataTable({
                     className={cn(
                       'px-4 py-2.5',
                       align(numeric),
-                      cellIndex === 0 && ['font-medium bg-card', STICKY_FIRST],
+                      cellIndex === 0 && [
+                        // Use the same tints as the row, composited over the opaque card.
+                        'font-medium bg-card transition-colors',
+                        'group-even/row:bg-[color-mix(in_srgb,var(--raise)_20%,var(--surface))]',
+                        'group-hover/row:bg-[color-mix(in_srgb,var(--link)_5%,var(--surface))]',
+                        'group-not-last/row:shadow-[inset_0_-1px_0_var(--row-line)]',
+                        STICKY_FIRST,
+                      ],
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
