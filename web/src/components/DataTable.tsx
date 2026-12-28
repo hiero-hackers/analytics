@@ -38,8 +38,8 @@ const ROW_HEIGHT = 49;
 
 /** Text reads left, numbers right in tabular figures so their digits line up. */
 const align = (numeric?: boolean) => (numeric ? 'text-right tabular-nums' : undefined);
-/** On narrow screens the first column stays in view; its cells need an opaque background. */
-const STICKY_FIRST = 'max-md:sticky max-md:left-0 max-md:z-10';
+/** Keep the first column in view whenever the table scrolls horizontally. */
+const STICKY_FIRST = 'sticky left-0 z-10';
 const OVERSCAN = 12;
 /** Below this, a table renders whole — the DOM cost is already negligible. */
 export const VIRTUALIZE_ABOVE = 100;
@@ -177,10 +177,10 @@ export function DataTable({
                       sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
                     }
                     className={cn(
-                      'h-10 border-b bg-muted/85 px-4 text-xs font-medium backdrop-blur-sm',
+                      'h-10 border-b px-4 text-xs font-medium',
                       sorted ? 'text-foreground' : 'text-muted-foreground',
                       align(numeric),
-                      index === 0 && STICKY_FIRST,
+                      index === 0 ? [STICKY_FIRST, 'bg-muted'] : 'bg-muted/85 backdrop-blur-sm',
                     )}
                   >
                     {printing && (
@@ -277,7 +277,7 @@ export function DataTable({
                     className={cn(
                       'px-4 py-2.5',
                       align(numeric),
-                      cellIndex === 0 && ['font-medium max-md:bg-card', STICKY_FIRST],
+                      cellIndex === 0 && ['font-medium bg-card', STICKY_FIRST],
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
