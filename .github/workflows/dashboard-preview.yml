@@ -77,6 +77,7 @@ jobs:
           if git diff --quiet \
             "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}" \
             -- ':(glob)src/hiero_analytics/data_sources/**/*.py' \
+               ':(glob)src/hiero_analytics/data_sources/**/*.graphql' \
                ':(exclude)src/hiero_analytics/data_sources/github_client.py' \
                ':(exclude)src/hiero_analytics/data_sources/pagination.py' \
                ':(exclude)src/hiero_analytics/data_sources/adaptive_limiter.py' \
