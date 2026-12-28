@@ -57,6 +57,12 @@ jobs:
           restore-keys: |
             analytics-datasets-
 
+      # A restored manifest describes a previous run, even on a rerun of the
+      # same commit. Keep the datasets, but require this run to write its own.
+      - name: Clear restored snapshot manifest
+        id: clear-snapshot
+        run: rm -f outputs/data/datasets/SNAPSHOT.json
+
       # Ingestion changes need a live fetch because the base-branch datasets may
       # not contain new fields. Only recent records will carry newly-added fields;
       # historical backfill remains the scheduled refresh workflow's responsibility.
@@ -85,6 +91,7 @@ jobs:
           fi
 
       - name: Build analytics data
+        id: analytics
         timeout-minutes: 25
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -93,6 +100,33 @@ jobs:
         # breaks for any org fails it (the scheduled refresh tolerates
         # extra-org failures instead).
         run: uv run hiero-analytics all --strict
+
+      - name: Report preview status
+        if: ${{ !cancelled() }}
+        env:
+          OFFLINE: ${{ steps.data-mode.outputs.offline }}
+          ANALYTICS_OUTCOME: ${{ steps.analytics.outcome }}
+          SNAPSHOT_RESET: ${{ steps.clear-snapshot.outcome }}
+        run: |
+          case "$OFFLINE" in
+            1) mode=offline ;;
+            0) mode=online ;;
+            *) mode=unselected ;;
+          esac
+          {
+            printf '## Preview status\n\nMode: **%s**. Analytics step: **%s**.\n\n' "$mode" "$ANALYTICS_OUTCOME"
+            if [ "$SNAPSHOT_RESET" = success ] && [ -f outputs/data/datasets/SNAPSHOT.json ] &&
+              python -m json.tool outputs/data/datasets/SNAPSHOT.json >/dev/null; then
+              echo 'Fresh snapshot manifest produced.'
+            else
+              echo '**Snapshot manifest unavailable. Input availability is unknown.**'
+            fi
+            if [ -f outputs/data/api/v1/manifest.json ]; then
+              echo 'Data API manifest present; refer to the analytics outcome and data availability above.'
+            else
+              echo '**Data API manifest unavailable. The preview may be an app shell only.**'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Node
         if: ${{ !cancelled() }}
@@ -112,6 +146,8 @@ jobs:
       # reviewers get the partial site instead of nothing.
       - name: Build preview site
         if: ${{ !cancelled() }}
+        env:
+          SNAPSHOT_RESET: ${{ steps.clear-snapshot.outcome }}
         run: |
           npm ci --prefix web
           npm run build --prefix web
@@ -124,6 +160,12 @@ jobs:
             cp -R outputs/data/api preview/data/api
           else
             echo "::warning::no data API produced; preview carries the app shell only"
+          fi
+          # Include provenance, not the raw cached datasets. Never ship a
+          # restored or partially-written manifest as evidence of this run.
+          if [ "$SNAPSHOT_RESET" = success ] && [ -f outputs/data/datasets/SNAPSHOT.json ] &&
+            python -m json.tool outputs/data/datasets/SNAPSHOT.json >/dev/null; then
+            cp outputs/data/datasets/SNAPSHOT.json preview/data/SNAPSHOT.json
           fi
           # The app loads its data over HTTP, so the artifact can't be opened
           # straight from the filesystem. README.txt names the one command that

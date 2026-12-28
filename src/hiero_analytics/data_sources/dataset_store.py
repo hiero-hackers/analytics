@@ -93,6 +93,11 @@ _touched_datasets: set[Path] = set()
 # refresh budget twice. See start_run().
 _refreshed_this_run: set[Path] = set()
 
+# Only actual offline requests are recorded: an online cache miss is normal
+# and can be repaired by fetching. Keep a missing result even if a pipeline
+# catches the exception and skips an optional output.
+_offline_datasets: dict[str, str] = {}
+
 # How much of a file to inspect when deciding whether it is one of ours.
 _DATASET_PREFIX_BYTES = 256
 
@@ -132,7 +137,7 @@ def touched_datasets() -> frozenset[Path]:
 def forget_touched_datasets() -> None:
     """Clear the touch record (tests; a process runs the pipelines once)."""
     _touched_datasets.clear()
-    _refreshed_this_run.clear()
+    start_run()
 
 
 def start_run() -> None:
@@ -143,6 +148,28 @@ def start_run() -> None:
     calls it between them.
     """
     _refreshed_this_run.clear()
+    _offline_datasets.clear()
+
+
+def offline_dataset_availability() -> dict[str, str]:
+    """Status of datasets actually requested offline in this run."""
+    return dict(sorted(_offline_datasets.items()))
+
+
+def _record_offline_read(path: Path, records: list | None) -> None:
+    """Record unavailable, valid-empty and populated inputs at the replay boundary."""
+    if records is None:
+        _offline_datasets[path.name] = "missing_or_incompatible"
+    else:
+        _offline_datasets.setdefault(path.name, "available" if records else "empty")
+
+
+def _offline_records(path: Path, records: list[T] | None, message: str) -> list[T]:
+    """Record the replay result and preserve the existing missing-data exception."""
+    _record_offline_read(path, records)
+    if records is None:
+        raise OfflineDatasetMissingError(message)
+    return records
 
 
 def _record_touch(path: Path) -> None:
@@ -514,7 +541,7 @@ def _load_stored(path: Path, model_class: type, schema_version: int = DEFAULT_SC
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):  # fmt: skip
         return None
-    if payload.get("version") != DATASET_VERSION:
+    if not isinstance(payload, dict) or payload.get("version") != DATASET_VERSION:
         return None
     stored_schema = payload.get("schema", DEFAULT_SCHEMA_VERSION)
     if stored_schema != schema_version:
@@ -527,7 +554,7 @@ def _load_stored(path: Path, model_class: type, schema_version: int = DEFAULT_SC
         )
         return None
     raw_through = payload.get("fetched_through")
-    if not isinstance(raw_through, str):
+    if not isinstance(raw_through, str) or not isinstance(payload.get("records"), list):
         return None
     # A corrupted/partially-written dataset (bad record shapes, unparseable
     # timestamp) is treated as a cache miss rather than crashing the fetch — the
@@ -564,6 +591,8 @@ def load_dataset(  # noqa: UP047
 ) -> tuple[list[T], datetime] | None:
     """Load ``(records, fetched_through)``, or None if absent or incompatible."""
     stored = _load_stored(path, model_class, schema_version)
+    if offline_mode_enabled():
+        _record_offline_read(path, None if stored is None else stored.records)
     return None if stored is None else (stored.records, stored.fetched_through)
 
 
@@ -668,9 +697,9 @@ def fetch_incremental(  # noqa: UP047
     stored = _load_stored(path, model_class, schema_version)
     state = None if stored is None else (stored.records, stored.fetched_through)
     if offline_mode_enabled():
-        if state is None:
-            raise OfflineDatasetMissingError(f"Offline mode requires a valid cached dataset at {path}")
-        records, _ = state
+        records = _offline_records(
+            path, None if state is None else state[0], f"Offline mode requires a valid cached dataset at {path}"
+        )
         logger.info("Reusing offline dataset %s (%d records)", path, len(records))
         return records
     last_full_at = stored.last_full_at if stored is not None else None
@@ -1019,10 +1048,11 @@ def fetch_incremental_by_repo(  # noqa: UP047
     current = now or datetime.now(UTC)
     stored = _load_stored(path, model_class, schema_version)
     if offline_mode_enabled():
-        if stored is None:
-            raise OfflineDatasetMissingError(f"Offline mode requires a valid cached dataset at {path}")
-        logger.info("Reusing offline dataset %s (%d records)", path, len(stored.records))
-        return stored.records
+        records = _offline_records(
+            path, None if stored is None else stored.records, f"Offline mode requires a valid cached dataset at {path}"
+        )
+        logger.info("Reusing offline dataset %s (%d records)", path, len(records))
+        return records
     if stored is not None and path.resolve() in _refreshed_this_run:
         logger.info(
             "Dataset %s was already refreshed this run; reusing it (%d records)", path.name, len(stored.records)
