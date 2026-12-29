@@ -472,7 +472,7 @@
      "label": "Explicit Permissions",
      "status": "pass",
      "evidence": "All 11 workflow(s) have explicit GitHub Actions permissions coverage.",
-     "location": ".github/workflows/cflite_pr.yml:3; .github/workflows/cflite_pr.yml:17; .github/workflows/codeql.yml:3; .github/workflows/codeql.yml:20; .github/workflows/dashboard-preview-comment.yml:20; .github/workflows/dashboard-preview.yml:12; .github/workflows/dependency-review.yml:11; .github/workflows/lint.yml:11; .github/workflows/refresh-affiliations.yml:16; .github/workflows/refresh-affiliations.yml:28; .github/workflows/scorecard.yml:15; .github/workflows/scorecard.yml:21; .github/workflows/sdk-automations.yml:27; .github/workflows/test.yml:11; .github/workflows/update-analytics.yml:25; .github/workflows/update-analytics.yml:212; .github/workflows/update-analytics.yml:318"
+     "location": ".github/workflows/cflite_pr.yml:3; .github/workflows/cflite_pr.yml:17; .github/workflows/codeql.yml:3; .github/workflows/codeql.yml:20; .github/workflows/dashboard-preview-comment.yml:20; .github/workflows/dashboard-preview.yml:12; .github/workflows/dependency-review.yml:11; .github/workflows/lint.yml:11; .github/workflows/refresh-affiliations.yml:16; .github/workflows/refresh-affiliations.yml:28; .github/workflows/scorecard.yml:15; .github/workflows/scorecard.yml:21; .github/workflows/sdk-automations.yml:16; .github/workflows/test.yml:11; .github/workflows/update-analytics.yml:25; .github/workflows/update-analytics.yml:212; .github/workflows/update-analytics.yml:318"
     },
     {
      "key": "repository_security_configuration",
@@ -974,6 +974,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-12-28T01:20:56.382573+00:00",
+ "generated_at": "2026-12-29T01:20:17.569894+00:00",
  "stale": false
 }

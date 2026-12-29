@@ -669,14 +669,14 @@
      "label": "Actions SHA Pinned",
      "status": "fail",
      "evidence": "Found 5 GitHub Actions reference(s) that are not pinned to a full commit SHA: ./.github/workflows/zxc-compile-explorer-code.yaml, ./.github/workflows/zxc-compile-explorer-code.yaml, ./.github/workflows/zxc-compile-explorer-code.yaml, ./.github/workflows/zxc-release-explorer-docker-container.yaml, ./.github/workflows/zxc-release-explorer-helm-chart.yaml",
-     "location": ".github/workflows/flow-pull-request-checks.yaml:24; .github/workflows/flow-pull-request-checks.yaml:35; .github/workflows/flow-pull-request-checks.yaml:49; .github/workflows/flow-release-explorer.yaml:108; .github/workflows/flow-release-explorer.yaml:121"
+     "location": ".github/workflows/flow-pull-request-checks.yaml:24; .github/workflows/flow-pull-request-checks.yaml:35; .github/workflows/flow-pull-request-checks.yaml:49; .github/workflows/flow-release-explorer.yaml:113; .github/workflows/flow-release-explorer.yaml:126"
     },
     {
      "key": "explicit_permissions",
      "label": "Explicit Permissions",
      "status": "pass",
      "evidence": "All 6 workflow(s) have explicit GitHub Actions permissions coverage.",
-     "location": ".github/workflows/flow-pull-request-checks.yaml:14; .github/workflows/flow-pull-request-checks.yaml:25; .github/workflows/flow-pull-request-checks.yaml:36; .github/workflows/flow-pull-request-checks.yaml:50; .github/workflows/flow-pull-request-formatting.yaml:15; .github/workflows/flow-pull-request-formatting.yaml:26; .github/workflows/flow-release-explorer.yaml:20; .github/workflows/flow-release-explorer.yaml:32; .github/workflows/flow-release-explorer.yaml:109; .github/workflows/flow-release-explorer.yaml:122; .github/workflows/zxc-compile-explorer-code.yaml:30; .github/workflows/zxc-compile-explorer-code.yaml:40; .github/workflows/zxc-release-explorer-docker-container.yaml:18; .github/workflows/zxc-release-explorer-docker-container.yaml:28; .github/workflows/zxc-release-explorer-helm-chart.yaml:15; .github/workflows/zxc-release-explorer-helm-chart.yaml:29"
+     "location": ".github/workflows/flow-pull-request-checks.yaml:14; .github/workflows/flow-pull-request-checks.yaml:25; .github/workflows/flow-pull-request-checks.yaml:36; .github/workflows/flow-pull-request-checks.yaml:50; .github/workflows/flow-pull-request-formatting.yaml:15; .github/workflows/flow-pull-request-formatting.yaml:26; .github/workflows/flow-release-explorer.yaml:20; .github/workflows/flow-release-explorer.yaml:32; .github/workflows/flow-release-explorer.yaml:114; .github/workflows/flow-release-explorer.yaml:127; .github/workflows/zxc-compile-explorer-code.yaml:30; .github/workflows/zxc-compile-explorer-code.yaml:40; .github/workflows/zxc-release-explorer-docker-container.yaml:18; .github/workflows/zxc-release-explorer-docker-container.yaml:28; .github/workflows/zxc-release-explorer-helm-chart.yaml:15; .github/workflows/zxc-release-explorer-helm-chart.yaml:29"
     },
     {
      "key": "repository_security_configuration",
@@ -1586,6 +1586,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-12-28T01:19:30.625601+00:00",
+ "generated_at": "2026-12-29T01:16:41.303906+00:00",
  "stale": false
 }

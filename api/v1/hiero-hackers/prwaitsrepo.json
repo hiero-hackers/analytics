@@ -66,15 +66,15 @@
  "rows": [
   {
    "repo": "hiero-hackers/analytics",
-   "merged_prs": 159,
-   "eligible_prs": 159,
+   "merged_prs": 161,
+   "eligible_prs": 161,
    "incomplete_prs": 0,
-   "reviewed_prs": 158,
+   "reviewed_prs": 160,
    "reviewed_share": 99.4,
    "median_hours_to_first_review": 5.2,
-   "p90_hours_to_first_review": 86.1,
+   "p90_hours_to_first_review": 84.2,
    "median_hours_to_merge": 14.0,
-   "p90_hours_to_merge": 329.9
+   "p90_hours_to_merge": 327.9
   },
   {
    "repo": "hiero-hackers/governance",
@@ -234,42 +234,42 @@
   },
   {
    "repo": "hiero-hackers/sdk-automations",
-   "merged_prs": 153,
-   "eligible_prs": 153,
+   "merged_prs": 157,
+   "eligible_prs": 157,
    "incomplete_prs": 0,
-   "reviewed_prs": 119,
-   "reviewed_share": 77.8,
-   "median_hours_to_first_review": 3.7,
-   "p90_hours_to_first_review": 36.2,
-   "median_hours_to_merge": 3.7,
-   "p90_hours_to_merge": 89.7
+   "reviewed_prs": 123,
+   "reviewed_share": 78.3,
+   "median_hours_to_first_review": 3.9,
+   "p90_hours_to_first_review": 53.8,
+   "median_hours_to_merge": 4.0,
+   "p90_hours_to_merge": 121.1
   }
  ],
  "row_count": 15,
- "generated_at": "2026-12-28T01:20:21.572655+00:00",
+ "generated_at": "2026-12-29T01:19:23.806591+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
     "repo": "hiero-hackers/analytics",
-    "merged_prs": 11,
-    "eligible_prs": 11,
+    "merged_prs": 13,
+    "eligible_prs": 13,
     "incomplete_prs": 0,
-    "reviewed_prs": 11,
+    "reviewed_prs": 13,
     "reviewed_share": 100.0,
     "median_hours_to_first_review": 5.6,
-    "p90_hours_to_first_review": 10.1,
+    "p90_hours_to_first_review": 46.5,
     "median_hours_to_merge": 8.0,
-    "p90_hours_to_merge": 338.0
+    "p90_hours_to_merge": 281.5
    },
    {
     "repo": "hiero-hackers/sdk-automations",
-    "merged_prs": 3,
-    "eligible_prs": 3,
+    "merged_prs": 7,
+    "eligible_prs": 7,
     "incomplete_prs": 0,
-    "reviewed_prs": 3,
+    "reviewed_prs": 7,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 25.9,
+    "median_hours_to_first_review": 53.9,
     "p90_hours_to_first_review": null,
     "median_hours_to_merge": 1072.1,
     "p90_hours_to_merge": null
@@ -278,15 +278,15 @@
   "30d": [
    {
     "repo": "hiero-hackers/analytics",
-    "merged_prs": 16,
-    "eligible_prs": 16,
+    "merged_prs": 17,
+    "eligible_prs": 17,
     "incomplete_prs": 0,
-    "reviewed_prs": 16,
+    "reviewed_prs": 17,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 6.4,
-    "p90_hours_to_first_review": 26.0,
-    "median_hours_to_merge": 13.0,
-    "p90_hours_to_merge": 275.1
+    "median_hours_to_first_review": 5.6,
+    "p90_hours_to_first_review": 39.7,
+    "median_hours_to_merge": 10.2,
+    "p90_hours_to_merge": 262.5
    },
    {
     "repo": "hiero-hackers/hiero-enterprise-js",
@@ -302,29 +302,29 @@
    },
    {
     "repo": "hiero-hackers/sdk-automations",
-    "merged_prs": 6,
-    "eligible_prs": 6,
+    "merged_prs": 10,
+    "eligible_prs": 10,
     "incomplete_prs": 0,
-    "reviewed_prs": 6,
+    "reviewed_prs": 10,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 29.9,
-    "p90_hours_to_first_review": null,
+    "median_hours_to_first_review": 43.9,
+    "p90_hours_to_first_review": 1033.4,
     "median_hours_to_merge": 513.8,
-    "p90_hours_to_merge": null
+    "p90_hours_to_merge": 1113.0
    }
   ],
   "365d": [
    {
     "repo": "hiero-hackers/analytics",
-    "merged_prs": 159,
-    "eligible_prs": 159,
+    "merged_prs": 161,
+    "eligible_prs": 161,
     "incomplete_prs": 0,
-    "reviewed_prs": 158,
+    "reviewed_prs": 160,
     "reviewed_share": 99.4,
     "median_hours_to_first_review": 5.2,
-    "p90_hours_to_first_review": 86.1,
+    "p90_hours_to_first_review": 84.2,
     "median_hours_to_merge": 14.0,
-    "p90_hours_to_merge": 329.9
+    "p90_hours_to_merge": 327.9
    },
    {
     "repo": "hiero-hackers/governance",
@@ -484,15 +484,15 @@
    },
    {
     "repo": "hiero-hackers/sdk-automations",
-    "merged_prs": 153,
-    "eligible_prs": 153,
+    "merged_prs": 157,
+    "eligible_prs": 157,
     "incomplete_prs": 0,
-    "reviewed_prs": 119,
-    "reviewed_share": 77.8,
-    "median_hours_to_first_review": 3.7,
-    "p90_hours_to_first_review": 36.2,
-    "median_hours_to_merge": 3.7,
-    "p90_hours_to_merge": 89.7
+    "reviewed_prs": 123,
+    "reviewed_share": 78.3,
+    "median_hours_to_first_review": 3.9,
+    "p90_hours_to_first_review": 53.8,
+    "median_hours_to_merge": 4.0,
+    "p90_hours_to_merge": 121.1
    }
   ]
  },
