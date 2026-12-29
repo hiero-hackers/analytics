@@ -772,3 +772,65 @@ def test_each_run_starts_with_no_dataset_refreshed(monkeypatch, main_env):
     run_all.main()
 
     assert dataset_store._refreshed_this_run == set()
+
+
+def test_preview_reports_caught_missing_dataset_and_skipped_orgs(monkeypatch, main_env, tmp_path, capsys):
+    """A swallowed offline miss still reaches the manifest and the summary."""
+    from hiero_analytics.data_sources import dataset_store
+
+    monkeypatch.setattr(run_all, "offline_mode_enabled", lambda: True)
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+
+    # The missing dataset is optional to this runner, just like an offline
+    # SBOM pipeline on an older baseline. No network calls should occur.
+    def runner(org):
+        try:
+            dataset_store.load_or_fetch("inventory", org, dict, lambda: pytest.fail("unexpected fetch"))
+        except dataset_store.OfflineDatasetMissingError:
+            return
+
+    _use(monkeypatch, _pipeline("inventory", runner, offline=True))
+    run_all.main(strict=True)
+
+    manifest = _manifest(main_env)
+    assert manifest["failed_pipelines"] == []
+    availability = manifest["data_availability"]
+    assert availability == {
+        "mode": "offline",
+        "offline_datasets": {f"inventory_{PRIMARY}_all.json": "missing_or_incompatible"},
+        "skipped_offline_orgs": [GOVERNED, PLAIN],
+    }
+    assert run_all.render_availability_markdown(availability) in summary.read_text(encoding="utf-8")
+    assert "Missing or incompatible" in summary.read_text(encoding="utf-8")
+    assert "Warning: Offline data is incomplete" in summary.read_text(encoding="utf-8")
+    assert "::warning title=Analytics pipelines::Offline data is incomplete" in capsys.readouterr().out
+
+
+def test_valid_empty_snapshot_does_not_warn(monkeypatch, main_env, tmp_path, capsys):
+    """An available snapshot with zero records is a legitimate result."""
+    from datetime import UTC, datetime
+
+    from hiero_analytics.data_sources import dataset_store
+
+    monkeypatch.setattr(run_all, "_rendered_orgs", lambda: [PRIMARY])
+    monkeypatch.setattr(run_all, "offline_mode_enabled", lambda: True)
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    path = dataset_store.dataset_path("inventory", PRIMARY)
+    dataset_store.save_dataset(path, [], datetime.now(UTC))
+
+    def runner(org):
+        assert dataset_store.load_dataset(dataset_store.dataset_path("inventory", org), dict)[0] == []
+
+    _use(monkeypatch, _pipeline("inventory", runner, offline=True))
+    run_all.main(strict=True)
+    assert _manifest(main_env)["data_availability"]["offline_datasets"] == {path.name: "empty"}
+    assert "Valid empty offline datasets" in summary.read_text(encoding="utf-8")
+    assert "Offline data is incomplete" not in summary.read_text(encoding="utf-8")
+    assert "::warning" not in capsys.readouterr().out

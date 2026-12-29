@@ -36,6 +36,7 @@ from hiero_analytics.config import paths
 from hiero_analytics.config.logging_config import setup_logging
 from hiero_analytics.data_sources import dataset_health
 from hiero_analytics.data_sources.dataset_store import (
+    offline_dataset_availability,
     offline_mode_enabled,
     prune_untouched_datasets,
     start_run,
@@ -148,7 +149,9 @@ def preflight_org(org: str) -> str | None:
     return None
 
 
-def run_org(org: str, *, primary: bool, fail_fast: bool = False) -> list[str]:
+def run_org(
+    org: str, *, primary: bool, fail_fast: bool = False, skipped_offline_orgs: list[str] | None = None
+) -> list[str]:
     """Run every applicable pipeline for ``org``, isolating failures; the failed labels.
 
     Each pipeline receives the org explicitly (no environment mutation), runs
@@ -157,6 +160,8 @@ def run_org(org: str, *, primary: bool, fail_fast: bool = False) -> list[str]:
     """
     if not primary and offline_mode_enabled() and not _has_cached_datasets(org):
         logger.warning("Offline mode: no cached datasets for %s yet; skipping it (a live run will fetch them)", org)
+        if skipped_offline_orgs is not None:
+            skipped_offline_orgs.append(org)
         return []
 
     if problem := preflight_org(org):
@@ -265,6 +270,42 @@ def render_failures_markdown(failures: list[str], *, tolerated: bool) -> str:
     return "\n".join(lines) + "\n\n"
 
 
+def _availability_warning(availability: dict) -> str | None:
+    """Name known gaps without interpreting an empty dataset as a failure."""
+    missing = sum(state == "missing_or_incompatible" for state in availability["offline_datasets"].values())
+    skipped = len(availability["skipped_offline_orgs"])
+    if not missing and not skipped:
+        return None
+    return (
+        f"Offline data is incomplete: {missing} unavailable dataset(s), {skipped} skipped organisation(s). "
+        "See Data availability in the job summary for details."
+    )
+
+
+def render_availability_markdown(availability: dict) -> str:
+    """Report observed input availability, not a guarantee of complete data."""
+    lines = ["## Data availability", "", f"Mode: **{availability['mode']}**.", ""]
+    if warning := _availability_warning(availability):
+        lines += [f"**Warning: {warning}**", ""]
+    datasets = availability["offline_datasets"]
+    for status, label in (
+        ("missing_or_incompatible", "**Missing or incompatible offline datasets**"),
+        ("empty", "Valid empty offline datasets"),
+        ("available", "Available offline datasets"),
+    ):
+        names = [name for name, result in datasets.items() if result == status]
+        if names:
+            lines += [f"{label}:", "", *(f"- `{name}`" for name in names), ""]
+    if availability["skipped_offline_orgs"]:
+        lines += ["**Organisations skipped: no cached datasets**", ""]
+        lines += [*(f"- `{org}`" for org in availability["skipped_offline_orgs"]), ""]
+    lines += [
+        "Only attempted offline reads are listed. Online runs may reuse cached data; see dataset refresh and pipeline results.",
+        "",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def _annotate(message: str) -> None:
     """Raise a warning annotation on the Actions run page (stdout workflow command)."""
     if os.getenv("GITHUB_ACTIONS"):
@@ -298,8 +339,9 @@ def main(*, fail_fast: bool = False, strict: bool = False) -> None:
             ", ".join(left_out),
         )
     failures: list[str] = []
+    skipped_offline_orgs: list[str] = []
     for index, org in enumerate(orgs):
-        failures += run_org(org, primary=index == 0, fail_fast=fail_fast)
+        failures += run_org(org, primary=index == 0, fail_fast=fail_fast, skipped_offline_orgs=skipped_offline_orgs)
         if fail_fast and failures:
             # The manifest is skipped on this path, but the budget was still spent.
             _write_usage_step_summary(api_usage_summary())
@@ -354,12 +396,19 @@ def main(*, fail_fast: bool = False, strict: bool = False) -> None:
     api_usage = api_usage_summary()
     dataset_refresh = dataset_health.summary(dataset_health.recorded())
     _report_dataset_health(dataset_refresh)
+    availability = {
+        "mode": "offline" if offline_mode_enabled() else "online",
+        "offline_datasets": offline_dataset_availability(),
+        "skipped_offline_orgs": skipped_offline_orgs,
+    }
     try:
         write_snapshot_manifest(
             paths.DATASETS_DIR / SNAPSHOT_MANIFEST_NAME,
+            datasets_dir=paths.DATASETS_DIR,
             failures=list(failures),
             api_usage=api_usage,
             dataset_refresh=dataset_refresh,
+            data_availability=availability,
         )
     except Exception:
         logger.exception("Could not write the snapshot manifest")
@@ -384,6 +433,10 @@ def main(*, fail_fast: bool = False, strict: bool = False) -> None:
     # datasets and makes no GitHub requests of its own.)
     _write_usage_step_summary(api_usage)
     _append_step_summary(dataset_health.render_markdown(dataset_refresh))
+    _append_step_summary(render_availability_markdown(availability))
+    if warning := _availability_warning(availability):
+        logger.warning(warning)
+        _annotate(warning)
     _append_step_summary(render_failures_markdown(failures, tolerated=not blocking))
 
     if blocking:

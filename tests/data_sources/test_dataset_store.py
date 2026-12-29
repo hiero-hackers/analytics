@@ -893,3 +893,53 @@ def test_a_single_file_dataset_counts_consecutive_holds(tmp_path):
     (refresh,) = dataset_health.recorded()
     assert refresh.held == {dataset_health.WHOLE_DATASET: 3}
     assert dataset_health.problems([refresh]) == ["hip: (whole dataset) has been held for 3 runs in a row"]
+
+
+@pytest.mark.parametrize("kind", ["missing", "incompatible", "invalid", "empty", "populated"])
+def test_offline_availability_reports_validated_inputs(monkeypatch, kind):
+    """A valid empty snapshot is not a missing or corrupt one."""
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    path = dataset_store.dataset_path("example", "test-org")
+    if kind != "missing":
+        records = [_rec("a", 1, 1)] if kind == "populated" else []
+        save_dataset(path, records, datetime(2024, 1, 3, tzinfo=UTC))
+        if kind == "incompatible":
+            _rewrite_payload(path, schema=999)
+        elif kind == "invalid":
+            _rewrite_payload(path, records={})
+    dataset_store.start_run()
+
+    def no_fetch():
+        pytest.fail("offline replay attempted a network fetch")
+
+    if kind in {"missing", "incompatible", "invalid"}:
+        with pytest.raises(OfflineDatasetMissingError):
+            load_or_fetch("example", "test-org", _Record, no_fetch)
+        expected = "missing_or_incompatible"
+    else:
+        assert len(load_or_fetch("example", "test-org", _Record, no_fetch)) == (kind == "populated")
+        expected = "available" if kind == "populated" else "empty"
+    assert dataset_store.offline_dataset_availability() == {path.name: expected}
+    dataset_store.start_run()
+    assert dataset_store.offline_dataset_availability() == {}
+
+
+def test_online_cache_miss_is_not_reported_as_missing_offline(monkeypatch):
+    """An online fetch can repair a cache miss; it must not be labelled unavailable."""
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "0")
+    assert load_or_fetch("example", "test-org", _Record, lambda: []) == []
+    assert dataset_store.offline_dataset_availability() == {}
+
+
+def test_direct_offline_load_records_missing_and_empty(monkeypatch):
+    """Snapshot readers that call load_dataset directly also report availability."""
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    missing = dataset_store.dataset_path("missing", "test-org")
+    empty = dataset_store.dataset_path("empty", "test-org")
+    save_dataset(empty, [], datetime(2024, 1, 3, tzinfo=UTC))
+    assert load_dataset(missing, _Record) is None
+    assert load_dataset(empty, _Record)[0] == []
+    assert dataset_store.offline_dataset_availability() == {
+        missing.name: "missing_or_incompatible",
+        empty.name: "empty",
+    }

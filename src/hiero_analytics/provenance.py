@@ -296,6 +296,7 @@ def write_snapshot_manifest(
     run_id: str | None = None,
     api_usage: dict[str, Any] | None = None,
     dataset_refresh: dict[str, Any] | None = None,
+    data_availability: dict[str, Any] | None = None,
 ) -> Path:
     """Write the run manifest that makes an archived dataset snapshot self-describing.
 
@@ -329,6 +330,8 @@ def write_snapshot_manifest(
         manifest["api_usage"] = api_usage
     if dataset_refresh is not None:
         manifest["dataset_refresh"] = dataset_refresh
+    if data_availability is not None:
+        manifest["data_availability"] = data_availability
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     logger.info("Wrote snapshot manifest %s (%d dataset(s))", path, len(datasets))
