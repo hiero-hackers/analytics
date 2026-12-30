@@ -3,6 +3,10 @@ dist-ssr
 coverage
 package-lock.json
 
+# Vendored from the shadcn package; kept byte-for-byte so a refresh is a
+# straight file replace.
+src/shadcn.css
+
 # Playwright staging and local verification artifacts
 .e2e/
 playwright-report/

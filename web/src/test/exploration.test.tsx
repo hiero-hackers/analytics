@@ -163,7 +163,8 @@ describe('Previous-period comparison', () => {
         provenance={provenance}
       />,
     );
-    expect(await screen.findByText(/Feb 26 compared with Jan 26/)).toHaveTextContent(
+    // The apostrophe is optional: newer ICU data writes a two-digit year as "Feb ’26".
+    expect(await screen.findByText(/Feb ’?26 compared with Jan ’?26/)).toHaveTextContent(
       'incomplete current bucket is left out',
     );
     expect(screen.getByLabelText('up 2 from 10')).toHaveTextContent('(+2, +20%)');
