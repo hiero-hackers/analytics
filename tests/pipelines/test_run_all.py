@@ -834,3 +834,41 @@ def test_valid_empty_snapshot_does_not_warn(monkeypatch, main_env, tmp_path, cap
     assert "Valid empty offline datasets" in summary.read_text(encoding="utf-8")
     assert "Offline data is incomplete" not in summary.read_text(encoding="utf-8")
     assert "::warning" not in capsys.readouterr().out
+
+
+def test_offline_summary_names_network_only_and_missing_inputs(monkeypatch, main_env, tmp_path):
+    """Older preview caches skip only affected pipelines, even in strict mode."""
+    from datetime import UTC, datetime
+
+    from hiero_analytics.data_sources import dataset_store
+    from hiero_analytics.data_sources.models import CodeOwnersRecord, RepositoryRecord
+
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    monkeypatch.setattr(run_all, "offline_mode_enabled", dataset_store.offline_mode_enabled)
+    monkeypatch.setattr(paths, "ORG_DATA_DIR", tmp_path / "org")
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    _use(monkeypatch, *(run_all.PIPELINES_BY_NAME[name] for name in ("onboarding", "codeowner_and_runner", "releases")))
+    now = datetime.now(UTC)
+    repo = RepositoryRecord(full_name=f"{PRIMARY}/demo", owner=PRIMARY, name="demo")
+    dataset_store.save_dataset(paths.dataset_path("org_repos", PRIMARY), [repo], now)
+    dataset_store.save_dataset(paths.dataset_path("codeowners", PRIMARY), [CodeOwnersRecord("demo", True)], now)
+    dataset_store.save_dataset(paths.dataset_path("releases", PRIMARY), [], now)
+    paths.dataset_path("runners", PRIMARY).write_text("{}", encoding="utf-8")
+
+    run_all.main(strict=True)
+
+    manifest = _manifest(main_env)
+    assert manifest["failed_pipelines"] == []
+    availability = manifest["data_availability"]
+    assert availability["skipped_offline_pipelines"] == {
+        PRIMARY: {
+            "onboarding": "network-only",
+            "codeowner_and_runner": f"missing or incompatible dataset runners_{PRIMARY}_all.json",
+        }
+    }
+    assert availability["offline_datasets"][f"releases_{PRIMARY}_all.json"] == "empty"
+    assert (paths.ORG_DATA_DIR / PRIMARY / "release_repo_summary.csv").exists()
+    assert not (paths.ORG_DATA_DIR / PRIMARY / "codeowners_report.md").exists()
+    assert run_all.render_availability_markdown(availability) in summary.read_text(encoding="utf-8")
+    assert "Pipelines skipped offline" in summary.read_text(encoding="utf-8")

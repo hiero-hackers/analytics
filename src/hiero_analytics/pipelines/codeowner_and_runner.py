@@ -10,6 +10,7 @@ from hiero_analytics.analysis.codeowner_workflow_analysis import (
 )
 from hiero_analytics.config.paths import ORG
 from hiero_analytics.data_sources.cache import load_records_cache, save_records_cache
+from hiero_analytics.data_sources.dataset_store import fetch_snapshot
 from hiero_analytics.data_sources.github_client import GitHubClient
 from hiero_analytics.data_sources.github_rest import (
     fetch_repo_workflows,
@@ -17,8 +18,7 @@ from hiero_analytics.data_sources.github_rest import (
 )
 from hiero_analytics.data_sources.models import CodeOwnersRecord, RepositoryRecord, RunnerRecord
 from hiero_analytics.export.save import save_dataframe
-from hiero_analytics.pipelines._shared import org_context
-from hiero_analytics.pipelines.scorecard import fetch_org_repos
+from hiero_analytics.pipelines._shared import fetch_org_repos, org_context
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +123,11 @@ def main(org: str = ORG) -> None:
         logger.warning("No repositories found for org: %s", org)
         return
 
-    codeowners = get_codeowners_for_repos(client, org, repos)
+    # Read both inputs before publishing either half of the report.
+    codeowners = fetch_snapshot(
+        "codeowners", org, CodeOwnersRecord, lambda: get_codeowners_for_repos(client, org, repos)
+    )
+    runners = fetch_snapshot("runners", org, RunnerRecord, lambda: get_workflow_for_repos(client, org, repos))
 
     codeowners_summary_df = prepare_org_codeowners_summary(codeowners)
     if not codeowners_summary_df.empty:
@@ -138,8 +142,6 @@ def main(org: str = ORG) -> None:
     # Per-repository CODEOWNERS presence is a boolean, which a bar chart
     # encodes badly (41 identical bars, each solid one colour). It ships as a
     # table section instead, where the missing repos are named and filterable.
-
-    runners = get_workflow_for_repos(client, org, repos)
 
     runners_df = runner_records_to_dataframe(runners)
     if not runners_df.empty:

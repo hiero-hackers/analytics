@@ -36,6 +36,7 @@ from hiero_analytics.config import paths
 from hiero_analytics.config.logging_config import setup_logging
 from hiero_analytics.data_sources import dataset_health
 from hiero_analytics.data_sources.dataset_store import (
+    OfflineSnapshotMissingError,
     offline_dataset_availability,
     offline_mode_enabled,
     prune_untouched_datasets,
@@ -83,7 +84,7 @@ def _belongs_to_any(orgs: set[str]) -> Callable[[Path], bool]:
     return lambda path: any(slug in path.name for slug in slugs)
 
 
-def pipelines_for(org: str, *, primary: bool) -> list[Pipeline]:
+def pipelines_for(org: str, *, primary: bool, skipped: dict[str, str] | None = None) -> list[Pipeline]:
     """The default-run pipelines that apply to ``org``, in registry order.
 
     A pipeline applies when the org's profile has every capability it
@@ -93,18 +94,17 @@ def pipelines_for(org: str, *, primary: bool) -> list[Pipeline]:
     capabilities = org_registry.capabilities_of(org)
     offline = offline_mode_enabled()
     selected: list[Pipeline] = []
-    skipped_offline: list[str] = []
     for pipeline in default_run_pipelines():
         if pipeline.repo_scoped and not primary:
             continue
         if not pipeline.requires <= capabilities:
             continue
         if offline and not pipeline.offline:
-            skipped_offline.append(pipeline.name)
+            logger.info("Offline mode: skipping network-only pipeline %s for %s", pipeline.name, org)
+            if skipped is not None:
+                skipped[pipeline.name] = "network-only"
             continue
         selected.append(pipeline)
-    if skipped_offline:
-        logger.info("Offline mode: skipping network-only pipelines for %s: %s", org, ", ".join(skipped_offline))
     return selected
 
 
@@ -150,7 +150,12 @@ def preflight_org(org: str) -> str | None:
 
 
 def run_org(
-    org: str, *, primary: bool, fail_fast: bool = False, skipped_offline_orgs: list[str] | None = None
+    org: str,
+    *,
+    primary: bool,
+    fail_fast: bool = False,
+    skipped_offline_orgs: list[str] | None = None,
+    skipped: dict[str, str] | None = None,
 ) -> list[str]:
     """Run every applicable pipeline for ``org``, isolating failures; the failed labels.
 
@@ -169,7 +174,7 @@ def run_org(
         return [failure_label("preflight", org, primary=primary)]
 
     failures: list[str] = []
-    for pipeline in pipelines_for(org, primary=primary):
+    for pipeline in pipelines_for(org, primary=primary, skipped=skipped):
         logger.info("=== %s: %s ===", org, pipeline.name)
         try:
             # Requests a pipeline makes outside a persisted dataset fetch are
@@ -180,6 +185,10 @@ def run_org(
                     entry(org=org)
                 else:
                     entry()
+        except OfflineSnapshotMissingError as exc:
+            logger.warning("Skipping %s for %s offline: %s", pipeline.name, org, exc)
+            if skipped is not None:
+                skipped[pipeline.name] = str(exc)
         except Exception:
             label = failure_label(pipeline.name, org, primary=primary)
             failures.append(label)
@@ -296,6 +305,11 @@ def render_availability_markdown(availability: dict) -> str:
         names = [name for name, result in datasets.items() if result == status]
         if names:
             lines += [f"{label}:", "", *(f"- `{name}`" for name in names), ""]
+    if skipped := availability.get("skipped_offline_pipelines"):
+        lines += ["**Pipelines skipped offline**", ""]
+        for org, pipelines in sorted(skipped.items()):
+            lines += [f"- `{org}` / `{name}` — {reason}" for name, reason in sorted(pipelines.items())]
+        lines.append("")
     if availability["skipped_offline_orgs"]:
         lines += ["**Organisations skipped: no cached datasets**", ""]
         lines += [*(f"- `{org}`" for org in availability["skipped_offline_orgs"]), ""]
@@ -340,8 +354,14 @@ def main(*, fail_fast: bool = False, strict: bool = False) -> None:
         )
     failures: list[str] = []
     skipped_offline_orgs: list[str] = []
+    skipped_offline_pipelines: dict[str, dict[str, str]] = {}
     for index, org in enumerate(orgs):
-        failures += run_org(org, primary=index == 0, fail_fast=fail_fast, skipped_offline_orgs=skipped_offline_orgs)
+        skipped: dict[str, str] = {}
+        failures += run_org(
+            org, primary=index == 0, fail_fast=fail_fast, skipped_offline_orgs=skipped_offline_orgs, skipped=skipped
+        )
+        if skipped:
+            skipped_offline_pipelines[org] = skipped
         if fail_fast and failures:
             # The manifest is skipped on this path, but the budget was still spent.
             _write_usage_step_summary(api_usage_summary())
@@ -401,6 +421,8 @@ def main(*, fail_fast: bool = False, strict: bool = False) -> None:
         "offline_datasets": offline_dataset_availability(),
         "skipped_offline_orgs": skipped_offline_orgs,
     }
+    if skipped_offline_pipelines:
+        availability["skipped_offline_pipelines"] = skipped_offline_pipelines
     try:
         write_snapshot_manifest(
             paths.DATASETS_DIR / SNAPSHOT_MANIFEST_NAME,

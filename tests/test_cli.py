@@ -244,3 +244,12 @@ def test_seed_datasets_rejects_invalid_run_id(value, monkeypatch, capsys):
 
     assert exc.value.code == 2
     assert "--run-id" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("command", ["seed-datasets", "onboarding", "build_affiliations"])
+def test_offline_rejects_live_commands_before_dispatch(monkeypatch, capsys, command):
+    """Standalone commands cannot bypass the full run's offline policy."""
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    monkeypatch.setattr(cli, "shared_client", lambda: pytest.fail("unexpected client"))
+    assert cli.main([command]) == 1
+    assert "offline" in capsys.readouterr().err

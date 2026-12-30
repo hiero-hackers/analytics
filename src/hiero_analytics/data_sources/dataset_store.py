@@ -300,6 +300,10 @@ class OfflineDatasetMissingError(RuntimeError):
     """
 
 
+class OfflineSnapshotMissingError(OfflineDatasetMissingError):
+    """An optional preview pipeline cannot replay its inputs from this snapshot."""
+
+
 class PartialOrgFetchError(Exception):
     """Signals that an org-wide fetch could not cover every repository.
 
@@ -594,6 +598,31 @@ def load_dataset(  # noqa: UP047
     if offline_mode_enabled():
         _record_offline_read(path, None if stored is None else stored.records)
     return None if stored is None else (stored.records, stored.fetched_through)
+
+
+def fetch_snapshot(  # noqa: UP047
+    resource: str, org: str, model_class: type[T], fetch: Callable[[], list[T]]
+) -> list[T]:
+    """Persist a complete, non-incremental input or replay it without consulting the TTL cache.
+
+    Online, refresh once per run using the source's existing cache policy. A
+    failed fetch must leave the previous snapshot intact. An empty result is
+    valid and replaces the old records, including anything since deleted.
+    """
+    path = dataset_path(resource, org)
+    offline = offline_mode_enabled()
+    if offline or path in _refreshed_this_run:
+        state = load_dataset(path, model_class)
+        if state is not None:
+            return state[0]
+        if offline:
+            raise OfflineSnapshotMissingError(f"missing or incompatible dataset {path.name}")
+
+    with usage_scope(org=org, dataset=resource):
+        records = fetch()
+    save_dataset(path, records, datetime.now(UTC))
+    _refreshed_this_run.add(path)
+    return records
 
 
 def load_or_fetch(  # noqa: UP047

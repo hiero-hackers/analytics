@@ -11,19 +11,13 @@ from hiero_analytics.analysis.scorecard_analysis import (
     scorecard_to_dataframe,
 )
 from hiero_analytics.config.paths import ORG
-from hiero_analytics.data_sources.github_client import GitHubClient
-from hiero_analytics.data_sources.github_ingest import fetch_org_repos_graphql
+from hiero_analytics.data_sources.dataset_store import fetch_snapshot
 from hiero_analytics.data_sources.models import ScorecardRecord
 from hiero_analytics.data_sources.scorecard import fetch_repo_scorecard
 from hiero_analytics.export.save import save_dataframe
-from hiero_analytics.pipelines._shared import org_context
+from hiero_analytics.pipelines._shared import fetch_org_repos, org_context
 
 logger = logging.getLogger(__name__)
-
-
-def fetch_org_repos(client: GitHubClient, org: str):
-    """Fetch repos for the organization."""
-    return fetch_org_repos_graphql(client, org)
 
 
 def fetch_all_scorecards(repos, *, org: str = ORG) -> list[ScorecardRecord]:
@@ -58,7 +52,7 @@ def main(org: str = ORG):
         logger.warning("No repositories found for org: %s", org)
         return
 
-    scorecards = fetch_all_scorecards(repos, org=org)
+    scorecards = fetch_snapshot("scorecard", org, ScorecardRecord, lambda: fetch_all_scorecards(repos, org=org))
 
     if not scorecards:
         logger.warning("No scorecards fetched")

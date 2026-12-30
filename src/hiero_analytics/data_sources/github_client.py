@@ -26,6 +26,7 @@ from hiero_analytics.config.github import (
 )
 
 from .adaptive_limiter import AdaptiveConcurrencyLimiter
+from .dataset_store import offline_mode_enabled
 from .rate_limit import (
     JSON,
     Action,
@@ -118,6 +119,8 @@ class _RestTransport:
         change how the request is sent. Returns a successful HTTP response or
         raises.
         """
+        if offline_mode_enabled():
+            raise RuntimeError("GitHub requests are disabled in offline mode")
         for attempt in range(1, MAX_RETRIES + 1):
             logger.debug(
                 "GitHub request -> %s %s (attempt %d)",
