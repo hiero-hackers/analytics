@@ -1,36 +1,95 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# Dependabot version updates.
+#
+# Updates are grouped so that routine bumps arrive as a few pull requests a
+# month instead of one per package. Security updates are not affected by the
+# schedules or cooldowns below: they still open as soon as an advisory lands.
+#
+# Options reference:
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 
 version: 2
 updates:
-  - package-ecosystem: "pip" # See documentation for possible values
-    directory: "/" # Location of package manifests
-    schedule:
-      interval: "weekly"
-    reviewers:
-      - exploreriii
-
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    reviewers:
-      - exploreriii
-    groups:
-      # init, analyze and upload-sarif must run the same release: CodeQL
-      # refuses a config written by a different version, so bump them together.
-      codeql-action:
-        patterns:
-          - "github/codeql-action*"
-
-  - package-ecosystem: docker
-    directory: /.clusterfuzzlite
-    schedule:
-      interval: daily
-
+  # Web dashboard: one grouped pull request each Monday for minor and patch
+  # releases. Major releases arrive on their own so they get a proper look.
   - package-ecosystem: npm
     directory: /web
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      # These four must move together: a split React bump does not build.
+      react-major:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+        update-types:
+          - major
+      # tailwindcss and its Vite plugin are versioned in lockstep.
+      tailwind-major:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+        update-types:
+          - major
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    ignore:
+      # The major version tracks the Node version the project runs on, so it
+      # is bumped by hand together with that.
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+
+  # One pull request a month. A single group also keeps the CodeQL init,
+  # analyze and upload-sarif actions on the same release: CodeQL refuses a
+  # config written by a different version.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # ClusterFuzzLite base image. Its digest changes almost daily, so it is
+  # refreshed once a month.
+  - package-ecosystem: docker
+    directory: /.clusterfuzzlite
+    schedule:
+      interval: monthly
+    groups:
+      fuzz-images:
+        patterns:
+          - "*"
+
+  # Hook revisions in .pre-commit-config.yaml.
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      hooks:
+        patterns:
+          - "*"
+
+  # Python. Stays on pip until the fuzzing requirements file is no longer a
+  # hand-synced copy of uv.lock; it then moves to the uv ecosystem.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
