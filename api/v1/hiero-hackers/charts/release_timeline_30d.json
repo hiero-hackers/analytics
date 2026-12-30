@@ -32,13 +32,13 @@
   }
  ],
  "categories": [
-  "hiero-enterprise-js",
-  "sdk-automations"
+  "sdk-automations",
+  "hiero-enterprise-js"
  ],
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-29T01:20:00.700203+00:00"
+  "end": "2026-12-30T01:16:52.086607+00:00"
  },
  "rows": [
   {
@@ -52,8 +52,20 @@
    "time": "2026-12-28T22:30:44Z",
    "tag_name": "v0.1.7",
    "type": "prerelease"
+  },
+  {
+   "repo": "sdk-automations",
+   "time": "2026-12-29T13:28:10Z",
+   "tag_name": "v0.2.0",
+   "type": "prerelease"
+  },
+  {
+   "repo": "sdk-automations",
+   "time": "2026-12-29T18:39:48Z",
+   "tag_name": "v0.2.1",
+   "type": "prerelease"
   }
  ],
- "generated_at": "2026-12-29T01:20:00.700203+00:00",
+ "generated_at": "2026-12-30T01:16:52.086607+00:00",
  "stale": false
 }

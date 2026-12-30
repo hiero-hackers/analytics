@@ -97,7 +97,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-29T01:14:25.701897+00:00"
+  "end": "2026-12-30T01:09:30.126405+00:00"
  },
  "rows": [
   {
@@ -461,24 +461,6 @@
    "SAST": 3.0
   },
   {
-   "repo": "hiero-sdk-python",
-   "score": 9.3,
-   "Maintained": 10.0,
-   "Code-Review": 10.0,
-   "CII-Best-Practices": 2.0,
-   "Dangerous-Workflow": 10.0,
-   "Binary-Artifacts": 10.0,
-   "Token-Permissions": 10.0,
-   "Pinned-Dependencies": 9.0,
-   "Fuzzing": 10.0,
-   "License": 10.0,
-   "Signed-Releases": 8.0,
-   "Security-Policy": 10.0,
-   "Branch-Protection": 9.0,
-   "Packaging": 10.0,
-   "SAST": 8.0
-  },
-  {
    "repo": "hiero-gradle-conventions",
    "score": 8.2,
    "Maintained": 10.0,
@@ -659,6 +641,6 @@
    "SAST": 7.0
   }
  ],
- "generated_at": "2026-12-29T01:14:25.701897+00:00",
+ "generated_at": "2026-12-30T01:09:30.126405+00:00",
  "stale": false
 }

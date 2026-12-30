@@ -2397,6 +2397,20 @@
   {
    "hip": 1261,
    "hip_title": "Simple Fees",
+   "repo": "hiero-ledger/hiero-sdk-go",
+   "pr_number": 1951,
+   "pr_title": "feat(tck): implement executeFeeEstimateQuery",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "Add the HIP-1261 JSON-RPC method for hiero-ledger/hiero-",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-go/pull/1951"
+  },
+  {
+   "hip": 1261,
+   "hip_title": "Simple Fees",
    "repo": "hiero-ledger/hiero-sdk-java",
    "pr_number": 2559,
    "pr_title": "feat: hip 1261 - fee-estimation-query",
@@ -2421,6 +2435,20 @@
    "counted": true,
    "snippet": "refactor: hip-1261",
    "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/2722"
+  },
+  {
+   "hip": 1261,
+   "hip_title": "Simple Fees",
+   "repo": "hiero-ledger/hiero-sdk-java",
+   "pr_number": 3139,
+   "pr_title": "feat(tck): implement executeFeeEstimateQuery",
+   "pr_state": "OPEN",
+   "pr_merged_at": null,
+   "match_sources": "body",
+   "qualifier": null,
+   "counted": true,
+   "snippet": "Add the HIP-1261 JSON-RPC method for hiero-ledger/hiero-",
+   "url": "https://github.com/hiero-ledger/hiero-sdk-java/pull/3139"
   },
   {
    "hip": 1261,
@@ -12545,8 +12573,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 891,
- "generated_at": "2026-12-29T01:18:46.168165+00:00",
+ "row_count": 893,
+ "generated_at": "2026-12-30T01:15:58.889913+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

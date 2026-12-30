@@ -948,7 +948,7 @@
      "label": "Explicit Permissions",
      "status": "pass",
      "evidence": "All 6 workflow(s) have explicit GitHub Actions permissions coverage.",
-     "location": ".github/workflows/action-conformance.yml:28; .github/workflows/ci.yml:14; .github/workflows/codeql.yml:24; .github/workflows/codeql.yml:36; .github/workflows/conformance.yml:22; .github/workflows/conformance.yml:34; .github/workflows/conformance.yml:106; .github/workflows/release.yml:10; .github/workflows/release.yml:26; .github/workflows/release.yml:88; .github/workflows/scorecard.yml:10; .github/workflows/scorecard.yml:18"
+     "location": ".github/workflows/action-conformance.yml:28; .github/workflows/ci.yml:14; .github/workflows/codeql.yml:24; .github/workflows/codeql.yml:36; .github/workflows/conformance.yml:22; .github/workflows/conformance.yml:34; .github/workflows/conformance.yml:106; .github/workflows/release.yml:10; .github/workflows/release.yml:26; .github/workflows/scorecard.yml:10; .github/workflows/scorecard.yml:18"
     },
     {
      "key": "repository_security_configuration",
@@ -961,8 +961,8 @@
      "key": "dependabot_ecosystems",
      "label": "Dependabot Ecosystems",
      "status": "pass",
-     "evidence": "docker: Declared in Dependabot; manifests: Dockerfile.\ngithub-actions: Declared in Dependabot; manifests: .github/workflows/action-conformance.yml, .github/workflows/ci.yml, .github/workflows/codeql.yml, .github/workflows/conformance.yml, .github/workflows/release.yml, .github/workflows/scorecard.yml.\nnpm: Declared in Dependabot; manifests: package.json.",
-     "location": "Dockerfile; .github/workflows/action-conformance.yml; .github/workflows/ci.yml; .github/workflows/codeql.yml; .github/workflows/conformance.yml; .github/workflows/release.yml; .github/workflows/scorecard.yml; package.json"
+     "evidence": "github-actions: Declared in Dependabot; manifests: .github/workflows/action-conformance.yml, .github/workflows/ci.yml, .github/workflows/codeql.yml, .github/workflows/conformance.yml, .github/workflows/release.yml, .github/workflows/scorecard.yml.\nnpm: Declared in Dependabot; manifests: package.json.",
+     "location": ".github/workflows/action-conformance.yml; .github/workflows/ci.yml; .github/workflows/codeql.yml; .github/workflows/conformance.yml; .github/workflows/release.yml; .github/workflows/scorecard.yml; package.json"
     }
    ]
   }
@@ -974,6 +974,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-12-29T01:20:17.569894+00:00",
+ "generated_at": "2026-12-30T01:17:01.015878+00:00",
  "stale": false
 }

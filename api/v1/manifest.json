@@ -424,10 +424,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-29T01:20:41.909758+00:00",
+ "generated_at": "2026-12-30T01:17:17.362385+00:00",
  "provenance": {
-  "git_sha": "62d0913",
-  "data_as_of": "2026-12-29T01:06:34.026032+00:00"
+  "git_sha": "2936788",
+  "data_as_of": "2026-12-30T01:01:14.297107+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -573,7 +573,7 @@
      "id": "hip-evidence",
      "macro": "HIPs",
      "title": "Evidence (per PR)",
-     "row_count": 891,
+     "row_count": 893,
      "path": "hiero-ledger/hip-evidence.json"
     },
     {
@@ -1242,7 +1242,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-29T01:18:46.177471+00:00"
+      "generated_at": "2026-12-30T01:15:58.897526+00:00"
      }
     },
     {
@@ -1318,7 +1318,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-29T01:18:46.173070+00:00"
+      "generated_at": "2026-12-30T01:15:58.893892+00:00"
      }
     },
     {
@@ -1649,7 +1649,7 @@
      },
      {
       "label": "open PRs %",
-      "value": "73%",
+      "value": "74%",
       "note": "The share of contributors who have authored at least one pull request. Used as the proxy for \u201cwrites code\u201d: commits themselves are not ingested, only PRs.",
       "methodology": [
        "Count contributors whose all-time PRs-opened total is above zero.",
@@ -1729,7 +1729,7 @@
      },
      {
       "label": "quiet permission-holders (180d+)",
-      "value": 106,
+      "value": 107,
       "note": "People holding a granted role who have had no tracked activity for 180 days or more \u2014 an access-hygiene list, not a judgement about the people on it.",
       "methodology": [
        "Take everyone holding a triage, committer, or maintainer role in any repository.",
@@ -1760,7 +1760,7 @@
      },
      {
       "label": "released last 90d %",
-      "value": "65%",
+      "value": "62%",
       "note": "Of repos that have ever released (not the full repo universe), the share that shipped a release in the last 90 days.",
       "methodology": [
        "Take repos with at least one release ever.",

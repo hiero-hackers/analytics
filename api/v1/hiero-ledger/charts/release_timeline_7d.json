@@ -32,35 +32,28 @@
   }
  ],
  "categories": [
-  "hiero-cryptography",
-  "hiero-mirror-node-explorer",
+  "hiero-mirror-node",
   "solo"
  ],
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-29T01:15:45.202351+00:00"
+  "end": "2026-12-30T01:15:19.136109+00:00"
  },
  "rows": [
-  {
-   "repo": "hiero-mirror-node-explorer",
-   "time": "2026-12-22T03:29:22Z",
-   "tag_name": "v26.12.0",
-   "type": "release"
-  },
-  {
-   "repo": "hiero-cryptography",
-   "time": "2026-12-22T17:54:18Z",
-   "tag_name": "v3.30.0",
-   "type": "release"
-  },
   {
    "repo": "solo",
    "time": "2026-12-23T09:34:02Z",
    "tag_name": "v0.102.0",
    "type": "release"
+  },
+  {
+   "repo": "hiero-mirror-node",
+   "time": "2026-12-29T16:40:14Z",
+   "tag_name": "v0.169.2-rc1",
+   "type": "prerelease"
   }
  ],
- "generated_at": "2026-12-29T01:15:45.202351+00:00",
+ "generated_at": "2026-12-30T01:15:19.136109+00:00",
  "stale": false
 }

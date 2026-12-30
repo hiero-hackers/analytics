@@ -258,17 +258,10 @@
    "top2_pct": 56
   },
   {
-   "repo": "hiero-sdk-tck",
-   "top_carrier": "rwalworth",
-   "top_role": "maintainer",
-   "top_pct": 33,
-   "top2_pct": 56
-  },
-  {
    "repo": "hiero-sdk-js",
    "top_carrier": "ivaylonikolov7",
    "top_role": "maintainer",
-   "top_pct": 33,
+   "top_pct": 32,
    "top2_pct": 58
   },
   {
@@ -277,6 +270,13 @@
    "top_role": "maintainer",
    "top_pct": 32,
    "top2_pct": 62
+  },
+  {
+   "repo": "hiero-sdk-tck",
+   "top_carrier": "rwalworth",
+   "top_role": "maintainer",
+   "top_pct": 32,
+   "top2_pct": 55
   },
   {
    "repo": "hiero-block-node",
@@ -315,22 +315,22 @@
   }
  ],
  "row_count": 40,
- "generated_at": "2026-12-29T01:14:13.541763+00:00",
+ "generated_at": "2026-12-30T01:09:20.235728+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
-    "repo": "solo",
-    "top_carrier": "jan-milenkov",
+    "repo": "hiero-sdk-tck",
+    "top_carrier": "ddeskov-limechain",
     "top_role": "maintainer",
-    "top_pct": 88,
-    "top2_pct": 96
+    "top_pct": 100,
+    "top2_pct": 100
    },
    {
     "repo": "hiero-mirror-node-explorer",
     "top_carrier": "ericleponner",
     "top_role": "maintainer",
-    "top_pct": 64,
+    "top_pct": 63,
     "top2_pct": 100
    },
    {
@@ -338,21 +338,14 @@
     "top_carrier": "steven-sheehy",
     "top_role": "maintainer",
     "top_pct": 43,
-    "top2_pct": 68
+    "top2_pct": 65
    },
    {
     "repo": "hiero-sdk-python",
     "top_carrier": "mounil2005",
     "top_role": "committer",
-    "top_pct": 32,
-    "top2_pct": 60
-   },
-   {
-    "repo": "hiero-consensus-node",
-    "top_carrier": "imalygin",
-    "top_role": "committer",
-    "top_pct": 24,
-    "top2_pct": 45
+    "top_pct": 36,
+    "top2_pct": 59
    }
   ],
   "30d": [
@@ -360,7 +353,7 @@
     "repo": "hiero-sdk-js",
     "top_carrier": "fantomasa",
     "top_role": "maintainer",
-    "top_pct": 98,
+    "top_pct": 97,
     "top2_pct": 100
    },
    {
@@ -409,21 +402,21 @@
     "repo": "solo",
     "top_carrier": "jan-milenkov",
     "top_role": "maintainer",
-    "top_pct": 66,
-    "top2_pct": 82
-   },
-   {
-    "repo": "hiero-sdk-tck",
-    "top_carrier": "fantomasa",
-    "top_role": "maintainer",
-    "top_pct": 64,
-    "top2_pct": 100
+    "top_pct": 65,
+    "top2_pct": 81
    },
    {
     "repo": "hiero-gradle-conventions",
     "top_carrier": "jjohannes",
     "top_role": "maintainer",
     "top_pct": 59,
+    "top2_pct": 100
+   },
+   {
+    "repo": "hiero-sdk-tck",
+    "top_carrier": "ddeskov-limechain",
+    "top_role": "maintainer",
+    "top_pct": 53,
     "top2_pct": 100
    },
    {
@@ -437,8 +430,8 @@
     "repo": "hiero-sdk-python",
     "top_carrier": "manishdait",
     "top_role": "maintainer",
-    "top_pct": 39,
-    "top2_pct": 65
+    "top_pct": 41,
+    "top2_pct": 66
    },
    {
     "repo": "hiero-improvement-proposals",
@@ -451,15 +444,15 @@
     "repo": "hiero-json-rpc-relay",
     "top_carrier": "valentinvpk",
     "top_role": "committer",
-    "top_pct": 38,
+    "top_pct": 39,
     "top2_pct": 71
    },
    {
     "repo": "hiero-mirror-node",
     "top_carrier": "steven-sheehy",
     "top_role": "maintainer",
-    "top_pct": 34,
-    "top2_pct": 48
+    "top_pct": 33,
+    "top2_pct": 47
    },
    {
     "repo": "hiero-block-node",
@@ -597,13 +590,6 @@
     "top2_pct": 89
    },
    {
-    "repo": "hiero-sdk-tck",
-    "top_carrier": "fantomasa",
-    "top_role": "maintainer",
-    "top_pct": 58,
-    "top2_pct": 81
-   },
-   {
     "repo": "hiero-did-sdk-js",
     "top_carrier": "alexandershenshin",
     "top_role": "maintainer",
@@ -615,6 +601,13 @@
     "top_carrier": "manishdait",
     "top_role": "maintainer",
     "top_pct": 55,
+    "top2_pct": 82
+   },
+   {
+    "repo": "hiero-sdk-tck",
+    "top_carrier": "fantomasa",
+    "top_role": "maintainer",
+    "top_pct": 54,
     "top2_pct": 82
    },
    {
@@ -656,7 +649,7 @@
     "repo": "sdk-collaboration-hub",
     "top_carrier": "rwalworth",
     "top_role": "maintainer",
-    "top_pct": 44,
+    "top_pct": 43,
     "top2_pct": 66
    },
    {
