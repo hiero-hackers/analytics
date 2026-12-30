@@ -91,8 +91,9 @@ data**, so generate the data first or the dashboard will be empty.
 fresh checkout that one command gives you data *and* a populated dashboard.
 To develop locally:
 
-**Prerequisites:** Node.js 24 (the version used in CI). From the
-repository root, install the frontend dependencies once:
+**Prerequisites:** the Node.js version in [`web/.nvmrc`](web/.nvmrc), which
+is also what CI uses. From the repository root, install the frontend
+dependencies once:
 
 ```bash
 npm ci --prefix web
