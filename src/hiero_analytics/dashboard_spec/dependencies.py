@@ -30,6 +30,7 @@ CHART_MACRO = {
                         "file": "sbom_shared_libraries.csv",
                         "category": "library",
                         "category_label": "Library",
+                        "literal_text": True,
                         "series": [{"key": "repositories", "label": "Repositories"}],
                         "orientation": "horizontal",
                         "rank": True,

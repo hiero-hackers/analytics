@@ -44,8 +44,16 @@ def _client_for_reports():
             "pkg:pypi/foo-bar@1.0",
             "pkg:pypi/foo-bar",
             "pkg:npm/%40scope/needed@NA",
+            "pkg:npm/nan@1",
+            "pkg:npm/null@1",
         ),
-        "beta": _report("pkg:pypi/foo.bar@NULL", "pkg:pypi/foo-bar@1.0", "pkg:npm/%40scope/needed@NA"),
+        "beta": _report(
+            "pkg:pypi/foo.bar@NULL",
+            "pkg:pypi/foo-bar@1.0",
+            "pkg:npm/%40scope/needed@NA",
+            "pkg:npm/nan@1",
+            "pkg:npm/null@1",
+        ),
         "empty": _report(),
     }
 
