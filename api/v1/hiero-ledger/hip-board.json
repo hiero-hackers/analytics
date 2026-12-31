@@ -11,12 +11,6 @@
    "title": "In review",
    "items": [
     {
-     "key": 1485,
-     "label": "HIP-1485",
-     "title": "EVM Debug APIs",
-     "status": "Last Call"
-    },
-    {
      "key": 1331,
      "label": "HIP-1331",
      "title": "An `ExtendedAssetChanges` extra for large atomic swaps",
@@ -49,6 +43,12 @@
      "key": 1494,
      "label": "HIP-1494",
      "title": "Consensus Node Deployment Package Specification",
+     "status": "Approved"
+    },
+    {
+     "key": 1485,
+     "label": "HIP-1485",
+     "title": "EVM Debug APIs",
      "status": "Approved"
     },
     {
@@ -1031,6 +1031,6 @@
  ],
  "target_view": "hip-matrix",
  "macro": "HIPs",
- "generated_at": "2026-12-30T01:15:58.895269+00:00",
+ "generated_at": "2026-12-31T01:10:57.700722+00:00",
  "stale": false
 }

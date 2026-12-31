@@ -32,21 +32,14 @@
   }
  ],
  "categories": [
-  "hiero-mirror-node",
-  "solo"
+  "hiero-mirror-node"
  ],
  "window": {
   "kind": "trailing",
   "days": 7,
-  "end": "2026-12-30T01:15:19.136109+00:00"
+  "end": "2026-12-31T01:10:18.525479+00:00"
  },
  "rows": [
-  {
-   "repo": "solo",
-   "time": "2026-12-23T09:34:02Z",
-   "tag_name": "v0.102.0",
-   "type": "release"
-  },
   {
    "repo": "hiero-mirror-node",
    "time": "2026-12-29T16:40:14Z",
@@ -54,6 +47,6 @@
    "type": "prerelease"
   }
  ],
- "generated_at": "2026-12-30T01:15:19.136109+00:00",
+ "generated_at": "2026-12-31T01:10:18.525479+00:00",
  "stale": false
 }

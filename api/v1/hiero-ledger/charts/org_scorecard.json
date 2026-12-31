@@ -25,8 +25,8 @@
  "rank": true,
  "top_n": 15,
  "reference": {
-  "value": 7.3,
-  "label": "Org median 7.3"
+  "value": 7.4,
+  "label": "Org median 7.4"
  },
  "value_max": 10,
  "group": null,
@@ -37,7 +37,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-30T01:09:30.125146+00:00"
+  "end": "2026-12-31T01:09:26.755378+00:00"
  },
  "series": [
   {
@@ -50,15 +50,15 @@
  "rows": [
   {
    "repo": "hiero-sdk-java",
-   "score": 8.1
+   "score": 8.0
   },
   {
    "repo": "hiero-improvement-proposals",
-   "score": 8.6
+   "score": 8.5
   },
   {
    "repo": "hiero-mirror-node",
-   "score": 9.2
+   "score": 9.1
   },
   {
    "repo": "hiero-sdk-js",
@@ -70,11 +70,11 @@
   },
   {
    "repo": "hiero-sdk-go",
-   "score": 8.4
+   "score": 8.3
   },
   {
    "repo": "hiero-sdk-swift",
-   "score": 7.1
+   "score": 6.7
   },
   {
    "repo": "hiero-consensus-node",
@@ -86,27 +86,27 @@
   },
   {
    "repo": "hiero-local-node",
-   "score": 6.9
+   "score": 6.7
   },
   {
    "repo": "hiero-sdk-rust",
-   "score": 6.4
+   "score": 5.8
   },
   {
    "repo": "hiero-json-rpc-relay",
-   "score": 7.2
+   "score": 7.0
   },
   {
    "repo": "hiero-mirror-node-explorer",
-   "score": 9.0
+   "score": 8.9
   },
   {
    "repo": "hiero-sdk-tck",
-   "score": 7.8
+   "score": 7.9
   },
   {
    "repo": "hiero-sdk-cpp",
-   "score": 6.3
+   "score": 6.2
   },
   {
    "repo": "solo",
@@ -118,7 +118,7 @@
   },
   {
    "repo": "hiero-solo-action",
-   "score": 8.4
+   "score": 8.3
   },
   {
    "repo": "hiero-website",
@@ -127,6 +127,10 @@
   {
    "repo": "hiero",
    "score": 6.8
+  },
+  {
+   "repo": "hiero-sdk-python",
+   "score": 9.3
   },
   {
    "repo": "hiero-gradle-conventions",
@@ -142,7 +146,7 @@
   },
   {
    "repo": "sdk-collaboration-hub",
-   "score": 5.7
+   "score": 5.3
   },
   {
    "repo": "hiero-did-sdk-js",
@@ -169,6 +173,6 @@
    "score": 8.1
   }
  ],
- "generated_at": "2026-12-30T01:09:30.125146+00:00",
+ "generated_at": "2026-12-31T01:09:26.755378+00:00",
  "stale": false
 }

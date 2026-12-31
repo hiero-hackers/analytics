@@ -54,7 +54,7 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-30T01:09:20.355550+00:00"
+  "end": "2026-12-31T01:09:14.338178+00:00"
  },
  "nodes": [
   {
@@ -102,7 +102,7 @@
    "active": 1,
    "total": 4,
    "category": "Core network",
-   "x": 4.987,
+   "x": 5.039,
    "y": 1.9229
   },
   {
@@ -110,8 +110,8 @@
    "active": 1,
    "total": 2,
    "category": "Core network",
-   "x": 6.5104,
-   "y": -1.9167
+   "x": 5.8971,
+   "y": -1.3549
   },
   {
    "id": "hiero-sdk-cpp",
@@ -166,40 +166,40 @@
    "active": 0,
    "total": 3,
    "category": "Tooling / DevEx",
-   "x": 5.4549,
-   "y": -1.9229
+   "x": 4.481,
+   "y": -1.1173
   },
   {
    "id": "hiero-contracts",
    "active": 0,
    "total": 2,
    "category": "EVM / smart contracts",
-   "x": 5.799,
-   "y": 0.1574
+   "x": 5.8404,
+   "y": 0.0411
   },
   {
    "id": "hiero-json-rpc-relay",
    "active": 0,
    "total": 2,
    "category": "EVM / smart contracts",
-   "x": 5.0143,
-   "y": -0.3463
+   "x": 4.9888,
+   "y": 0.1837
   },
   {
    "id": "hiero-ethereum-execution-spec-tests",
    "active": 0,
    "total": 1,
    "category": "EVM / smart contracts",
-   "x": 3.7348,
-   "y": 1.1104
+   "x": 6.3589,
+   "y": 1.702
   },
   {
    "id": "solo",
    "active": 0,
    "total": 1,
    "category": "Tooling / DevEx",
-   "x": 7.1051,
-   "y": -0.8386
+   "x": 5.0734,
+   "y": -1.9229
   }
  ],
  "edges": [
@@ -544,6 +544,6 @@
    "shared": 1
   }
  ],
- "generated_at": "2026-12-30T01:09:20.355550+00:00",
+ "generated_at": "2026-12-31T01:09:14.338178+00:00",
  "stale": false
 }

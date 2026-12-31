@@ -28,7 +28,7 @@
  "window": {
   "kind": "trailing",
   "days": 30,
-  "end": "2026-12-30T01:16:03.022221+00:00"
+  "end": "2026-12-31T01:11:01.701497+00:00"
  },
  "series": [
   {
@@ -61,19 +61,19 @@
  "rows": [
   {
    "repo": "analytics",
-   "Unknown": 3,
+   "Unknown": 1,
    "Good First Issue": 2,
    "Beginner": 0,
    "Intermediate": 0,
-   "Advanced": 0
+   "Advanced": 1
   },
   {
    "repo": "hiero-enterprise-js",
-   "Unknown": 2,
+   "Unknown": 1,
    "Good First Issue": 0,
-   "Beginner": 1,
-   "Intermediate": 4,
-   "Advanced": 2
+   "Beginner": 0,
+   "Intermediate": 0,
+   "Advanced": 0
   },
   {
    "repo": "sdk-automations",
@@ -84,6 +84,6 @@
    "Advanced": 1
   }
  ],
- "generated_at": "2026-12-30T01:16:03.022221+00:00",
+ "generated_at": "2026-12-31T01:11:01.701497+00:00",
  "stale": false
 }

@@ -472,7 +472,7 @@
      "label": "Explicit Permissions",
      "status": "pass",
      "evidence": "All 11 workflow(s) have explicit GitHub Actions permissions coverage.",
-     "location": ".github/workflows/cflite_pr.yml:3; .github/workflows/cflite_pr.yml:17; .github/workflows/codeql.yml:3; .github/workflows/codeql.yml:20; .github/workflows/dashboard-preview-comment.yml:20; .github/workflows/dashboard-preview.yml:12; .github/workflows/dependency-review.yml:11; .github/workflows/lint.yml:11; .github/workflows/refresh-affiliations.yml:16; .github/workflows/refresh-affiliations.yml:28; .github/workflows/scorecard.yml:15; .github/workflows/scorecard.yml:21; .github/workflows/sdk-automations.yml:16; .github/workflows/test.yml:11; .github/workflows/update-analytics.yml:25; .github/workflows/update-analytics.yml:212; .github/workflows/update-analytics.yml:318"
+     "location": ".github/workflows/cflite_pr.yml:3; .github/workflows/cflite_pr.yml:26; .github/workflows/codeql.yml:3; .github/workflows/codeql.yml:20; .github/workflows/dashboard-preview-comment.yml:20; .github/workflows/dashboard-preview.yml:12; .github/workflows/dependency-review.yml:11; .github/workflows/lint.yml:11; .github/workflows/refresh-affiliations.yml:16; .github/workflows/refresh-affiliations.yml:28; .github/workflows/scorecard.yml:15; .github/workflows/scorecard.yml:21; .github/workflows/sdk-automations.yml:16; .github/workflows/test.yml:11; .github/workflows/update-analytics.yml:25; .github/workflows/update-analytics.yml:212; .github/workflows/update-analytics.yml:318"
     },
     {
      "key": "repository_security_configuration",
@@ -485,7 +485,7 @@
      "key": "dependabot_ecosystems",
      "label": "Dependabot Ecosystems",
      "status": "pass",
-     "evidence": "docker: Declared in Dependabot, but no manifests found at the repository root.\ngithub-actions: Declared in Dependabot; manifests: .github/workflows/cflite_pr.yml, .github/workflows/codeql.yml, .github/workflows/dashboard-preview-comment.yml, .github/workflows/dashboard-preview.yml, .github/workflows/dependency-review.yml, .github/workflows/lint.yml, .github/workflows/refresh-affiliations.yml, .github/workflows/scorecard.yml, .github/workflows/sdk-automations.yml, .github/workflows/test.yml, .github/workflows/update-analytics.yml.\nnpm: Declared in Dependabot, but no manifests found at the repository root.\npip: Declared in Dependabot; manifests: pyproject.toml.",
+     "evidence": "docker: Declared in Dependabot, but no manifests found at the repository root.\ngithub-actions: Declared in Dependabot; manifests: .github/workflows/cflite_pr.yml, .github/workflows/codeql.yml, .github/workflows/dashboard-preview-comment.yml, .github/workflows/dashboard-preview.yml, .github/workflows/dependency-review.yml, .github/workflows/lint.yml, .github/workflows/refresh-affiliations.yml, .github/workflows/scorecard.yml, .github/workflows/sdk-automations.yml, .github/workflows/test.yml, .github/workflows/update-analytics.yml.\nnpm: Declared in Dependabot, but no manifests found at the repository root.\npip: Declared in Dependabot; manifests: pyproject.toml.\npre-commit: Declared in Dependabot, but no manifests found at the repository root.",
      "location": ".github/dependabot.yml; .github/workflows/cflite_pr.yml; .github/workflows/codeql.yml; .github/workflows/dashboard-preview-comment.yml; .github/workflows/dashboard-preview.yml; .github/workflows/dependency-review.yml; .github/workflows/lint.yml; .github/workflows/refresh-affiliations.yml; .github/workflows/scorecard.yml; .github/workflows/sdk-automations.yml; .github/workflows/test.yml; .github/workflows/update-analytics.yml; pyproject.toml"
     }
    ]
@@ -974,6 +974,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2026-12-30T01:17:01.015878+00:00",
+ "generated_at": "2026-12-31T01:12:04.229330+00:00",
  "stale": false
 }
