@@ -54,6 +54,8 @@ unavailable** (404 or failed fetch). Only the first counts as covered.
   normalized; other names keep their case.
 - `githubactions` (CI tooling) and `github` (a repository's entry for itself)
   are left out.
+- Only packages linked (`DEPENDS_ON`) from the repository's own entry are
+  counted. If a report has no such links, all its packages are counted.
 - Only libraries used by at least two repositories are listed.
 - `v1.2`, `=1.2.0` and `1.2.0` are one version. Ranges such as `^1.2.0` are not
   exact versions and are not counted as one.
@@ -72,4 +74,4 @@ disappear. If every report fails, the previous snapshot is kept.
 ## Limitations
 
 This is not a vulnerability scan. It does not distinguish runtime from
-development dependencies, or direct from transitive ones.
+development dependencies, and GitHub's links may not match the manifests exactly.

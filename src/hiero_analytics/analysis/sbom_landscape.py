@@ -105,7 +105,7 @@ def _inventory(
             raise ValueError(f"SBOM package without readable coverage for {record.repo}")
         raw_counts[record.repo] += 1
         identity = package_identity(record.ecosystem, record.package_name)
-        if identity is None or identity[0] in NON_CODE_ECOSYSTEMS:
+        if identity is None or identity[0] in NON_CODE_ECOSYSTEMS or not record.top_level:
             continue
         versions = inventory[record.repo].setdefault(identity, set())
         if version := normalize_version(record.version):

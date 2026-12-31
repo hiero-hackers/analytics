@@ -36,7 +36,7 @@ class RepositorySbomSnapshot:
 
     repo: str
     status: Literal["ok", "disabled", "error"]
-    packages: list[dict[str, str | None]]
+    packages: list[dict[str, str | bool | None]]
 
     def __post_init__(self) -> None:
         """Reject incompatible persisted records rather than silently losing data."""
@@ -49,7 +49,8 @@ class RepositorySbomSnapshot:
         for package in self.packages:
             if (
                 not isinstance(package, dict)
-                or set(package) != {"ecosystem", "package_name", "version"}
+                or set(package) != {"ecosystem", "package_name", "version", "top_level"}
+                or not isinstance(package["top_level"], bool)
                 or not isinstance(package["ecosystem"], str)
                 or not isinstance(package["package_name"], str)
                 or (package["version"] is not None and not isinstance(package["version"], str))
@@ -68,6 +69,7 @@ class RepositorySbomSnapshot:
                 ecosystem=package["ecosystem"],
                 package_name=package["package_name"],
                 version=package["version"],
+                top_level=package["top_level"],
             )
             for package in self.packages
         ]
@@ -91,12 +93,17 @@ def build_snapshot(
     if set(by_repo) != set(repo_names):
         raise ValueError("SBOM coverage does not match the requested repository inventory")
 
-    grouped: dict[str, list[dict[str, str | None]]] = defaultdict(list)
+    grouped: dict[str, list[dict[str, str | bool | None]]] = defaultdict(list)
     for package in packages:
         if package.repo not in by_repo:
             raise ValueError(f"SBOM package has no coverage row: {package.repo}")
         grouped[package.repo].append(
-            {"ecosystem": package.ecosystem, "package_name": package.package_name, "version": package.version}
+            {
+                "ecosystem": package.ecosystem,
+                "package_name": package.package_name,
+                "version": package.version,
+                "top_level": package.top_level,
+            }
         )
 
     snapshot = []

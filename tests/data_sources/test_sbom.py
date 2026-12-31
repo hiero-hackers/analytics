@@ -11,6 +11,7 @@ import pytest
 
 from hiero_analytics.config.paths import dataset_path
 from hiero_analytics.data_sources import dataset_store, sbom
+from hiero_analytics.data_sources.github_rest import _parse_sbom_document
 from hiero_analytics.data_sources.models import DependencyManifestRecord, SbomCoverageRecord
 
 ORG = "test-org"
@@ -190,3 +191,24 @@ def test_invalid_fetch_contract_is_rejected(requested, coverage, packages, messa
     """Do not persist a contradictory coverage/package join."""
     with pytest.raises(ValueError, match=message):
         sbom.build_snapshot(requested, coverage, packages)
+
+
+def test_only_packages_linked_from_the_repository_are_top_level():
+    """A package reached through another package is marked as not top level."""
+    purls = {"root": "pkg:github/org/repo@main", "direct": "pkg:npm/direct@1", "deep": "pkg:npm/deep@1"}
+    links = [
+        ("SPDXRef-DOCUMENT", "DESCRIBES", "root"),
+        ("root", "DEPENDS_ON", "direct"),
+        ("direct", "DEPENDS_ON", "deep"),
+    ]
+    document = {
+        "packages": [
+            {"SPDXID": key, "externalRefs": [{"referenceType": "purl", "referenceLocator": purl}]}
+            for key, purl in purls.items()
+        ],
+        "relationships": [
+            {"spdxElementId": a, "relationshipType": kind, "relatedSpdxElement": b} for a, kind, b in links
+        ],
+    }
+    _, records = _parse_sbom_document("org", "repo", document)
+    assert {row.package_name: row.top_level for row in records} == {"direct": True, "deep": False}

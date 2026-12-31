@@ -517,6 +517,8 @@ class DependencyManifestRecord:
     package_name: str
     ecosystem: str
     version: str | None = None
+    #: Linked straight from the repository's own entry. True when the report gives no links.
+    top_level: bool = True
 
 
 @dataclass(frozen=True)

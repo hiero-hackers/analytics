@@ -106,7 +106,7 @@ def _parse_purl(purl: object) -> tuple[str, str, str | None] | None:
 
 
 _SBOM_COVERAGE_CACHE_KIND = "sbom_coverage"
-_SBOM_PACKAGES_CACHE_KIND = "sbom_packages"
+_SBOM_PACKAGES_CACHE_KIND = "sbom_packages_v2"
 
 
 def _sbom_cache_scope_and_parameters(org: str, repo: str) -> tuple[str, dict[str, object]]:
@@ -218,6 +218,17 @@ def _parse_sbom_document(
     if not isinstance(described, list) or any(not isinstance(identifier, str) for identifier in described):
         return _sbom_error(repo)
     described_ids = set(described)
+    relationships = sbom.get("relationships")
+    links = [link for link in relationships if isinstance(link, dict)] if isinstance(relationships, list) else []
+    # The repository's own entry is named by documentDescribes or a DESCRIBES link.
+    described_ids |= {
+        str(link.get("relatedSpdxElement")) for link in links if link.get("relationshipType") == "DESCRIBES"
+    }
+    top_level_ids = {
+        str(link.get("relatedSpdxElement"))
+        for link in links
+        if link.get("relationshipType") == "DEPENDS_ON" and str(link.get("spdxElementId")) in described_ids
+    }
 
     records: list[DependencyManifestRecord] = []
     for pkg in packages:
@@ -238,9 +249,8 @@ def _parse_sbom_document(
         if parsed is None:
             continue
         ecosystem, package_name, version = parsed
-        records.append(
-            DependencyManifestRecord(repo=repo, package_name=package_name, ecosystem=ecosystem, version=version)
-        )
+        top_level = not top_level_ids or str(identifier) in top_level_ids
+        records.append(DependencyManifestRecord(repo, package_name, ecosystem, version, top_level))
 
     return SbomCoverageRecord(repo=repo, status="ok", package_count=len(records)), records
 

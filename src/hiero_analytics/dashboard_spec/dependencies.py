@@ -121,13 +121,16 @@ GLOSSARY = {
         },
         {
             "term": "What is counted.",
-            "definition": "Code libraries. GitHub Actions and each repository's entry for itself are left out.",
+            "definition": (
+                "Code libraries GitHub links directly to a repository. Libraries pulled in by other libraries, "
+                "GitHub Actions and each repository's entry for itself are left out where the report allows."
+            ),
         },
         {
             "term": "What it cannot tell you.",
             "definition": (
-                "Whether a library is used at runtime or only for development, or whether it was added "
-                "directly or pulled in by another library."
+                "Whether a library is used at runtime or only for development. If a report has no links, "
+                "everything in it is counted."
             ),
         },
     ],
