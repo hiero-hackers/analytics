@@ -31,9 +31,8 @@ def main(org: str = ORG) -> None:
     for filename, frame in landscape.tables().items():
         save_dataframe(frame, data_dir / filename)
     logger.info(
-        "SBOM landscape for %s: %d readable repositories of %d, %d unique packages",
+        "SBOM landscape for %s: %d repositories, %d shared libraries",
         org,
-        len(landscape.repository_profiles),
         len(coverage),
-        len(landscape.adoption),
+        len(landscape.shared_libraries),
     )

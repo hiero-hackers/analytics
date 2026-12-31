@@ -8,7 +8,6 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pandas as pd
-import pytest
 import requests
 
 from hiero_analytics.config import paths
@@ -110,7 +109,7 @@ def test_real_fetcher_snapshot_csv_and_dashboard_replay(monkeypatch, tmp_path):
     }
 
     data_files = {path.name for path in data_dir.glob("*.csv")}
-    assert data_files == {section["file"] for section in dependencies.SECTION_SPECS}
+    assert data_files == {section["file"] for section in dependencies.SECTION_SPECS} | {"sbom_coverage.csv"}
     for name in data_files:
         path = data_dir / name
         metadata = json.loads(Path(f"{path}.meta.json").read_text())
@@ -132,35 +131,20 @@ def test_real_fetcher_snapshot_csv_and_dashboard_replay(monkeypatch, tmp_path):
     assert {section["id"] for section in sections} == {section["id"] for section in dependencies.SECTION_SPECS}
     assert "Dependencies" in manifest["macro_order"]
     api_root = manifest_path.parent / ORG
-    adoption = json.loads((api_root / "sbom-adoption.json").read_text())["rows"]
-    pypi = next(row for row in adoption if row["ecosystem"] == "pypi")
-    assert pypi["package_name"] == "foo-bar"
+    libraries = json.loads((api_root / "sbom-libraries.json").read_text())["rows"]
+    pypi = next(row for row in libraries if row["ecosystem"] == "pypi")
+    assert pypi["library"] == "foo-bar"
     assert pypi["repositories"] == 2
-    assert pypi["readable_repositories"] == 3
-    assert pypi["adoption_share"] == pytest.approx(2 / 3 * 100)
-    assert pypi["known_versions"] == 3
-    assert pypi["unknown_version_repositories"] == 1
-    versions = json.loads((api_root / "sbom-versions.json").read_text())["rows"]
-    assert {row["version"] for row in versions} == {"01", "1.0", "NULL", "NA", None}
-    assert next(row for row in versions if row["version"] == "1.0")["repo_names"] == f"{ORG}/alpha, {ORG}/beta"
+    assert pypi["versions"] == "01.0.0, 1.0.0, NULL"
+    assert pypi["repo_names"] == "alpha, beta"
     coverage = json.loads((api_root / "sbom-repository-coverage.json").read_text())["rows"]
-    assert {row["repo"]: row["parsed_entries"] for row in coverage} == {
-        f"{ORG}/alpha": 5,
-        f"{ORG}/beta": 3,
-        f"{ORG}/empty": 0,
-        f"{ORG}/disabled": None,
-        f"{ORG}/failed": None,
+    assert {row["repo"]: row["result"] for row in coverage} == {
+        f"{ORG}/alpha": "Dependencies found",
+        f"{ORG}/beta": "Dependencies found",
+        f"{ORG}/empty": "No dependencies found",
+        f"{ORG}/disabled": "Report unavailable",
+        f"{ORG}/failed": "Report unavailable",
     }
-    pairs = json.loads((api_root / "sbom-sharing.json").read_text())["rows"]
-    assert pairs == [
-        {
-            "repo_a": f"{ORG}/alpha",
-            "repo_b": f"{ORG}/beta",
-            "shared_packages": 2,
-            "union_packages": 2,
-            "similarity_share": 100,
-        }
-    ]
     chart_ids = {chart_id for card in dependencies.CHART_MACRO["charts"]["*"] for _label, chart_id in card["variants"]}
     for chart_id in chart_ids:
         chart = json.loads((api_root / "charts" / f"{chart_id}.json").read_text())
@@ -228,29 +212,12 @@ def test_unavailable_org_and_empty_readable_org_publish_distinct_results(monkeyp
     api = manifest.parent
     unknown_coverage = json.loads((api / unknown_org / "sbom-repository-coverage.json").read_text())
     empty_coverage = json.loads((api / empty_org / "sbom-repository-coverage.json").read_text())
-    assert unknown_coverage["rows"] == [
-        {"repo": f"{unknown_org}/same", "status": "disabled", "parsed_entries": None, "ignored_entries": None}
-    ]
-    assert empty_coverage["rows"] == [
-        {"repo": f"{empty_org}/same", "status": "ok", "parsed_entries": 0, "ignored_entries": 0}
-    ]
-    unknown_profiles = json.loads((api / unknown_org / "sbom-repositories.json").read_text())
-    empty_profiles = json.loads((api / empty_org / "sbom-repositories.json").read_text())
-    assert unknown_profiles["rows"] == []
-    assert empty_profiles["rows"] == [
-        {
-            "repo": f"{empty_org}/same",
-            "distinct_packages": 0,
-            "known_package_versions": 0,
-            "packages_with_unknown_version": 0,
-            "ecosystems": 0,
-        }
-    ]
+    assert unknown_coverage["rows"] == [{"repo": f"{unknown_org}/same", "result": "Report unavailable"}]
+    assert empty_coverage["rows"] == [{"repo": f"{empty_org}/same", "result": "No dependencies found"}]
     for org in (unknown_org, empty_org):
-        for section in ("sbom-adoption", "sbom-versions", "sbom-ecosystems", "sbom-sharing"):
-            assert not json.loads((api / org / f"{section}.json").read_text())["rows"]
+        assert not json.loads((api / org / "sbom-libraries.json").read_text())["rows"]
         assert (api / org / "charts" / "sbom_coverage_chart.json").exists()
-        assert not (api / org / "charts" / "sbom_adoption_chart.json").exists()
+        assert not (api / org / "charts" / "sbom_libraries_chart.json").exists()
 
     # Replay each organisation independently even though their repo names match.
     monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")

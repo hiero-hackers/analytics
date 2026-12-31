@@ -191,7 +191,7 @@ Available pipelines:
 | `contributor_heatmap` | Build contributor activity heatmap tables |
 | `role_coverage` | Governance roles vs. real activity per repo |
 | `affiliation` | Contributor affiliation mapping |
-| `sbom_landscape` | SBOM coverage, package adoption, versions, ecosystems, and repository sharing — see [dependency landscape](docs/sbom-landscape.md) |
+| `sbom_landscape` | Libraries shared across repositories, their versions, and SBOM coverage — see [dependency landscape](docs/sbom-landscape.md) |
 | `scorecard` | OpenSSF Scorecard results |
 | `codeowner_and_runner` | CODEOWNERS presence and CI runner usage |
 | `releases` | GitHub Releases cadence and per-repo staleness (`latest_release`, `days_since_last_release`) |
