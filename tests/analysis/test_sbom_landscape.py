@@ -113,3 +113,13 @@ def test_rejects_package_without_readable_report():
     package = DependencyManifestRecord(repo="ghost", ecosystem="npm", package_name="x", version="1")
     with pytest.raises(ValueError, match="without readable coverage"):
         build_dependency_landscape([], [package], org="org")
+
+
+def test_version_range_orders_by_number():
+    """10.x is newer than 8.x, and a pre-release is older than its release."""
+    rows = _build(
+        {"a": "ok", "b": "ok"},
+        [("a", "npm", "x", v) for v in ("10.1.0", "8.52.0", "9.0.0")] + [("b", "npm", "x", "10.1.0-rc.1")],
+    ).shared_libraries
+    assert rows.loc[0, "versions"] == "8.52.0 – 10.1.0"
+    assert rows.loc[0, "version_count"] == 4

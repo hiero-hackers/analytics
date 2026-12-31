@@ -87,7 +87,7 @@ SECTION_SPECS = [
                 format="number",
                 description="Different exact versions reported. Zero means no exact version was given.",
             ),
-            Column("versions", "Versions seen", description="Exact versions reported across repositories."),
+            Column("versions", "Version range", description="Oldest and newest exact version across repositories."),
             Column("repo_names", "Used by", description="Repositories using the library."),
         ],
     },

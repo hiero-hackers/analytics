@@ -64,7 +64,7 @@ unavailable** (404 or failed fetch). Only the first counts as covered.
 
 | File | Contents |
 | --- | --- |
-| `sbom_shared_libraries.csv` | Library, ecosystem, repository count, versions, users |
+| `sbom_shared_libraries.csv` | Library, ecosystem, repository count, version count and range, users |
 | `sbom_coverage.csv` | Repository count per result |
 | `sbom_repository_coverage.csv` | Result per repository |
 

@@ -143,7 +143,7 @@ def test_real_fetcher_snapshot_csv_and_dashboard_replay(monkeypatch, tmp_path):
     pypi = next(row for row in libraries if row["ecosystem"] == "pypi")
     assert pypi["library"] == "foo-bar"
     assert pypi["repositories"] == 2
-    assert pypi["versions"] == "01.0.0, 1.0.0, NULL"
+    assert pypi["versions"] == "NULL – 1.0.0"
     assert pypi["repo_names"] == "alpha, beta"
     coverage = json.loads((api_root / "sbom-repository-coverage.json").read_text())["rows"]
     assert {row["repo"]: row["result"] for row in coverage} == {

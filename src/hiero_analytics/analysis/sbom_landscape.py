@@ -79,6 +79,19 @@ def normalize_version(version: str | None) -> str | None:
     return text
 
 
+def _version_order(version: str) -> tuple[list[int], bool, str]:
+    """Order by release numbers, with a pre-release before its final release."""
+    release = re.match(r"\d+(?:\.\d+)*", version)
+    numbers = [int(part) for part in release.group().split(".")] if release else []
+    return numbers, "-" not in version, version
+
+
+def _version_range(versions: set[str]) -> str:
+    """Show the oldest and newest version, which stays short however many there are."""
+    ordered = sorted(versions, key=_version_order)
+    return " – ".join(dict.fromkeys(ordered[:1] + ordered[-1:]))
+
+
 def _frame(rows: list[dict], columns: tuple[str, ...]) -> pd.DataFrame:
     """Return schema-correct tables, including empty inventories."""
     return pd.DataFrame(rows, columns=columns)
@@ -152,7 +165,7 @@ def _shared_libraries(inventory: Inventory) -> pd.DataFrame:
             "ecosystem": ecosystem,
             "repositories": len(users[ecosystem, name]),
             "version_count": len(versions[ecosystem, name]),
-            "versions": ", ".join(sorted(versions[ecosystem, name])),
+            "versions": _version_range(versions[ecosystem, name]),
             "repo_names": ", ".join(sorted(users[ecosystem, name])),
         }
         for ecosystem, name in shared
