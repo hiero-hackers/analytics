@@ -836,8 +836,9 @@ def test_valid_empty_snapshot_does_not_warn(monkeypatch, main_env, tmp_path, cap
     assert "::warning" not in capsys.readouterr().out
 
 
-def test_offline_summary_names_network_only_and_missing_inputs(monkeypatch, main_env, tmp_path):
-    """Older preview caches skip only affected pipelines, even in strict mode."""
+@pytest.mark.parametrize("payload", [b"{}", b"\xff"])
+def test_offline_summary_names_network_only_and_missing_inputs(monkeypatch, main_env, tmp_path, payload):
+    """An incompatible or unreadable cache skips only the affected pipeline, even in strict mode."""
     from datetime import UTC, datetime
 
     from hiero_analytics.data_sources import dataset_store
@@ -854,7 +855,7 @@ def test_offline_summary_names_network_only_and_missing_inputs(monkeypatch, main
     dataset_store.save_dataset(paths.dataset_path("org_repos", PRIMARY), [repo], now)
     dataset_store.save_dataset(paths.dataset_path("codeowners", PRIMARY), [CodeOwnersRecord("demo", True)], now)
     dataset_store.save_dataset(paths.dataset_path("releases", PRIMARY), [], now)
-    paths.dataset_path("runners", PRIMARY).write_text("{}", encoding="utf-8")
+    paths.dataset_path("runners", PRIMARY).write_bytes(payload)
 
     run_all.main(strict=True)
 
@@ -867,6 +868,7 @@ def test_offline_summary_names_network_only_and_missing_inputs(monkeypatch, main
             "codeowner_and_runner": f"missing or incompatible dataset runners_{PRIMARY}_all.json",
         }
     }
+    assert availability["offline_datasets"][f"runners_{PRIMARY}_all.json"] == "missing_or_incompatible"
     assert availability["offline_datasets"][f"releases_{PRIMARY}_all.json"] == "empty"
     assert (paths.ORG_DATA_DIR / PRIMARY / "release_repo_summary.csv").exists()
     assert not (paths.ORG_DATA_DIR / PRIMARY / "codeowners_report.md").exists()

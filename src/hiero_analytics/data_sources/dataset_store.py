@@ -543,7 +543,7 @@ def _load_stored(path: Path, model_class: type, schema_version: int = DEFAULT_SC
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):  # fmt: skip
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):  # fmt: skip
         return None
     if not isinstance(payload, dict) or payload.get("version") != DATASET_VERSION:
         return None
