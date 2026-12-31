@@ -80,8 +80,8 @@ PIPELINES: tuple[Pipeline, ...] = (
     # - data_api: the full run invokes it explicitly, last and once, after all
     #   orgs — it is a re-render over every org's outputs, and its column
     #   contract should fail the run loudly if a pipeline drifts from its spec.
-    # - discord_analytics: needs manual gitignored Discord CSVs (INPUTS_DIR), so it
-    #   cannot run unattended in CI. Writes under the org with the discord capability.
+    # - discord_analytics: the offline CLI can read local Discord CSVs (INPUTS_DIR).
+    #   These manual inputs are gitignored, so keep it out of unattended previews.
     # - contributor_churn: repo-scoped deep dive whose output no dashboard section
     #   consumes yet; flip in_default_run once one does.
     # - build_affiliations: a maintenance tool, not an analytics pipeline — it

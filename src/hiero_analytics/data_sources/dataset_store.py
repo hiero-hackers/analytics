@@ -517,7 +517,7 @@ def _read_prior_fetched_at(path: Path) -> datetime | None:
     try:
         with path.open("r", encoding="utf-8") as handle:
             prefix = handle.read(_STAMP_PREFIX_BYTES)
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None
     match = _FETCHED_AT_PREFIX_RE.search(prefix)
     if match is None:
