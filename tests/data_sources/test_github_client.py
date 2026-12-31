@@ -491,3 +491,15 @@ def test_get_bytes_returns_content_through_the_transport(monkeypatch, mock_sleep
     assert request.call_args.args == ("GET", "https://api.github.com/repos/o/r/actions/artifacts/1/zip")
     assert request.call_args.kwargs["allow_redirects"] is True
     assert client.requests_made == 1
+
+
+def test_offline_blocks_rest_and_graphql_before_transport(monkeypatch):
+    """A client created online must respect an offline run, too."""
+    client = github_client.GitHubClient()
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "yes")
+    monkeypatch.setattr(client.session, "request", lambda *_a, **_kw: pytest.fail("reached HTTP"))
+    with pytest.raises(RuntimeError, match="offline"):
+        client.get("https://api.github.com/repos/example/project")
+    with pytest.raises(RuntimeError, match="offline"):
+        client.graphql("query { viewer { login } }", {})
+    assert client.requests_made == 0

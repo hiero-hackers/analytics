@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 import hiero_analytics.pipelines.discord_analytics as runner
+from hiero_analytics import cli
 
 # --------------------------------------------------------------------------- #
 # Fixtures
@@ -164,18 +165,20 @@ def test_category_breakdown_ranks_categories_and_splits_recent_from_earlier() ->
 # --------------------------------------------------------------------------- #
 
 
-def test_main_writes_three_csvs_with_meta(
+def test_offline_cli_writes_three_csvs_with_meta(
     tmp_path: Path,
     channels_csv: Path,
     monthly_csv: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """``main()`` writes the three CSVs (unfiltered recent activity) plus their meta sidecars."""
+    """The offline CLI must still accept Discord's local CSV inputs."""
     data_dir = tmp_path / "data"
     data_dir.mkdir()
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    monkeypatch.setattr(cli, "setup_logging", lambda: None)
     monkeypatch.setattr(runner, "ensure_org_dirs", lambda _org: data_dir)
 
-    runner.main()
+    assert cli.main(["discord_analytics"]) == 0
 
     assert {p.name for p in data_dir.glob("*.csv")} == {
         "hiero_discord_monthly_traffic.csv",

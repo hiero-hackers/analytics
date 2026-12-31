@@ -48,7 +48,7 @@ from hiero_analytics.config.analysis import HIERO_ERA_START
 from hiero_analytics.config.github import HIP_PROPOSALS_REPO
 from hiero_analytics.config.orgs import hip_proposals_repo
 from hiero_analytics.config.paths import ORG
-from hiero_analytics.data_sources.dataset_store import OfflineDatasetMissingError
+from hiero_analytics.data_sources.dataset_store import OfflineDatasetMissingError, OfflineSnapshotMissingError
 from hiero_analytics.data_sources.github_ingest import fetch_hip_inventory, fetch_org_pr_hip_refs_graphql
 from hiero_analytics.export.save import save_dataframe
 from hiero_analytics.pipelines._shared import org_context
@@ -121,9 +121,8 @@ def main(org: str = ORG) -> None:
     try:
         inventory = fetch_hip_inventory(client, proposals_repo=proposals_repo)
         references = fetch_org_pr_hip_refs_graphql(client, org)
-    except OfflineDatasetMissingError:
-        logger.warning("No cached HIP datasets for %s in offline mode; skipping HIP implementation tables", org)
-        return
+    except OfflineDatasetMissingError as exc:
+        raise OfflineSnapshotMissingError("missing or incompatible HIP dataset") from exc
     # Spec-authoring PRs in the proposals repo reference their own HIP numbers
     # constantly; they are the specification, not its implementation.
     references = [r for r in references if r.repo != proposals_repo]

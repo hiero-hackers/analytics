@@ -241,8 +241,11 @@ def test_a_failing_repo_holds_only_its_own_watermark():
     assert _states()["org/b"].holds == 0
 
 
-def test_a_partial_first_fetch_is_saved_and_only_the_failed_repo_is_refetched():
+@pytest.mark.parametrize("prior", [None, b"\xff"], ids=["missing", "invalid-utf8"])
+def test_a_partial_first_fetch_is_saved_and_only_the_failed_repo_is_refetched(prior):
     """#623 (3): the repositories that finished are kept; the failed one is fetched in full next run."""
+    if prior is not None:
+        (paths.DATASETS_DIR / "rows_org_all.json").write_bytes(prior)
     org = _Org({"org/a": [_row("org/a", 1, -2)], "org/b": [_row("org/b", 1, -1)]})
     org.fail = {"org/b"}
 

@@ -25,6 +25,7 @@ import pytest
 
 import hiero_analytics.config.orgs as org_registry
 import hiero_analytics.config.paths as paths
+import hiero_analytics.pipelines._shared as shared_mod
 import hiero_analytics.pipelines.affiliation as affiliation_mod
 import hiero_analytics.pipelines.ci_health as ci_health_mod
 import hiero_analytics.pipelines.codeowner_and_runner as codeowner_mod
@@ -40,7 +41,6 @@ import hiero_analytics.pipelines.onboarding as onboarding_mod
 import hiero_analytics.pipelines.org_overview as overview_mod
 import hiero_analytics.pipelines.pr_responsiveness as responsiveness_mod
 import hiero_analytics.pipelines.releases as releases_mod
-import hiero_analytics.pipelines.repo_growth as repo_growth_mod
 import hiero_analytics.pipelines.role_coverage as role_coverage_mod
 import hiero_analytics.pipelines.run_all as run_all
 import hiero_analytics.pipelines.scorecard as scorecard_mod
@@ -382,7 +382,7 @@ def outputs_root(tmp_path_factory) -> Path:
         mp.setattr(affiliation_mod, "load_affiliations", lambda: AFFILIATIONS)
         mp.setattr(affiliation_mod, "load_manual_logins", set)
         mp.setattr(
-            scorecard_mod, "fetch_org_repos_graphql", lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")]
+            shared_mod, "fetch_org_repos_graphql", lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")]
         )
         mp.setattr(
             scorecard_mod,
@@ -390,11 +390,6 @@ def outputs_root(tmp_path_factory) -> Path:
             lambda name, **_kwargs: ScorecardRecord(
                 repo=name, score=7.5, checks={"Maintained": 10, "Code-Review": 8}, date=_NOW
             ),
-        )
-        mp.setattr(
-            ci_health_mod,
-            "fetch_org_repos",
-            lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")],
         )
         mp.setattr(
             ci_health_mod,
@@ -462,16 +457,6 @@ def outputs_root(tmp_path_factory) -> Path:
             overview_mod,
             "fetch_org_repos_graphql",
             lambda _c, org: [_repo(org, "analytics"), _repo(org, "hips", "Markdown")],
-        )
-        mp.setattr(
-            repo_growth_mod,
-            "fetch_org_repos_graphql",
-            lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")],
-        )
-        mp.setattr(
-            releases_mod,
-            "fetch_org_repos_graphql",
-            lambda _c, org: [_repo(org, "sdk-python"), _repo(org, "sdk-java")],
         )
         mp.setattr(releases_mod, "fetch_org_releases_graphql", lambda _c, _org, **_kwargs: RELEASES)
         mp.setattr(hip_mod, "fetch_hip_inventory", lambda _c, **_k: HIP_SPECS)
@@ -904,3 +889,44 @@ def test_each_org_carries_its_registry_metadata(outputs_root: Path):
     for org, entry in orgs.items():
         assert entry["github_url"] == f"https://github.com/{org}"
         assert "brand" not in entry or entry["brand"]
+
+
+@pytest.mark.parametrize("org", [PRIMARY, PLAIN_EXTRA])
+def test_preview_replays_snapshot_inputs_without_fetching(outputs_root, tmp_path, monkeypatch, org):
+    """Rebuild the live fixture's reports in a clean directory with only durable inputs."""
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    monkeypatch.setattr(paths, "DATASETS_DIR", outputs_root / "data" / "datasets")
+    monkeypatch.setattr(paths, "ORG_DATA_DIR", tmp_path)
+
+    def no_fetch(*_args, **_kwargs):
+        pytest.fail("offline replay attempted a live fetch")
+
+    monkeypatch.setattr(shared_mod, "fetch_org_repos_graphql", no_fetch)
+    monkeypatch.setattr(releases_mod, "fetch_org_releases_graphql", no_fetch)
+    monkeypatch.setattr(scorecard_mod, "fetch_repo_scorecard", no_fetch)
+    monkeypatch.setattr(codeowner_mod, "get_codeowners_for_repos", no_fetch)
+    monkeypatch.setattr(codeowner_mod, "get_workflow_for_repos", no_fetch)
+    monkeypatch.setattr(ci_health_mod, "fetch_repo_ci_health_graphql", no_fetch)
+
+    names = {"releases", "scorecard", "codeowner_and_runner", "ci_health", "repo_growth"}
+    selected = [p for p in run_all.pipelines_for(org, primary=org == PRIMARY) if p.name in names]
+    assert {p.name for p in selected} == names
+    for pipeline in selected:
+        pipeline.resolve()(org=org)
+
+    original = outputs_root / "data" / "org" / org
+    for filename in (
+        "release_timeline.csv",
+        "release_repo_summary.csv",
+        "org_scorecard.csv",
+        "org_scorecard_checks.csv",
+        "org_codeowner_summary.csv",
+        "repo_wise_codeowner_status.csv",
+        "org_runner_status.csv",
+        "org_runner_summary.csv",
+        "codeowners_report.md",
+        "runner_report.md",
+        "ci_health_checks.csv",
+        "repo_growth_timeline.csv",
+    ):
+        assert (tmp_path / org / filename).read_bytes() == (original / filename).read_bytes()

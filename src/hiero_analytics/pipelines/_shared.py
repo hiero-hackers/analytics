@@ -11,15 +11,16 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from hiero_analytics.config.paths import ensure_org_dirs, ensure_repo_dirs
-from hiero_analytics.data_sources.dataset_store import load_or_fetch
+from hiero_analytics.data_sources.dataset_store import fetch_snapshot, load_or_fetch
 from hiero_analytics.data_sources.github_client import GitHubClient
 from hiero_analytics.data_sources.github_ingest import (
     CONTRIBUTOR_ACTIVITY_RESOURCE,
     ISSUE_LABEL_EVENTS_RESOURCE,
     fetch_org_contributor_activity_graphql,
     fetch_org_issue_label_events_graphql,
+    fetch_org_repos_graphql,
 )
-from hiero_analytics.data_sources.models import ContributorActivityRecord, IssueTimelineEventRecord
+from hiero_analytics.data_sources.models import ContributorActivityRecord, IssueTimelineEventRecord, RepositoryRecord
 from hiero_analytics.data_sources.usage import UsageLedger
 
 
@@ -71,6 +72,11 @@ def org_context(org: str) -> PipelineContext:
 def repo_context(org: str, repo: str) -> PipelineContext:
     """Shared client plus the repo's ensured data output directory."""
     return PipelineContext(shared_client(), ensure_repo_dirs(f"{org}/{repo}"))
+
+
+def fetch_org_repos(client: GitHubClient, org: str) -> list[RepositoryRecord]:
+    """Share one repository inventory, including repositories with no releases."""
+    return fetch_snapshot("org_repos", org, RepositoryRecord, lambda: fetch_org_repos_graphql(client, org))
 
 
 def load_contributor_activity(client: GitHubClient, org: str) -> list[ContributorActivityRecord]:

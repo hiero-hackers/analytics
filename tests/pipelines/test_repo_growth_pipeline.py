@@ -22,7 +22,7 @@ def test_fetch_failure_propagates_so_run_all_can_record_it(monkeypatch: pytest.M
     def boom(*_args: object, **_kwargs: object) -> None:
         raise RuntimeError("GitHub is down")
 
-    monkeypatch.setattr(repo_growth, "fetch_org_repos_graphql", boom)
+    monkeypatch.setattr(repo_growth, "fetch_org_repos", boom)
 
     with pytest.raises(RuntimeError, match="GitHub is down"):
         repo_growth.main("some-org")
@@ -33,7 +33,7 @@ def test_fetch_failure_propagates_so_run_all_can_record_it(monkeypatch: pytest.M
 def test_no_repo_records_writes_nothing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """An org with no repos is a normal empty result: no error and no file."""
     _patch_context(monkeypatch, tmp_path)
-    monkeypatch.setattr(repo_growth, "fetch_org_repos_graphql", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(repo_growth, "fetch_org_repos", lambda *_args, **_kwargs: [])
 
     repo_growth.main("some-org")
 
