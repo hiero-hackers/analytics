@@ -253,3 +253,35 @@ def test_offline_rejects_live_commands_before_dispatch(monkeypatch, capsys, comm
     monkeypatch.setattr(cli, "shared_client", lambda: pytest.fail("unexpected client"))
     assert cli.main([command]) == 1
     assert "offline" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(("snapshot", "expected_status"), [("missing", 1), ("invalid", 1), ("empty", 0)])
+def test_offline_releases_requires_a_compatible_snapshot(monkeypatch, tmp_path, caplog, snapshot, expected_status):
+    """An explicitly requested report fails on missing inputs, but accepts valid empty data."""
+    from datetime import UTC, datetime
+
+    from hiero_analytics.config import paths
+    from hiero_analytics.data_sources import dataset_store
+    from hiero_analytics.data_sources.models import RepositoryRecord
+    from hiero_analytics.pipelines import releases
+
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    monkeypatch.setattr(paths, "ORG_DATA_DIR", tmp_path / "org")
+    monkeypatch.setattr(cli, "setup_logging", lambda: None)
+    monkeypatch.setattr(releases, "fetch_org_releases_graphql", lambda *_a, **_kw: pytest.fail("unexpected live fetch"))
+    org = "my-org"
+    now = datetime.now(UTC)
+    repo = RepositoryRecord(full_name=f"{org}/demo", owner=org, name="demo")
+    dataset_store.save_dataset(paths.dataset_path("org_repos", org), [repo], now)
+    release_path = paths.dataset_path("releases", org)
+    if snapshot == "invalid":
+        release_path.write_text("invalid JSON", encoding="utf-8")
+    elif snapshot == "empty":
+        dataset_store.save_dataset(release_path, [], now)
+
+    assert cli.main(["releases", "--org", org]) == expected_status
+
+    report = paths.ORG_DATA_DIR / org / "release_repo_summary.csv"
+    assert report.exists() == (expected_status == 0)
+    if expected_status:
+        assert f"missing or incompatible dataset {release_path.name}" in caplog.text

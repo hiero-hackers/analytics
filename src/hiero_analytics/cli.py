@@ -159,7 +159,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         with usage_scope(org=kwargs.get("org") or ORG, dataset=command), track_pipeline_datasets():
             pipeline.resolve()(**kwargs)
     except OfflineSnapshotMissingError as exc:
-        logger.warning("Skipping %s for %s offline: %s", command, target, exc)
+        logger.error("Pipeline %s failed for %s offline: %s", command, target, exc)
+        return 1
     except Exception:
         logger.exception("Pipeline %s failed", command)
         return 1
