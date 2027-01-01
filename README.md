@@ -91,8 +91,9 @@ data**, so generate the data first or the dashboard will be empty.
 fresh checkout that one command gives you data *and* a populated dashboard.
 To develop locally:
 
-**Prerequisites:** Node.js 24 (the version used in CI). From the
-repository root, install the frontend dependencies once:
+**Prerequisites:** the Node.js version in [`web/.nvmrc`](web/.nvmrc), which
+is also what CI uses. From the repository root, install the frontend
+dependencies once:
 
 ```bash
 npm ci --prefix web
@@ -162,7 +163,9 @@ python3 -m http.server -d .
 
 Open the URL it prints (`http://localhost:8000/`). A server is needed because the app fetches its JSON over HTTP, so opening `index.html` from the filesystem won't load data. The artifact is built from the pull request's own code — treat it as you would any other contributor-authored code.
 
-Most previews restore the latest base-branch datasets and set `HIERO_ANALYTICS_OFFLINE=1`. This keeps the input data fixed so the artifact isolates code changes. Offline mode never falls back to a network fetch: it fails clearly when a required dataset or governance snapshot is missing. Pipelines backed only by live repo or third-party APIs are skipped, so Scorecard, CODEOWNERS/runner, repo-only, and Hiero Hackers sections may be absent from an offline preview.
+Most previews restore the latest base-branch datasets and set `HIERO_ANALYTICS_OFFLINE=1`. An online run saves the repository list, releases, OpenSSF Scorecards, CODEOWNERS, workflow runners and CI health inputs per organisation. Offline previews rebuild the reports from these inputs without calling GitHub or Scorecard. This also works for individual pipelines, e.g. `HIERO_ANALYTICS_OFFLINE=1 uv run hiero-analytics releases` after an online refresh or [seeding from CI](#seeding-from-ci).
+
+An older cache may lack these inputs. Check **Data availability** in the Actions job summary or `data_availability.skipped_offline_pipelines` in `SNAPSHOT.json` for each skipped pipeline and reason. Network-only pipelines are skipped by design. In full offline preview runs, missing or incompatible preview inputs warn and skip the affected report until an online refresh supplies them. An explicitly requested single pipeline exits non-zero if its required snapshot is missing or incompatible. An empty dataset is valid. Missing required inputs such as the governance snapshot still fail the run.
 
 Changes to the field-bearing ingestion layer (`data_sources/models.py`, `github_ingest/`, the queries, the governance snapshot) or to the org registry (`config/orgs.py`) automatically use a live fetch, because a cached dataset cannot contain newly introduced fields or newly registered orgs; transport-only changes (client, rate limiting) keep the fast offline path. Those fields are populated only for records fetched during the preview; the scheduled refresh remains responsible for a complete backfill. Preview workflows restore caches but never save them.
 

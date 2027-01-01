@@ -7,7 +7,8 @@
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+/* shadcn/ui's keyframes, variants and utilities, vendored: see the file. */
+@import './shadcn.css';
 /* Fonts are self-hosted: the CSP allows fonts from 'self' only. */
 @import '@fontsource-variable/public-sans';
 /* Display face for navigation and headings; the opsz build serves both sizes. */

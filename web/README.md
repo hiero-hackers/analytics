@@ -15,8 +15,8 @@ only the rendering.
 
 ## Develop
 
-Run all commands from the repository root. Requires Node.js 24 (the
-version used in CI).
+Run all commands from the repository root. Requires the Node.js version
+in [`.nvmrc`](.nvmrc), which is also what CI uses (`nvm use` picks it up).
 
 Install frontend dependencies once:
 
@@ -80,6 +80,13 @@ TypeScript + Vite build.
   with the reason (e.g. `badge.tsx` has the status tones
   `ok`/`warn`/`neg`/`info`/`neutral`). Preview upstream changes with
   `npx shadcn@latest add <name> --diff` before overwriting one.
+- **`src/shadcn.css` is a vendored copy** of `dist/tailwind.css` from the
+  `shadcn` npm package: the keyframes, variants and utilities the generated
+  components rely on. It is a copy, not a dependency, because that package is
+  a CLI that pulls in over 200 packages for this one file. If a newly added
+  component needs utilities it lacks, refresh it: run `npm pack shadcn@latest`
+  in a temporary directory, extract `package/dist/tailwind.css`, replace
+  everything below the header comment, and update the version in the header.
 - **All colour comes from semantic tokens** in `src/app.css`. Components use
   shadcn's names — `bg-background`, `bg-card`, `text-foreground`,
   `text-muted-foreground`, `border-border`, `bg-primary`, `ring-ring` — plus

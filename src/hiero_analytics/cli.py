@@ -17,7 +17,11 @@ from hiero_analytics.config.logging_config import setup_logging
 from hiero_analytics.config.orgs import capabilities_of
 from hiero_analytics.config.paths import ORG
 from hiero_analytics.data_sources.dataset_seed import DEFAULT_SEED_REPO, SeedError, format_summary, seed_datasets
-from hiero_analytics.data_sources.dataset_store import track_pipeline_datasets
+from hiero_analytics.data_sources.dataset_store import (
+    OfflineSnapshotMissingError,
+    offline_mode_enabled,
+    track_pipeline_datasets,
+)
 from hiero_analytics.data_sources.usage import usage_scope
 from hiero_analytics.pipelines import PIPELINES, PIPELINES_BY_NAME, run_all
 from hiero_analytics.pipelines._shared import api_usage_summary, shared_client
@@ -130,6 +134,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{pipeline.name:<24} {pipeline.description}{needs}{marker}")
         return 0
 
+    if offline_mode_enabled() and (command == "seed-datasets" or not PIPELINES_BY_NAME[command].offline):
+        print(f"error: {command} is unavailable in offline mode", file=sys.stderr)
+        return 1
+
     if command == "seed-datasets":
         return _seed_datasets(repo=args.repo, run_id=args.run_id, force=args.force)
 
@@ -150,6 +158,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         # --org, else the configured one) and the pipeline's own name.
         with usage_scope(org=kwargs.get("org") or ORG, dataset=command), track_pipeline_datasets():
             pipeline.resolve()(**kwargs)
+    except OfflineSnapshotMissingError as exc:
+        logger.error("Pipeline %s failed for %s offline: %s", command, target, exc)
+        return 1
     except Exception:
         logger.exception("Pipeline %s failed", command)
         return 1

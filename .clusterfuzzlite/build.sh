@@ -1,8 +1,10 @@
 #!/bin/bash -eu
 
-# Hash-pinned runtime dependencies, exported from uv.lock. The project itself
-# is bundled from src/ rather than installed, so no build backend is fetched.
-pip3 install --require-hashes -r .clusterfuzzlite/requirements.txt
+# Hash-pinned runtime dependencies, exported from uv.lock at build time so the
+# lockfile is the only place their versions live. The project itself is
+# bundled from src/ rather than installed, so no build backend is fetched.
+uv export --frozen --no-default-groups --no-emit-project --format requirements-txt -o /tmp/requirements.txt
+pip3 install --require-hashes -r /tmp/requirements.txt
 
 for fuzzer in fuzz/*_fuzzer.py; do
     fuzzer_name="$(basename -s .py "$fuzzer")"

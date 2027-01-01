@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass
+
 import pandas as pd
 
 from hiero_analytics.analysis.ci_health import (
@@ -11,32 +13,36 @@ from hiero_analytics.analysis.ci_health import (
     check_repository_security_configuration,
 )
 from hiero_analytics.config.paths import ORG
+from hiero_analytics.data_sources.dataset_store import fetch_snapshot
 from hiero_analytics.data_sources.github_ingest.ci_health import (
+    CIHealthRecord,
     fetch_repo_ci_health_graphql,
 )
 from hiero_analytics.export.save import save_dataframe
-from hiero_analytics.pipelines._shared import org_context
-from hiero_analytics.pipelines.scorecard import fetch_org_repos
+from hiero_analytics.pipelines._shared import fetch_org_repos, org_context
+
+
+@dataclass(frozen=True, kw_only=True)
+class RepoCIHealthRecord(CIHealthRecord):
+    """Keep the repository identity with the raw inputs so changed checks replay offline."""
+
+    repo: str
 
 
 def main(org: str = ORG) -> None:
     """Check organization repositories for CI health issues."""
     client, org_data_dir = org_context(org)
 
-    repos = fetch_org_repos(client, org)
+    def fetch_records() -> list[RepoCIHealthRecord]:
+        records = []
+        for repo in fetch_org_repos(client, org):
+            record = fetch_repo_ci_health_graphql(client, repo.owner, repo.name)
+            if record is not None:
+                records.append(RepoCIHealthRecord(repo=repo.full_name, **asdict(record)))
+        return records
 
     findings: list[dict[str, str]] = []
-
-    for repo in repos:
-        record = fetch_repo_ci_health_graphql(
-            client,
-            repo.owner,
-            repo.name,
-        )
-
-        if record is None:
-            continue
-
+    for record in fetch_snapshot("ci_health", org, RepoCIHealthRecord, fetch_records):
         results = [
             check_actions_sha_pinned(record.workflows),
             check_explicit_permissions(record.workflows),
@@ -57,7 +63,7 @@ def main(org: str = ORG) -> None:
 
         findings.extend(
             {
-                "repo": repo.full_name,
+                "repo": record.repo,
                 "check": result.check,
                 "band": result.band,
                 "status": result.status,

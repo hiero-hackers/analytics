@@ -224,7 +224,7 @@ def _read_stamp(path: Path, pattern: re.Pattern[str]) -> datetime | None | _Unkn
     try:
         with path.open("r", encoding="utf-8") as handle:
             prefix = handle.read(_WATERMARK_PREFIX_BYTES)
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         # Cannot even read it, so cannot rule out that it is a dataset.
         return _UNKNOWN
     match = pattern.search(prefix)
@@ -255,7 +255,7 @@ def _predates_fetched_at(path: Path) -> bool:
     try:
         with path.open("r", encoding="utf-8") as handle:
             prefix = handle.read(_WATERMARK_PREFIX_BYTES)
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return False
     if _FETCHED_AT_KEY_RE.search(prefix) is not None:
         return False

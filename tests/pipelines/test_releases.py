@@ -50,7 +50,7 @@ def test_main_publishes_timeline_and_staleness_tables(
     """A normal run writes both CSVs; the never-released repo ranks maximally stale."""
     _client, data_dir = stub_pipeline_context(releases_pipeline)
 
-    monkeypatch.setattr(releases_pipeline, "fetch_org_repos_graphql", lambda _client, _org: synthetic_repos)
+    monkeypatch.setattr(releases_pipeline, "fetch_org_repos", lambda _client, _org: synthetic_repos)
     monkeypatch.setattr(
         releases_pipeline, "fetch_org_releases_graphql", lambda _client, _org, **_kwargs: synthetic_releases
     )
@@ -75,7 +75,7 @@ def test_main_skips_cleanly_when_org_has_no_repos(stub_pipeline_context, monkeyp
     """No repos in the org -> no CSVs written, no crash."""
     _client, data_dir = stub_pipeline_context(releases_pipeline)
 
-    monkeypatch.setattr(releases_pipeline, "fetch_org_repos_graphql", lambda _client, _org: [])
+    monkeypatch.setattr(releases_pipeline, "fetch_org_repos", lambda _client, _org: [])
 
     def _boom(*_args, **_kwargs):
         raise AssertionError("fetch_org_releases_graphql must not run when there are no repos")
@@ -93,7 +93,7 @@ def test_main_writes_empty_but_schema_correct_tables_when_no_releases_exist(
     """Repos exist but none have released: both CSVs are written, and all rank maximally stale."""
     _client, data_dir = stub_pipeline_context(releases_pipeline)
 
-    monkeypatch.setattr(releases_pipeline, "fetch_org_repos_graphql", lambda _client, _org: synthetic_repos)
+    monkeypatch.setattr(releases_pipeline, "fetch_org_repos", lambda _client, _org: synthetic_repos)
     monkeypatch.setattr(releases_pipeline, "fetch_org_releases_graphql", lambda _client, _org, **_kwargs: [])
 
     releases_pipeline.main(org="org")

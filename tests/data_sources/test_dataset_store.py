@@ -943,3 +943,29 @@ def test_direct_offline_load_records_missing_and_empty(monkeypatch):
         missing.name: "missing_or_incompatible",
         empty.name: "empty",
     }
+
+
+def test_snapshot_refresh_replaces_rows_only_after_success(monkeypatch):
+    """One fetch per run, no partial write on failure, and no stale rows after an empty refresh."""
+
+    def fetch(source):
+        return dataset_store.fetch_snapshot("inventory", "org", _Record, source)
+
+    def unavailable():
+        raise RuntimeError("fetch failed")
+
+    rows = [_rec("a", 1, 1)]
+    assert fetch(lambda: rows) == rows
+    path = dataset_store.dataset_path("inventory", "org")
+    original = path.read_bytes()
+    assert fetch(unavailable) == rows
+
+    dataset_store.start_run()
+    with pytest.raises(RuntimeError, match="fetch failed"):
+        fetch(unavailable)
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "1")
+    assert fetch(unavailable) == rows
+    assert path.read_bytes() == original
+    monkeypatch.setenv("HIERO_ANALYTICS_OFFLINE", "0")
+    assert fetch(list) == []
+    assert load_dataset(path, _Record)[0] == []

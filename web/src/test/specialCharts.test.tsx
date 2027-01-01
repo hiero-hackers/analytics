@@ -191,12 +191,13 @@ describe('Heatmap matrix', () => {
     const gridcells = within(grid).getAllByRole('gridcell');
     expect(gridcells.filter((cell) => cell.tabIndex === 0)).toHaveLength(1);
     act(() => gridcells[0].focus());
-    expect(screen.getByText(/ann, Jul 26: 100 \(weighted activity score\)/)).toBeInTheDocument();
+    // The apostrophe is optional: newer ICU data writes a two-digit year as "Jul ’26".
+    expect(screen.getByText(/ann, Jul ’?26: 100 \(weighted activity score\)/)).toBeInTheDocument();
     fireEvent.keyDown(gridcells[0], { key: 'ArrowRight' });
     expect(gridcells[1]).toHaveFocus();
     fireEvent.keyDown(gridcells[1], { key: 'ArrowDown' });
     expect(gridcells[3]).toHaveFocus();
-    expect(screen.getByText(/bo, Aug 26: 30/)).toBeInTheDocument();
+    expect(screen.getByText(/bo, Aug ’?26: 30/)).toBeInTheDocument();
   });
 
   it('labels unscored checks instead of colouring them as zero', async () => {

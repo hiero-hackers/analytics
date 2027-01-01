@@ -51,16 +51,14 @@ PIPELINES: tuple[Pipeline, ...] = (
     ),
     Pipeline("affiliation", "Map contributor affiliations", args=("org",), offline=True, requires=_GOVERNANCE),
     Pipeline("sbom_landscape", "Analyze organization-wide SBOM dependency inventories", args=("org",), offline=True),
-    Pipeline("scorecard", "Generate scorecard metrics for an organization", args=("org",)),
-    Pipeline("codeowner_and_runner", "Analyze CODEOWNERS and workflow runners", args=("org",)),
-    # No offline flag: plain network pipeline, skipped cleanly in offline mode
-    # like scorecard/codeowner_and_runner above (see the module docstring for
-    # why this isn't offline-capable like repo_growth).
-    Pipeline("releases", "Fetch releases and publish cadence/staleness tables", args=("org",)),
+    Pipeline("scorecard", "Generate scorecard metrics for an organization", args=("org",), offline=True),
+    Pipeline("codeowner_and_runner", "Analyze CODEOWNERS and workflow runners", args=("org",), offline=True),
+    Pipeline("releases", "Fetch releases and publish cadence/staleness tables", args=("org",), offline=True),
     Pipeline(
         "ci_health",
         "Audit CI/CD workflows and repository configuration for security, reliability, and compliance",
         args=("org",),
+        offline=True,
     ),
     Pipeline(
         "org_overview",
@@ -83,8 +81,8 @@ PIPELINES: tuple[Pipeline, ...] = (
     # - data_api: the full run invokes it explicitly, last and once, after all
     #   orgs — it is a re-render over every org's outputs, and its column
     #   contract should fail the run loudly if a pipeline drifts from its spec.
-    # - discord_analytics: needs manual gitignored Discord CSVs (INPUTS_DIR), so it
-    #   cannot run unattended in CI. Writes under the org with the discord capability.
+    # - discord_analytics: the offline CLI can read local Discord CSVs (INPUTS_DIR).
+    #   These manual inputs are gitignored, so keep it out of unattended previews.
     # - contributor_churn: repo-scoped deep dive whose output no dashboard section
     #   consumes yet; flip in_default_run once one does.
     # - build_affiliations: a maintenance tool, not an analytics pipeline — it
@@ -92,7 +90,9 @@ PIPELINES: tuple[Pipeline, ...] = (
     #   gpg CLI), which the analytics pipelines then read offline, merged with the
     #   hand-kept affiliation_overrides.yaml.
     Pipeline("data_api", "Emit the versioned JSON data API from existing outputs", in_default_run=False, offline=True),
-    Pipeline("discord_analytics", "Run discord analysis", in_default_run=False, requires=frozenset({DISCORD})),
+    Pipeline(
+        "discord_analytics", "Run discord analysis", in_default_run=False, offline=True, requires=frozenset({DISCORD})
+    ),
     Pipeline(
         "contributor_churn",
         "Analyze contributor churn (writes funnel, retention, transitions and tenure CSVs)",

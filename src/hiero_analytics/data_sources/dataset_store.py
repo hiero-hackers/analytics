@@ -300,6 +300,10 @@ class OfflineDatasetMissingError(RuntimeError):
     """
 
 
+class OfflineSnapshotMissingError(OfflineDatasetMissingError):
+    """An optional preview pipeline cannot replay its inputs from this snapshot."""
+
+
 class PartialOrgFetchError(Exception):
     """Signals that an org-wide fetch could not cover every repository.
 
@@ -513,7 +517,7 @@ def _read_prior_fetched_at(path: Path) -> datetime | None:
     try:
         with path.open("r", encoding="utf-8") as handle:
             prefix = handle.read(_STAMP_PREFIX_BYTES)
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None
     match = _FETCHED_AT_PREFIX_RE.search(prefix)
     if match is None:
@@ -539,7 +543,7 @@ def _load_stored(path: Path, model_class: type, schema_version: int = DEFAULT_SC
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):  # fmt: skip
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):  # fmt: skip
         return None
     if not isinstance(payload, dict) or payload.get("version") != DATASET_VERSION:
         return None
@@ -594,6 +598,31 @@ def load_dataset(  # noqa: UP047
     if offline_mode_enabled():
         _record_offline_read(path, None if stored is None else stored.records)
     return None if stored is None else (stored.records, stored.fetched_through)
+
+
+def fetch_snapshot(  # noqa: UP047
+    resource: str, org: str, model_class: type[T], fetch: Callable[[], list[T]]
+) -> list[T]:
+    """Persist a complete, non-incremental input or replay it without consulting the TTL cache.
+
+    Online, refresh once per run using the source's existing cache policy. A
+    failed fetch must leave the previous snapshot intact. An empty result is
+    valid and replaces the old records, including anything since deleted.
+    """
+    path = dataset_path(resource, org)
+    offline = offline_mode_enabled()
+    if offline or path in _refreshed_this_run:
+        state = load_dataset(path, model_class)
+        if state is not None:
+            return state[0]
+        if offline:
+            raise OfflineSnapshotMissingError(f"missing or incompatible dataset {path.name}")
+
+    with usage_scope(org=org, dataset=resource):
+        records = fetch()
+    save_dataset(path, records, datetime.now(UTC))
+    _refreshed_this_run.add(path)
+    return records
 
 
 def load_or_fetch(  # noqa: UP047

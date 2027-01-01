@@ -64,8 +64,8 @@ valid fallback (it evaluates to zero). Browser differences are documented honest
 - Representative live-data PDFs and the source chart pixel dimensions are checked
   locally. Generated PDFs are review artifacts, not pipeline output or CI exports.
 
-The checks use Node 24, matching the web CI jobs. The new browser harness has only
-development dependencies; the production bundle adds no PDF library. Python,
+The checks use the Node version in `web/.nvmrc`, matching the web CI jobs. The
+new browser harness has only development dependencies; the production bundle adds no PDF library. Python,
 pipeline definitions, CSV/PNG output paths and the data API remain unchanged.
 The web suite passes 78 unit/component tests and 16 Playwright tests in each of
 Chromium and Firefox. A clean `npm ci`, lint, Prettier and typecheck/build pass;

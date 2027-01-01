@@ -34,7 +34,8 @@ minutes.
    `uv run hiero-analytics seed-datasets` once to copy the nightly datasets instead
    of spending ~25 minutes on a cold first fetch.
 5. **Set up commit signing** (required): [GPG signing guide](https://github.com/hiero-ledger/sdk-collaboration-hub/tree/main/guides/issue-progression/for-developers/signing.md).
-6. **Install the pre-commit hooks** (recommended): `uv run pre-commit install`.
+6. **Install the pre-commit hooks** (recommended):
+   `uv tool install pre-commit`, then `pre-commit install`.
    They run automatically on each commit — see [Code quality](#code-quality).
 
 Useful commands:
@@ -43,7 +44,7 @@ Useful commands:
 uv run pytest                        # full test suite
 uv run ruff check src tests         # lint
 uv run ruff format src tests        # format
-uv run pre-commit run --all-files   # run all hooks now
+pre-commit run --all-files          # run all hooks now
 uv run hiero-analytics --help       # list the analytics pipelines
 ```
 
@@ -125,13 +126,18 @@ end-of-file / trailing-whitespace fixers, and `ruff` + `ruff-format`. Set them u
 once, then optionally run them across the whole tree:
 
 ```bash
-uv run pre-commit install        # one-time: enable the git hook
-uv run pre-commit run --all-files
+uv tool install pre-commit       # one-time: pre-commit itself, outside the project
+pre-commit install               # one-time: enable the git hook
+pre-commit run --all-files
 ```
 
+pre-commit is installed as a standalone uv tool rather than a project
+dependency, so it and its own dependencies stay out of `uv.lock`.
+
 Ruff's rules and line length live in [pyproject.toml](pyproject.toml) under
-`[tool.ruff]`; the same config backs the CLI, the pre-commit hook, and CI, so all
-three agree.
+`[tool.ruff]`; the same config backs the CLI, the pre-commit hook, and CI. The
+hook runs ruff through `uv run`, so all three also use the one version locked in
+`uv.lock`.
 
 The `web/` dashboard has its own lint/format gate, enforced by the same CI
 workflow's `web-lint` job:

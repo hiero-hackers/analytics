@@ -6,6 +6,15 @@ permissions:
 on:
     pull_request:
         branches: ["main"]
+        # Only what the fuzzers build from or run against: a web or
+        # workflow-only change has nothing here to fuzz.
+        paths:
+            - "src/**"
+            - "fuzz/**"
+            - ".clusterfuzzlite/**"
+            - "pyproject.toml"
+            - "uv.lock"
+            - ".github/workflows/cflite_pr.yml"
 
 jobs:
     fuzz:

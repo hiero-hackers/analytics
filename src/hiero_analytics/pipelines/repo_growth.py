@@ -16,9 +16,8 @@ import logging
 
 from hiero_analytics.analysis.repo_growth import build_repo_growth_timeline
 from hiero_analytics.config.paths import ORG
-from hiero_analytics.data_sources.github_ingest import fetch_org_repos_graphql
 from hiero_analytics.export.save import save_dataframe
-from hiero_analytics.pipelines._shared import org_context
+from hiero_analytics.pipelines._shared import fetch_org_repos, org_context
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +28,7 @@ def main(org: str = ORG) -> None:
 
     # A fetch failure is deliberately not caught here: run_all isolates each
     # pipeline and records the failure in SNAPSHOT.json and the job summary.
-    repo_records = fetch_org_repos_graphql(client, org)
+    repo_records = fetch_org_repos(client, org)
 
     timeline = build_repo_growth_timeline(repo_records)
 
