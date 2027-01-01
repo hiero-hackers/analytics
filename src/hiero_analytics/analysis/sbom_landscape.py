@@ -79,11 +79,18 @@ def normalize_version(version: str | None) -> str | None:
     return text
 
 
-def _version_order(version: str) -> tuple[list[int], bool, str]:
-    """Order by release numbers, with a pre-release before its final release."""
-    release = re.match(r"\d+(?:\.\d+)*", version)
+def _version_order(version: str) -> tuple[list[int], int, list[tuple[int, int, str]], str]:
+    """Order by release numbers, then pre-release, final release and post-release."""
+    public = version.lower().split("+", 1)[0]
+    release = re.match(r"\d+(?:\.\d+)*", public)
     numbers = [int(part) for part in release.group().split(".")] if release else []
-    return numbers, "-" not in version, version
+    while numbers and numbers[-1] == 0:
+        numbers.pop()
+    suffix = public[release.end() if release else 0 :].lstrip(".-_")
+    stage = 1 if suffix in {"", "final", "release", "ga"} else 2 if suffix.startswith("post") else 0
+    # Compare numbers inside a suffix as numbers, so rc.2 comes before rc.10.
+    parts = [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in re.findall(r"\d+|[a-z]+", suffix)]
+    return numbers, stage, parts, version
 
 
 def _version_range(versions: set[str]) -> str:

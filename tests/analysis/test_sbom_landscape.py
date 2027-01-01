@@ -123,3 +123,18 @@ def test_version_range_orders_by_number():
     ).shared_libraries
     assert rows.loc[0, "versions"] == "8.52.0 – 10.1.0"
     assert rows.loc[0, "version_count"] == 4
+
+
+@pytest.mark.parametrize(
+    ("older", "newer"),
+    [
+        ("1.0.0rc1", "1.0.0"),
+        ("1.0.0-rc.2", "1.0.0-rc.10"),
+        ("1.0.0", "1.0.0.post1"),
+        ("1.0.0-beta", "1.0.0+build.5"),
+    ],
+)
+def test_version_range_orders_suffixes(older, newer):
+    """Pre-releases come first, and suffix numbers compare as numbers."""
+    rows = _build({"a": "ok", "b": "ok"}, [("a", "npm", "x", newer), ("b", "npm", "x", older)]).shared_libraries
+    assert rows.loc[0, "versions"] == f"{older} – {newer}"
