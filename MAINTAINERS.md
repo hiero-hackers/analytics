@@ -22,6 +22,7 @@ adapted to a smaller community tool.
 | Sophie Bulloch | exploreriii   | maintainers |                     |
 | Mona Eid      | MonaaEid      | maintainers |                     |
 | Daniel Ntege  | danielmarv    | maintainers | OpenElements        |
+| Parv Ninama   | parvninama    | maintainers |                     |
 
 ## Emeritus Maintainers
 
