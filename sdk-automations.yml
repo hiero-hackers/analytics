@@ -9,6 +9,8 @@ capabilities:
   triageQueue: # a new issue is labelled awaitingTriage
     enabled: true
     welcome: false
+    issueHeaderAndFooter: # a header and footer written into a skill-labelled issue's body
+      enabled: false # held: switch on once the body edit has been rehearsed
 
   prDashboard: # one comment per pull request: what stops it being reviewable
     enabled: true
@@ -21,6 +23,7 @@ capabilities:
         guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/signing.md
       mergeConflicts:
         enabled: true
+        guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/merge_conflicts.md
       linkedIssues:
         enabled: true
         guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/contributor-workflow.md
@@ -28,13 +31,20 @@ capabilities:
           enabled: true
           guide: https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/contributing-by-level.md
     applyLabels: [needsRevision, needsReview]
+    remindReviewers: # a new comment when a pull request has waited this long on reviewers
+      enabled: true
+      remindEvery: 30d
+      notify: [exploreriii, MonaaEid, danielmarv, parvninama, sudo-anshul, Adityarya11, Mounil2005, iron-prog, phillip-nyinomujuni]
+    authorRecord: # the dashboard ends with what its author has completed here
+      enabled: true
+      pullRequests: true # also their pull requests merged, and others' they reviewed
 
   configReport: # a pull request that changes this file gets one comment saying what it would mean
     enabled: true
 
   inactivity: # on the hourly schedule: remind about stalled work, then release it
     enabled: true
-    exemptMaintainers: [MonaaEid, danielmarv, exploreriii] # never reminded or released
+    exemptMaintainers: [MonaaEid, danielmarv, exploreriii, parvninama] # never reminded or released
     issues:
       enabled: true
       reap:
@@ -60,6 +70,19 @@ capabilities:
     autoAssign:
       enabled: true
       notClaimableWhen: [blocked, awaitingTriage]
+      skillGate: # a tier opens after enough completed issues of the tier below
+        enabled: true
+        beginner: 1 # completed good first issues
+        intermediate: 5 # completed beginner issues
+        advanced: 15 # completed intermediate issues
+        linkOpenIssues: true # a refusal links to the open issues the commenter can claim
+        showProgress: true # a claim confirmation says how far the next tier is
+      newcomerWelcome: # a first-time claimer is welcomed on the claim confirmation
+        enabled: true
+        resources:
+          - "[Contributor guide](https://github.com/hiero-hackers/analytics/blob/main/CONTRIBUTING.md)"
+          - "[Contributing by skill level](https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/contributing-by-level.md)"
+          - "[Ask for help on Discord](https://github.com/hiero-ledger/sdk-collaboration-hub/blob/main/guides/issue-progression/for-developers/discord.md)"
     unassign:
       enabled: true
 

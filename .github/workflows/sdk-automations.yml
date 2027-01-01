@@ -14,6 +14,7 @@ on:
     - cron: "17 * * * *"
 
 permissions:
+  actions: read # lets a run see whether GitHub refuses its pull-request runs
   contents: read
   issues: write
   pull-requests: write
@@ -27,13 +28,15 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    # A run this long is stuck. Stopping it frees the sweep's group before the next hour's run.
+    timeout-minutes: 20
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
-      # Pinned to the v0.1.7 release commit; bump the SHA to take a new release.
-      - uses: hiero-hackers/sdk-automations@47f0f0e330b80e096aaadf1e5e7971df77c9b964 # v0.1.7
+      # Pinned to the v0.2.2 release commit; bump the SHA to take a new release.
+      - uses: hiero-hackers/sdk-automations@84978f84a2320427badb18d9c1a0144548f8b9a8 # v0.2.2
         with:
           arm-writes: "true"
