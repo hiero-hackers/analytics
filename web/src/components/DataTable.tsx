@@ -13,7 +13,7 @@
  * purely about what reaches the DOM.
  */
 
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, SearchIcon, XIcon } from 'lucide-react';
@@ -75,6 +75,22 @@ export function DataTable({
     estimateSize: () => ROW_HEIGHT,
     overscan: OVERSCAN,
   });
+  const sortingKey = JSON.stringify(table.state.sorting);
+  const previousSelection = useRef({ sortingKey, globalFilter });
+
+  useLayoutEffect(() => {
+    const previous = previousSelection.current;
+    previousSelection.current = { sortingKey, globalFilter };
+
+    if (
+      !printing &&
+      (previous.sortingKey !== sortingKey || previous.globalFilter !== globalFilter) &&
+      scrollRef.current
+    ) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [sortingKey, globalFilter, printing]);
+
   const virtualRows = virtualizer.getVirtualItems();
   const paddingTop = virtualized && virtualRows.length ? virtualRows[0].start : 0;
   const paddingBottom =
