@@ -193,7 +193,7 @@
   }
  ],
  "row_count": 19,
- "generated_at": "2026-12-31T01:12:13.627656+00:00",
+ "generated_at": "2027-01-01T01:12:10.132586+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -354,7 +354,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 55.0,
+    "days_since_active": 56.0,
     "last_active": "2026-11-05 15:54:46+00:00"
    },
    {
@@ -362,7 +362,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 44.0,
+    "days_since_active": 45.0,
     "last_active": "2026-11-16 21:31:42+00:00"
    },
    {
@@ -370,7 +370,7 @@
     "highest_role": "maintainer",
     "roles": "maintainer",
     "repos_held": 7,
-    "days_since_active": 37.0,
+    "days_since_active": 38.0,
     "last_active": "2026-11-23 15:08:32+00:00"
    },
    {
@@ -378,7 +378,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 30.0,
+    "days_since_active": 31.0,
     "last_active": "2026-11-30 22:07:07+00:00"
    },
    {
@@ -386,7 +386,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 1,
-    "days_since_active": 27.0,
+    "days_since_active": 28.0,
     "last_active": "2026-12-03 13:06:10+00:00"
    },
    {
@@ -394,7 +394,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 12.0,
+    "days_since_active": 13.0,
     "last_active": "2026-12-19 00:56:15+00:00"
    },
    {
@@ -402,7 +402,7 @@
     "highest_role": "maintainer",
     "roles": "maintainer",
     "repos_held": 7,
-    "days_since_active": 12.0,
+    "days_since_active": 13.0,
     "last_active": "2026-12-18 16:42:29+00:00"
    },
    {
@@ -410,7 +410,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 9.0,
+    "days_since_active": 10.0,
     "last_active": "2026-12-21 12:19:18+00:00"
    },
    {
@@ -418,7 +418,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 9.0,
+    "days_since_active": 10.0,
     "last_active": "2026-12-21 16:28:02+00:00"
    }
   ],
@@ -504,6 +504,14 @@
     "last_active": null
    },
    {
+    "user": "mgarbs",
+    "highest_role": "committer",
+    "roles": "committer",
+    "repos_held": 1,
+    "days_since_active": null,
+    "last_active": null
+   },
+   {
     "user": "mxtartaglia-sl",
     "highest_role": "committer",
     "roles": "committer",
@@ -512,7 +520,7 @@
     "last_active": null
    },
    {
-    "user": "mgarbs",
+    "user": "raphaelmessian",
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 1,
@@ -552,10 +560,10 @@
     "last_active": null
    },
    {
-    "user": "raphaelmessian",
+    "user": "timo0",
     "highest_role": "committer",
     "roles": "committer",
-    "repos_held": 1,
+    "repos_held": 2,
     "days_since_active": null,
     "last_active": null
    },
@@ -568,19 +576,11 @@
     "last_active": null
    },
    {
-    "user": "timo0",
-    "highest_role": "committer",
-    "roles": "committer",
-    "repos_held": 2,
-    "days_since_active": null,
-    "last_active": null
-   },
-   {
     "user": "lukasz-hashgraph",
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 55.0,
+    "days_since_active": 56.0,
     "last_active": "2026-11-05 15:54:46+00:00"
    },
    {
@@ -588,7 +588,7 @@
     "highest_role": "committer",
     "roles": "committer",
     "repos_held": 3,
-    "days_since_active": 44.0,
+    "days_since_active": 45.0,
     "last_active": "2026-11-16 21:31:42+00:00"
    },
    {
@@ -596,8 +596,16 @@
     "highest_role": "maintainer",
     "roles": "maintainer",
     "repos_held": 7,
-    "days_since_active": 37.0,
+    "days_since_active": 38.0,
     "last_active": "2026-11-23 15:08:32+00:00"
+   },
+   {
+    "user": "mhess-swl",
+    "highest_role": "committer",
+    "roles": "committer",
+    "repos_held": 3,
+    "days_since_active": 31.0,
+    "last_active": "2026-11-30 22:07:07+00:00"
    }
   ],
   "365d": [

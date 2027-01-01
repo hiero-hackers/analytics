@@ -33,10 +33,6 @@
  },
  "columns": [
   {
-   "key": "2026-06",
-   "label": "2026-06"
-  },
-  {
    "key": "2026-07",
    "label": "2026-07"
   },
@@ -55,6 +51,10 @@
   {
    "key": "2026-11",
    "label": "2026-11"
+  },
+  {
+   "key": "2026-12",
+   "label": "2026-12"
   }
  ],
  "value_label": "Weighted activity score",
@@ -70,197 +70,197 @@
  "window": {
   "kind": "snapshot",
   "days": null,
-  "end": "2026-12-31T01:12:12.947750+00:00"
+  "end": "2027-01-01T01:12:09.705092+00:00"
  },
  "rows": [
+  {
+   "contributor name": "edward-swirldslabs",
+   "role": "Maintainer",
+   "activity score": 120,
+   "2026-07": 0,
+   "2026-08": 0,
+   "2026-09": 10,
+   "2026-10": 29,
+   "2026-11": 62,
+   "2026-12": 19
+  },
   {
    "contributor name": "shayansal",
    "role": "General User",
    "activity score": 118,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 3,
    "2026-10": 115,
-   "2026-11": 0
+   "2026-11": 0,
+   "2026-12": 0
   },
   {
    "contributor name": "jwagantall",
    "role": "General User",
    "activity score": 114,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 12,
    "2026-10": 84,
-   "2026-11": 18
-  },
-  {
-   "contributor name": "edward-swirldslabs",
-   "role": "Maintainer",
-   "activity score": 101,
-   "2026-06": 0,
-   "2026-07": 0,
-   "2026-08": 0,
-   "2026-09": 10,
-   "2026-10": 29,
-   "2026-11": 62
+   "2026-11": 18,
+   "2026-12": 0
   },
   {
    "contributor name": "ryjones",
    "role": "General User",
    "activity score": 49,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 25,
    "2026-10": 19,
-   "2026-11": 5
+   "2026-11": 5,
+   "2026-12": 0
   },
   {
    "contributor name": "hendrikebbers",
    "role": "Maintainer",
    "activity score": 48,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 6,
    "2026-10": 33,
-   "2026-11": 9
+   "2026-11": 9,
+   "2026-12": 0
   },
   {
    "contributor name": "danielmarv",
    "role": "Committer",
-   "activity score": 41,
-   "2026-06": 0,
+   "activity score": 46,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 0,
-   "2026-11": 41
+   "2026-11": 41,
+   "2026-12": 5
+  },
+  {
+   "contributor name": "jasuwienas",
+   "role": "Committer",
+   "activity score": 34,
+   "2026-07": 0,
+   "2026-08": 0,
+   "2026-09": 0,
+   "2026-10": 17,
+   "2026-11": 8,
+   "2026-12": 9
   },
   {
    "contributor name": "tinker-michaelj",
    "role": "Committer",
    "activity score": 29,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 24,
-   "2026-11": 5
+   "2026-11": 5,
+   "2026-12": 0
   },
   {
-   "contributor name": "jasuwienas",
+   "contributor name": "Neeharika-Sompalli",
    "role": "Committer",
-   "activity score": 25,
-   "2026-06": 0,
+   "activity score": 24,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
-   "2026-10": 17,
-   "2026-11": 8
+   "2026-10": 3,
+   "2026-11": 0,
+   "2026-12": 21
   },
   {
    "contributor name": "Reccetech",
    "role": "General User",
    "activity score": 14,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 3,
-   "2026-11": 11
+   "2026-11": 11,
+   "2026-12": 0
+  },
+  {
+   "contributor name": "viniciusjssouza",
+   "role": "Committer",
+   "activity score": 13,
+   "2026-07": 0,
+   "2026-08": 0,
+   "2026-09": 0,
+   "2026-10": 0,
+   "2026-11": 9,
+   "2026-12": 4
   },
   {
    "contributor name": "lukasz-hashgraph",
    "role": "Committer",
    "activity score": 12,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 9,
-   "2026-11": 3
+   "2026-11": 3,
+   "2026-12": 0
   },
   {
    "contributor name": "kpachhai",
    "role": "General User",
    "activity score": 9,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 0,
-   "2026-11": 9
-  },
-  {
-   "contributor name": "viniciusjssouza",
-   "role": "Committer",
-   "activity score": 9,
-   "2026-06": 0,
-   "2026-07": 0,
-   "2026-08": 0,
-   "2026-09": 0,
-   "2026-10": 0,
-   "2026-11": 9
+   "2026-11": 9,
+   "2026-12": 0
   },
   {
    "contributor name": "Ndacyayisenga-droid",
    "role": "General User",
    "activity score": 3,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 0,
-   "2026-11": 3
-  },
-  {
-   "contributor name": "Neeharika-Sompalli",
-   "role": "Committer",
-   "activity score": 3,
-   "2026-06": 0,
-   "2026-07": 0,
-   "2026-08": 0,
-   "2026-09": 0,
-   "2026-10": 3,
-   "2026-11": 0
+   "2026-11": 3,
+   "2026-12": 0
   },
   {
    "contributor name": "chipleinen",
    "role": "General User",
    "activity score": 3,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 3,
-   "2026-11": 0
+   "2026-11": 0,
+   "2026-12": 0
   },
   {
    "contributor name": "mhess-swl",
    "role": "Committer",
    "activity score": 3,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 0,
-   "2026-11": 3
+   "2026-11": 3,
+   "2026-12": 0
   },
   {
    "contributor name": "exploreriii",
    "role": "General User",
    "activity score": 2,
-   "2026-06": 0,
    "2026-07": 0,
    "2026-08": 0,
    "2026-09": 0,
    "2026-10": 2,
-   "2026-11": 0
+   "2026-11": 0,
+   "2026-12": 0
   }
  ],
- "generated_at": "2026-12-31T01:12:12.947750+00:00",
+ "generated_at": "2027-01-01T01:12:09.705092+00:00",
  "stale": false
 }

@@ -38,7 +38,7 @@
  "window": {
   "kind": "calendar",
   "first": "2026",
-  "last": "2026"
+  "last": "2027"
  },
  "series": [
   {
@@ -70,9 +70,17 @@
    "triage": 0,
    "committer": 7,
    "maintainer": 2,
+   "partial": false
+  },
+  {
+   "bucket": "2027",
+   "general_user": 0,
+   "triage": 0,
+   "committer": 0,
+   "maintainer": 0,
    "partial": true
   }
  ],
- "generated_at": "2026-12-31T01:12:09.846009+00:00",
+ "generated_at": "2027-01-01T01:12:06.981978+00:00",
  "stale": false
 }

@@ -8109,20 +8109,6 @@
   {
    "hip": 906,
    "hip_title": "Proxy Redirect Contract for Hbar Allowance and Approval",
-   "repo": "hiero-ledger/hiero-consensus-node",
-   "pr_number": 26944,
-   "pr_title": "feat: account staking configuration via the Hedera Account Service (HIP-1522)",
-   "pr_state": "OPEN",
-   "pr_merged_at": null,
-   "match_sources": "body",
-   "qualifier": null,
-   "counted": true,
-   "snippet": "an read that state from the EVM at all. HIP-906 closed the same gap for HBAR allowances",
-   "url": "https://github.com/hiero-ledger/hiero-consensus-node/pull/26944"
-  },
-  {
-   "hip": 906,
-   "hip_title": "Proxy Redirect Contract for Hbar Allowance and Approval",
    "repo": "hiero-ledger/hiero-mirror-node",
    "pr_number": 11052,
    "pr_title": "Add web3 integration tests for hbar approve via system contract ",
@@ -12573,8 +12559,8 @@
    "url": "https://github.com/hiero-ledger/hiero-sdk-python/pull/380"
   }
  ],
- "row_count": 893,
- "generated_at": "2026-12-31T01:10:57.693907+00:00",
+ "row_count": 892,
+ "generated_at": "2027-01-01T01:10:50.304053+00:00",
  "stale": false,
  "group": "Evidence",
  "macro": "HIPs"

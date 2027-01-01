@@ -58,7 +58,7 @@
   }
  ],
  "row_count": 3,
- "generated_at": "2026-12-31T01:09:14.144114+00:00",
+ "generated_at": "2027-01-01T01:08:25.275899+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -140,6 +140,13 @@
     "triage": 2
    },
    {
+    "repo": "hiero-cryptography",
+    "maintainers": 4,
+    "active_maintainers": 0,
+    "committers": 5,
+    "triage": 0
+   },
+   {
     "repo": "hiero-sdk-java",
     "maintainers": 4,
     "active_maintainers": 0,
@@ -152,6 +159,13 @@
     "active_maintainers": 0,
     "committers": 4,
     "triage": 3
+   },
+   {
+    "repo": "solo-charts",
+    "maintainers": 4,
+    "active_maintainers": 0,
+    "committers": 3,
+    "triage": 0
    },
    {
     "repo": "solo-containers",
@@ -294,13 +308,6 @@
     "triage": 1
    },
    {
-    "repo": "hiero-cryptography",
-    "maintainers": 4,
-    "active_maintainers": 1,
-    "committers": 5,
-    "triage": 0
-   },
-   {
     "repo": "hiero-sdk-tck",
     "maintainers": 4,
     "active_maintainers": 1,
@@ -315,18 +322,18 @@
     "triage": 0
    },
    {
-    "repo": "solo-charts",
-    "maintainers": 4,
-    "active_maintainers": 1,
-    "committers": 3,
-    "triage": 0
-   },
-   {
     "repo": "hiero-json-rpc-relay",
     "maintainers": 7,
     "active_maintainers": 1,
     "committers": 14,
     "triage": 2
+   },
+   {
+    "repo": "hiero-consensus-node",
+    "maintainers": 16,
+    "active_maintainers": 1,
+    "committers": 59,
+    "triage": 4
    }
   ],
   "30d": [

@@ -424,10 +424,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2026-12-31T01:12:20.767590+00:00",
+ "generated_at": "2027-01-01T01:12:17.757415+00:00",
  "provenance": {
-  "git_sha": "6d0aa47",
-  "data_as_of": "2026-12-31T01:01:10.668611+00:00"
+  "git_sha": "23f188c",
+  "data_as_of": "2027-01-01T01:01:28.469692+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -573,7 +573,7 @@
      "id": "hip-evidence",
      "macro": "HIPs",
      "title": "Evidence (per PR)",
-     "row_count": 893,
+     "row_count": 892,
      "path": "hiero-ledger/hip-evidence.json"
     },
     {
@@ -1242,7 +1242,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2026-12-31T01:10:57.703531+00:00"
+      "generated_at": "2027-01-01T01:10:50.311482+00:00"
      }
     },
     {
@@ -1318,7 +1318,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2026-12-31T01:10:57.698920+00:00"
+      "generated_at": "2027-01-01T01:10:50.308021+00:00"
      }
     },
     {
@@ -2343,7 +2343,7 @@
      },
      {
       "label": "active last month %",
-      "value": "29%",
+      "value": "27%",
       "note": "The share of all-time contributors who did something in the last 30 days \u2014 a staleness check on the contributor base, not a measure of output.",
       "methodology": [
        "Take the 30-day activity table, which lists exactly the contributors active in that window.",

@@ -61,58 +61,58 @@
  ],
  "rows": [
   {
-   "merged_prs": 32489,
-   "eligible_prs": 32476,
+   "merged_prs": 32491,
+   "eligible_prs": 32478,
    "incomplete_prs": 13,
-   "reviewed_prs": 31361,
+   "reviewed_prs": 31363,
    "reviewed_share": 96.6,
    "median_hours_to_first_review": 3.9,
    "p90_hours_to_first_review": 118.4,
    "median_hours_to_merge": 23.0,
-   "p90_hours_to_merge": 293.8
+   "p90_hours_to_merge": 293.7
   }
  ],
  "row_count": 1,
- "generated_at": "2026-12-31T01:08:50.895724+00:00",
+ "generated_at": "2027-01-01T01:08:07.429737+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
-    "merged_prs": 32,
-    "eligible_prs": 32,
+    "merged_prs": 33,
+    "eligible_prs": 33,
     "incomplete_prs": 0,
-    "reviewed_prs": 32,
+    "reviewed_prs": 33,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 23.8,
-    "p90_hours_to_first_review": 452.2,
-    "median_hours_to_merge": 145.3,
-    "p90_hours_to_merge": 812.3
+    "median_hours_to_first_review": 20.1,
+    "p90_hours_to_first_review": 424.1,
+    "median_hours_to_merge": 144.7,
+    "p90_hours_to_merge": 803.8
    }
   ],
   "30d": [
    {
-    "merged_prs": 494,
-    "eligible_prs": 494,
+    "merged_prs": 473,
+    "eligible_prs": 473,
     "incomplete_prs": 0,
-    "reviewed_prs": 486,
-    "reviewed_share": 98.4,
-    "median_hours_to_first_review": 9.5,
+    "reviewed_prs": 465,
+    "reviewed_share": 98.3,
+    "median_hours_to_first_review": 9.7,
     "p90_hours_to_first_review": 145.2,
-    "median_hours_to_merge": 36.0,
+    "median_hours_to_merge": 34.4,
     "p90_hours_to_merge": 506.0
    }
   ],
   "365d": [
    {
-    "merged_prs": 9175,
-    "eligible_prs": 9175,
+    "merged_prs": 9173,
+    "eligible_prs": 9173,
     "incomplete_prs": 0,
-    "reviewed_prs": 9067,
+    "reviewed_prs": 9065,
     "reviewed_share": 98.8,
     "median_hours_to_first_review": 6.1,
     "p90_hours_to_first_review": 138.5,
     "median_hours_to_merge": 28.3,
-    "p90_hours_to_merge": 339.6
+    "p90_hours_to_merge": 339.7
    }
   ]
  },

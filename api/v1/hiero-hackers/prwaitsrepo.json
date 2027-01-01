@@ -66,15 +66,15 @@
  "rows": [
   {
    "repo": "hiero-hackers/analytics",
-   "merged_prs": 163,
-   "eligible_prs": 163,
+   "merged_prs": 164,
+   "eligible_prs": 164,
    "incomplete_prs": 0,
-   "reviewed_prs": 162,
+   "reviewed_prs": 163,
    "reviewed_share": 99.4,
-   "median_hours_to_first_review": 5.2,
-   "p90_hours_to_first_review": 83.0,
-   "median_hours_to_merge": 14.0,
-   "p90_hours_to_merge": 326.0
+   "median_hours_to_first_review": 5.3,
+   "p90_hours_to_first_review": 82.8,
+   "median_hours_to_merge": 14.5,
+   "p90_hours_to_merge": 325.0
   },
   {
    "repo": "hiero-hackers/governance",
@@ -234,59 +234,59 @@
   },
   {
    "repo": "hiero-hackers/sdk-automations",
-   "merged_prs": 161,
-   "eligible_prs": 161,
+   "merged_prs": 170,
+   "eligible_prs": 170,
    "incomplete_prs": 0,
-   "reviewed_prs": 127,
-   "reviewed_share": 78.9,
-   "median_hours_to_first_review": 3.1,
-   "p90_hours_to_first_review": 53.6,
-   "median_hours_to_merge": 3.1,
-   "p90_hours_to_merge": 119.1
+   "reviewed_prs": 136,
+   "reviewed_share": 80.0,
+   "median_hours_to_first_review": 4.0,
+   "p90_hours_to_first_review": 47.0,
+   "median_hours_to_merge": 4.0,
+   "p90_hours_to_merge": 94.7
   }
  ],
  "row_count": 15,
- "generated_at": "2026-12-31T01:11:32.993265+00:00",
+ "generated_at": "2027-01-01T01:11:28.023460+00:00",
  "stale": false,
  "periods": {
   "7d": [
    {
     "repo": "hiero-hackers/analytics",
-    "merged_prs": 11,
-    "eligible_prs": 11,
+    "merged_prs": 9,
+    "eligible_prs": 9,
     "incomplete_prs": 0,
-    "reviewed_prs": 11,
+    "reviewed_prs": 9,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 7.1,
-    "p90_hours_to_first_review": 55.6,
+    "median_hours_to_first_review": 8.0,
+    "p90_hours_to_first_review": null,
     "median_hours_to_merge": 15.7,
-    "p90_hours_to_merge": 338.0
+    "p90_hours_to_merge": null
    },
    {
     "repo": "hiero-hackers/sdk-automations",
-    "merged_prs": 11,
-    "eligible_prs": 11,
+    "merged_prs": 20,
+    "eligible_prs": 20,
     "incomplete_prs": 0,
-    "reviewed_prs": 11,
+    "reviewed_prs": 20,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 1.9,
-    "p90_hours_to_first_review": 1025.5,
-    "median_hours_to_merge": 1.9,
-    "p90_hours_to_merge": 1104.5
+    "median_hours_to_first_review": 22.2,
+    "p90_hours_to_first_review": 168.2,
+    "median_hours_to_merge": 22.8,
+    "p90_hours_to_merge": 1082.9
    }
   ],
   "30d": [
    {
     "repo": "hiero-hackers/analytics",
-    "merged_prs": 19,
-    "eligible_prs": 19,
+    "merged_prs": 20,
+    "eligible_prs": 20,
     "incomplete_prs": 0,
-    "reviewed_prs": 19,
+    "reviewed_prs": 20,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 5.6,
-    "p90_hours_to_first_review": 47.6,
-    "median_hours_to_merge": 10.2,
-    "p90_hours_to_merge": 237.3
+    "median_hours_to_first_review": 6.4,
+    "p90_hours_to_first_review": 46.6,
+    "median_hours_to_merge": 13.0,
+    "p90_hours_to_merge": 224.7
    },
    {
     "repo": "hiero-hackers/hiero-enterprise-js",
@@ -302,29 +302,29 @@
    },
    {
     "repo": "hiero-hackers/sdk-automations",
-    "merged_prs": 13,
-    "eligible_prs": 13,
+    "merged_prs": 22,
+    "eligible_prs": 22,
     "incomplete_prs": 0,
-    "reviewed_prs": 13,
+    "reviewed_prs": 22,
     "reviewed_share": 100.0,
-    "median_hours_to_first_review": 25.7,
-    "p90_hours_to_first_review": 835.0,
-    "median_hours_to_merge": 54.0,
-    "p90_hours_to_merge": 1099.7
+    "median_hours_to_first_review": 23.5,
+    "p90_hours_to_first_review": 71.0,
+    "median_hours_to_merge": 24.5,
+    "p90_hours_to_merge": 1079.7
    }
   ],
   "365d": [
    {
     "repo": "hiero-hackers/analytics",
-    "merged_prs": 163,
-    "eligible_prs": 163,
+    "merged_prs": 164,
+    "eligible_prs": 164,
     "incomplete_prs": 0,
-    "reviewed_prs": 162,
+    "reviewed_prs": 163,
     "reviewed_share": 99.4,
-    "median_hours_to_first_review": 5.2,
-    "p90_hours_to_first_review": 83.0,
-    "median_hours_to_merge": 14.0,
-    "p90_hours_to_merge": 326.0
+    "median_hours_to_first_review": 5.3,
+    "p90_hours_to_first_review": 82.8,
+    "median_hours_to_merge": 14.5,
+    "p90_hours_to_merge": 325.0
    },
    {
     "repo": "hiero-hackers/governance",
@@ -484,15 +484,15 @@
    },
    {
     "repo": "hiero-hackers/sdk-automations",
-    "merged_prs": 161,
-    "eligible_prs": 161,
+    "merged_prs": 170,
+    "eligible_prs": 170,
     "incomplete_prs": 0,
-    "reviewed_prs": 127,
-    "reviewed_share": 78.9,
-    "median_hours_to_first_review": 3.1,
-    "p90_hours_to_first_review": 53.6,
-    "median_hours_to_merge": 3.1,
-    "p90_hours_to_merge": 119.1
+    "reviewed_prs": 136,
+    "reviewed_share": 80.0,
+    "median_hours_to_first_review": 4.0,
+    "p90_hours_to_first_review": 47.0,
+    "median_hours_to_merge": 4.0,
+    "p90_hours_to_merge": 94.7
    }
   ]
  },

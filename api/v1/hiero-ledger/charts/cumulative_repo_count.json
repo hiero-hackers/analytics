@@ -29,8 +29,8 @@
  "frequency": "month",
  "timezone": "UTC",
  "comparison": {
-  "current": "2026-11",
-  "previous": "2026-10"
+  "current": "2026-12",
+  "previous": "2026-11"
  },
  "category": {
   "key": "bucket",
@@ -39,7 +39,7 @@
  "window": {
   "kind": "calendar",
   "first": "2018-10",
-  "last": "2026-12"
+  "last": "2027-01"
  },
  "series": [
   {
@@ -543,9 +543,14 @@
   {
    "bucket": "2026-12",
    "cumulative_repos": 45,
+   "partial": false
+  },
+  {
+   "bucket": "2027-01",
+   "cumulative_repos": 45,
    "partial": true
   }
  ],
- "generated_at": "2026-12-31T01:10:57.719792+00:00",
+ "generated_at": "2027-01-01T01:10:50.327569+00:00",
  "stale": false
 }
