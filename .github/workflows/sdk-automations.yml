@@ -29,14 +29,16 @@ jobs:
   run:
     runs-on: ubuntu-latest
     # A run this long is stuck. Stopping it frees the sweep's group before the next hour's run.
-    timeout-minutes: 20
+    # A sweep stops itself sooner, at sweep-minutes below, which must stay under this number.
+    timeout-minutes: 15
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
-      # Pinned to the v0.2.2 release commit; bump the SHA to take a new release.
-      - uses: hiero-hackers/sdk-automations@84978f84a2320427badb18d9c1a0144548f8b9a8 # v0.2.2
+      # Pinned to the v0.2.3 release commit; bump the SHA to take a new release.
+      - uses: hiero-hackers/sdk-automations@73294a25019908dcc5a267e640e5f90bbd84fd49 # v0.2.3
         with:
           arm-writes: "true"
+          sweep-minutes: "10" # a sweep stops here and leaves the rest for the next hour's run
