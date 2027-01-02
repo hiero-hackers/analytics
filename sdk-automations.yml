@@ -116,13 +116,21 @@ capabilities:
       enabled: true
 
 mappings:
+  # What each status label is called here. The Action adds and removes only the three marked
+  # "set by"; it would create one of those if the repository lacked it, and all three exist.
   labels:
-    blocked: "blocked" # this repository's existing label; the App reads it and never sets it
+    awaitingTriage: "status: triage" # set by triageQueue on a new issue; a maintainer removes it
+    needsReview: "status: needs review" # set by prDashboard: every check passes, ready for review
+    needsRevision: "status: needs revision" # set by prDashboard: a check fails or changes are requested
+    ready: "status: ready for dev" # a maintainer's, added once an issue is triaged; never set
+    readyToMerge: "status: ready to merge" # a maintainer's; prDashboard then leaves the label alone
+    blocked: "blocked" # a maintainer's; pauses reminders and releases, and refuses claims
+    inProgress: "status: in progress" # no automation reads or sets it today
   commands:
     assign: "/assign"
     unassign: "/unassign"
     working: "/working"
-  skills: # this repository's existing difficulty labels
+  skills: # this repository's existing difficulty labels; a maintainer sets them, the Action only reads
     goodFirstIssue: "good first issue"
     beginner: "beginner"
     intermediate: "intermediate"
