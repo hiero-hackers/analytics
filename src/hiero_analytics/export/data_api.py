@@ -220,6 +220,18 @@ def _contract_frame(section: dict, frame: pd.DataFrame, where: str) -> pd.DataFr
     return frame[declared]
 
 
+def _read_section_csv(path: Path, section: dict) -> pd.DataFrame:
+    """Preserve opaque package identifiers and versions in opted-in sections.
+
+    Inference would turn versions like 01 or 1.0 into numbers, and strings
+    like NA or NULL into missing values. Only empty cells are missing in
+    literal-text sections; the other numeric columns still infer naturally.
+    """
+    if text_columns := section.get("text_columns"):
+        return pd.read_csv(path, dtype=dict.fromkeys(text_columns, str), keep_default_na=False, na_values=[""])
+    return pd.read_csv(path)
+
+
 def _period_variants(section: dict, org: str, org_data_dir: Path) -> dict[str, list[dict]]:
     """Per-period row sets for a ``periods``-flagged section, keyed by period key."""
     if not section.get("periods"):
@@ -232,7 +244,7 @@ def _period_variants(section: dict, org: str, org_data_dir: Path) -> dict[str, l
             # Period files carry the same columns as their base table, so they
             # get the same contract: a renamed column here would otherwise ship
             # a silently incomplete row shape while the base table passed.
-            frame = _contract_frame(section, pd.read_csv(path), f"{org}/{path.name}")
+            frame = _contract_frame(section, _read_section_csv(path, section), f"{org}/{path.name}")
             variants[period.key] = _rows(frame)
     return variants
 
@@ -242,7 +254,7 @@ def _variant_document(variant: dict, org: str, org_data_dir: Path) -> dict | Non
     csv_path = org_data_dir / variant["file"]
     if not csv_path.exists():
         return None
-    frame = _contract_frame(variant, pd.read_csv(csv_path), f"{org}/{variant['file']}")
+    frame = _contract_frame(variant, _read_section_csv(csv_path, variant), f"{org}/{variant['file']}")
     document = {
         "id": variant["id"],
         "title": variant["title"],

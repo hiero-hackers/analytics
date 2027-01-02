@@ -95,7 +95,9 @@ def _read(
     category = source["category"]
     group = source.get("group", {}).get("key")
     if table is None:
-        frame = pd.read_csv(csv_path, dtype={category: str, **({group: str} if group else {})})
+        # Package names such as "nan" or "null" are real names, not missing values.
+        literal = {"keep_default_na": False, "na_values": [""]} if source.get("literal_text") else {}
+        frame = pd.read_csv(csv_path, dtype={category: str, **({group: str} if group else {})}, **literal)
     else:
         frame = table.astype({category: str, **({group: str} if group else {})})
     series = _series(source, frame, category, group)
