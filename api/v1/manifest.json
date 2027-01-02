@@ -424,10 +424,10 @@
  "issues_url": "https://github.com/hiero-hackers/analytics/issues",
  "wip": true,
  "version": "v1",
- "generated_at": "2027-01-01T01:12:17.757415+00:00",
+ "generated_at": "2027-01-02T01:17:11.160569+00:00",
  "provenance": {
-  "git_sha": "23f188c",
-  "data_as_of": "2027-01-01T01:01:28.469692+00:00"
+  "git_sha": "80ad642",
+  "data_as_of": "2027-01-02T01:01:10.024419+00:00"
  },
  "orgs": {
   "hiero-ledger": {
@@ -452,7 +452,7 @@
      "id": "prwaitsmonthly",
      "macro": "Contributors",
      "title": "Monthly PR responsiveness",
-     "row_count": 97,
+     "row_count": 98,
      "path": "hiero-ledger/prwaitsmonthly.json"
     },
     {
@@ -1242,7 +1242,7 @@
      "download": {
       "name": "hip_adoption_funnel.csv",
       "path": "hiero-ledger/hip_adoption_funnel.csv",
-      "generated_at": "2027-01-01T01:10:50.311482+00:00"
+      "generated_at": "2027-01-02T01:15:49.802000+00:00"
      }
     },
     {
@@ -1318,7 +1318,7 @@
      "download": {
       "name": "hip_repo_engagement.csv",
       "path": "hiero-ledger/hip_repo_engagement.csv",
-      "generated_at": "2027-01-01T01:10:50.308021+00:00"
+      "generated_at": "2027-01-02T01:15:49.797254+00:00"
      }
     },
     {
@@ -1770,7 +1770,7 @@
      },
      {
       "label": ">3x their own typical gap",
-      "value": 14,
+      "value": 16,
       "note": "Repos currently more than 3x past their own typical release gap \u2014 furthest behind *relative to their own pace*, not by raw days. A repo with a naturally long cadence isn't counted just for having one; only repos with an established cadence (2+ releases) are eligible.",
       "methodology": [
        "For each repo with 2+ releases, compute the median gap between consecutive releases.",
@@ -1813,7 +1813,7 @@
      "id": "prwaitsmonthly",
      "macro": "Contributors",
      "title": "Monthly PR responsiveness",
-     "row_count": 11,
+     "row_count": 12,
      "path": "hiero-hackers/prwaitsmonthly.json"
     },
     {

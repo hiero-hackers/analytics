@@ -1355,8 +1355,8 @@
      "key": "explicit_permissions",
      "label": "Explicit Permissions",
      "status": "pass",
-     "evidence": "All 9 workflow(s) have explicit GitHub Actions permissions coverage.",
-     "location": ".github/workflows/approve-issues.yml:17; .github/workflows/bot-coderabbit-plan-trigger.yml:16; .github/workflows/check-broken-links.yml:14; .github/workflows/ci.yml:19; .github/workflows/codeql.yml:19; .github/workflows/moderate-new-issues.yml:18; .github/workflows/on-pr-update.yml:13; .github/workflows/on-pr.yml:15; .github/workflows/pr-formatting.yaml:16"
+     "evidence": "All 10 workflow(s) have explicit GitHub Actions permissions coverage.",
+     "location": ".github/workflows/approve-issues.yml:17; .github/workflows/bot-coderabbit-plan-trigger.yml:16; .github/workflows/check-broken-links.yml:14; .github/workflows/ci.yml:16; .github/workflows/codeql.yml:19; .github/workflows/dependency-review.yml:9; .github/workflows/moderate-new-issues.yml:18; .github/workflows/on-pr-update.yml:13; .github/workflows/on-pr.yml:15; .github/workflows/pr-formatting.yaml:16"
     },
     {
      "key": "repository_security_configuration",
@@ -1369,8 +1369,8 @@
      "key": "dependabot_ecosystems",
      "label": "Dependabot Ecosystems",
      "status": "pass",
-     "evidence": "github-actions: Declared in Dependabot; manifests: .github/workflows/approve-issues.yml, .github/workflows/bot-coderabbit-plan-trigger.yml, .github/workflows/check-broken-links.yml, .github/workflows/ci.yml, .github/workflows/codeql.yml, .github/workflows/moderate-new-issues.yml, .github/workflows/on-pr-update.yml, .github/workflows/on-pr.yml, .github/workflows/pr-formatting.yaml.\nnpm: Declared in Dependabot; manifests: package.json.",
-     "location": ".github/workflows/approve-issues.yml; .github/workflows/bot-coderabbit-plan-trigger.yml; .github/workflows/check-broken-links.yml; .github/workflows/ci.yml; .github/workflows/codeql.yml; .github/workflows/moderate-new-issues.yml; .github/workflows/on-pr-update.yml; .github/workflows/on-pr.yml; .github/workflows/pr-formatting.yaml; package.json"
+     "evidence": "github-actions: Declared in Dependabot; manifests: .github/workflows/approve-issues.yml, .github/workflows/bot-coderabbit-plan-trigger.yml, .github/workflows/check-broken-links.yml, .github/workflows/ci.yml, .github/workflows/codeql.yml, .github/workflows/dependency-review.yml, .github/workflows/moderate-new-issues.yml, .github/workflows/on-pr-update.yml, .github/workflows/on-pr.yml, .github/workflows/pr-formatting.yaml.\nnpm: Declared in Dependabot; manifests: package.json.",
+     "location": ".github/workflows/approve-issues.yml; .github/workflows/bot-coderabbit-plan-trigger.yml; .github/workflows/check-broken-links.yml; .github/workflows/ci.yml; .github/workflows/codeql.yml; .github/workflows/dependency-review.yml; .github/workflows/moderate-new-issues.yml; .github/workflows/on-pr-update.yml; .github/workflows/on-pr.yml; .github/workflows/pr-formatting.yaml; package.json"
     }
    ]
   },
@@ -1586,6 +1586,6 @@
   "na"
  ],
  "macro": "Security & scorecards",
- "generated_at": "2027-01-01T01:09:49.076697+00:00",
+ "generated_at": "2027-01-02T01:15:23.590548+00:00",
  "stale": false
 }

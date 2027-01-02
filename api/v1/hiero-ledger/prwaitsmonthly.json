@@ -1227,10 +1227,22 @@
    "p90_hours_to_first_review": 145.2,
    "median_hours_to_merge": 34.1,
    "p90_hours_to_merge": 505.9
+  },
+  {
+   "month": "2027-01",
+   "merged_prs": 2,
+   "eligible_prs": 2,
+   "incomplete_prs": 0,
+   "reviewed_prs": 2,
+   "reviewed_share": 100.0,
+   "median_hours_to_first_review": 20.6,
+   "p90_hours_to_first_review": null,
+   "median_hours_to_merge": 30.3,
+   "p90_hours_to_merge": null
   }
  ],
- "row_count": 97,
- "generated_at": "2027-01-01T01:08:07.675299+00:00",
+ "row_count": 98,
+ "generated_at": "2027-01-02T01:13:35.104401+00:00",
  "stale": false,
  "group": "PR review responsiveness",
  "macro": "Contributors"

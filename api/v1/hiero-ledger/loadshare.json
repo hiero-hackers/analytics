@@ -315,7 +315,7 @@
   }
  ],
  "row_count": 40,
- "generated_at": "2027-01-01T01:08:25.293322+00:00",
+ "generated_at": "2027-01-02T01:13:59.339664+00:00",
  "stale": false,
  "periods": {
   "7d": [
@@ -330,7 +330,7 @@
     "repo": "hiero-website",
     "top_carrier": "exploreriii",
     "top_role": "maintainer",
-    "top_pct": 93,
+    "top_pct": 83,
     "top2_pct": 100
    },
    {
@@ -374,8 +374,8 @@
     "repo": "hiero-enterprise-java",
     "top_carrier": "manishdait",
     "top_role": "maintainer",
-    "top_pct": 90,
-    "top2_pct": 97
+    "top_pct": 91,
+    "top2_pct": 100
    },
    {
     "repo": "hiero-cryptography",
@@ -395,15 +395,8 @@
     "repo": "solo",
     "top_carrier": "jan-milenkov",
     "top_role": "maintainer",
-    "top_pct": 65,
+    "top_pct": 63,
     "top2_pct": 81
-   },
-   {
-    "repo": "heka-identity-platform",
-    "top_carrier": "alexandershenshin",
-    "top_role": "maintainer",
-    "top_pct": 64,
-    "top2_pct": 100
    },
    {
     "repo": "hiero-mirror-node-explorer",
@@ -427,13 +420,6 @@
     "top2_pct": 100
    },
    {
-    "repo": "hiero-website",
-    "top_carrier": "exploreriii",
-    "top_role": "maintainer",
-    "top_pct": 49,
-    "top2_pct": 83
-   },
-   {
     "repo": "hiero-improvement-proposals",
     "top_carrier": "mgarbs",
     "top_role": "maintainer",
@@ -441,39 +427,46 @@
     "top2_pct": 68
    },
    {
+    "repo": "hiero-website",
+    "top_carrier": "exploreriii",
+    "top_role": "maintainer",
+    "top_pct": 47,
+    "top2_pct": 83
+   },
+   {
     "repo": "hiero-sdk-python",
     "top_carrier": "manishdait",
     "top_role": "maintainer",
     "top_pct": 41,
-    "top2_pct": 65
+    "top2_pct": 66
    },
    {
     "repo": "hiero-json-rpc-relay",
-    "top_carrier": "natanasow",
-    "top_role": "maintainer",
-    "top_pct": 35,
-    "top2_pct": 69
+    "top_carrier": "valentinvpk",
+    "top_role": "committer",
+    "top_pct": 36,
+    "top2_pct": 67
    },
    {
     "repo": "hiero-mirror-node",
     "top_carrier": "steven-sheehy",
     "top_role": "maintainer",
-    "top_pct": 33,
-    "top2_pct": 47
+    "top_pct": 32,
+    "top2_pct": 46
    },
    {
     "repo": "hiero-block-node",
-    "top_carrier": "jsync-swirlds",
-    "top_role": "maintainer",
+    "top_carrier": "rockysingh",
+    "top_role": "committer",
     "top_pct": 30,
-    "top2_pct": 58
+    "top2_pct": 59
    },
    {
     "repo": "hiero-consensus-node",
     "top_carrier": "petreze",
     "top_role": "committer",
-    "top_pct": 14,
-    "top2_pct": 23
+    "top_pct": 13,
+    "top2_pct": 22
    }
   ],
   "365d": [
