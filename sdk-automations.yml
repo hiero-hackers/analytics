@@ -4,11 +4,18 @@
 # block `mode: dry-run`: it then only records a `wouldApply` finding in the job summary.
 
 mode: active
+# The day the automations start caring about. This is the repository's first day, so nothing is
+# left out. Move it forward to leave older pull requests alone and restart older idle clocks.
+since: 2026-02-26
 
 capabilities:
   triageQueue: # a new issue is labelled awaitingTriage
     enabled: true
-    welcome: false
+    welcome: false # off: no plain welcome comment; the checklist below posts one anyway
+    requirements:
+      skill: true # the welcome shows whether the issue carries exactly one skill label
+    lockUntilTriaged: false # off: would lock a new issue's conversation until it is marked ready
+    confirmUnlock: false # off: a comment when the lock lifts; does nothing without the lock
     issueHeaderAndFooter: # a header and footer written into a skill-labelled issue's body
       enabled: false # held: switch on once the body edit has been rehearsed
 
@@ -45,31 +52,53 @@ capabilities:
   inactivity: # on the hourly schedule: remind about stalled work, then release it
     enabled: true
     exemptMaintainers: [MonaaEid, danielmarv, exploreriii, parvninama] # never reminded or released
-    issues:
+    exemptBlocked: true # anything carrying the blocked label is never reminded or released
+    exemptBots: false # off: a pull request a bot opened is treated like anyone's
+    # Every clock counts days with no commit and no /working comment, from the day the issue was
+    # assigned or the pull request entered one of the states below. A level that sets no clock
+    # of its own takes the one above it; today every level is 30 and 60 days.
+    remindAfter: 30d # a reminder comment at 30 days
+    reap:
+      after: 60d # the release at 60 days: an issue is unassigned, a pull request is closed
+    issues: # an assigned issue with no open pull request
       enabled: true
-      reap:
+      remindAfter: 30d
+      reap: # the release unassigns the assignee
         enabled: true
-    pullRequests:
+        after: 60d
+    pullRequests: # the release closes it, only while it is in one of these states
       enabled: true
+      remindAfter: 30d
+      reap:
+        after: 60d
       reapWhen:
-        draft:
+        draft: # still a draft
           enabled: true
+          remindAfter: 30d
           reap:
             enabled: true
-        changesRequested:
+            after: 60d
+        changesRequested: # a reviewer asked for changes and no commit has followed
           enabled: true
+          remindAfter: 30d
           reap:
             enabled: true
-        needsRevision:
+            after: 60d
+        needsRevision: # carries the needs-revision label, such as for a failing check
           enabled: true
+          remindAfter: 30d
           reap:
             enabled: true
+            after: 60d
 
   assignment: # a contributor claims an issue with a comment, and releases it the same way
     enabled: true
     autoAssign:
       enabled: true
       notClaimableWhen: [blocked, awaitingTriage]
+      claimableOnlyWhen: [] # off: any open issue not refused above is claimable
+      capIgnores: [blocked] # a blocked assignment does not count toward maxOpen
+      maxOpen: 2 # open issues here a person may hold at once; a claim past that is refused
       skillGate: # a tier opens after enough completed issues of the tier below
         enabled: true
         beginner: 1 # completed good first issues
